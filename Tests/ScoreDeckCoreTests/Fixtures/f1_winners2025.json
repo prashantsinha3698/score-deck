@@ -1,0 +1,86 @@
+{
+ "MRData": {
+  "RaceTable": {
+   "position": "1",
+   "season": "2025",
+   "Races": [
+    {
+     "raceName": "Australian Grand Prix",
+     "date": "2025-03-16",
+     "Circuit": {
+      "circuitName": "Albert Park Grand Prix Circuit"
+     },
+     "Results": [
+      {
+       "laps": "57",
+       "positionText": "1",
+       "points": "25",
+       "Driver": {
+        "driverId": "nidora",
+        "givenName": "Luneb",
+        "familyName": "Nidora"
+       }
+      }
+     ]
+    },
+    {
+     "raceName": "Spanish Grand Prix",
+     "date": "2025-06-01",
+     "Circuit": {
+      "circuitName": "Circuit de Barcelona-Catalunya"
+     },
+     "Results": [
+      {
+       "laps": "66",
+       "positionText": "1",
+       "points": "25",
+       "Driver": {
+        "driverId": "pudefep",
+        "givenName": "Oniri",
+        "familyName": "Pudefep"
+       }
+      }
+     ]
+    },
+    {
+     "raceName": "Canadian Grand Prix",
+     "date": "2025-06-15",
+     "Circuit": {
+      "circuitName": "Circuit Gilles Villeneuve"
+     },
+     "Results": [
+      {
+       "laps": "70",
+       "positionText": "1",
+       "points": "25",
+       "Driver": {
+        "driverId": "ronatim",
+        "givenName": "Gatude",
+        "familyName": "Ronatim"
+       }
+      }
+     ]
+    },
+    {
+     "raceName": "Abu Dhabi Grand Prix",
+     "date": "2025-12-07",
+     "Circuit": {
+      "circuitName": "Yas Marina Circuit"
+     },
+     "Results": [
+      {
+       "laps": "58",
+       "positionText": "1",
+       "points": "25",
+       "Driver": {
+        "driverId": "malo_vamomekut",
+        "givenName": "Malo",
+        "familyName": "Vamomekut"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "data": {
+  "match_id": "m_0ZUVTx",
+  "status": "finished",
+  "live": false,
+  "clock": null,
+  "score_home": 5,
+  "score_away": 0,
+  "home_team": {
+   "id": "t_4NZcri",
+   "name": "Real Madrid"
+  },
+  "away_team": {
+   "id": "t_0HBI4G",
+   "name": "Osasuna"
+  },
+  "events": [],
+  "stats": [],
+  "fetched_at": null,
+  "stale": true
+ }
+}

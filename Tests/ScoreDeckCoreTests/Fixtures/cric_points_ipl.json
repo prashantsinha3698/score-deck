@@ -1,0 +1,113 @@
+{
+ "apikey": "REDACTED",
+ "data": [
+  {
+   "teamname": "Chennai Super Kings",
+   "shortname": "CSK",
+   "img": "https://g.cricapi.com/iapi/135-637852956181378533.png?w=48",
+   "matches": 14,
+   "wins": 6,
+   "loss": 8,
+   "ties": 0,
+   "nr": 0
+  },
+  {
+   "teamname": "Delhi Capitals",
+   "shortname": "DC",
+   "img": "https://g.cricapi.com/iapi/148-637874596301457910.png?w=48",
+   "matches": 14,
+   "wins": 7,
+   "loss": 7,
+   "ties": 0,
+   "nr": 0
+  },
+  {
+   "teamname": "Gujarat Titans",
+   "shortname": "GT",
+   "img": "https://g.cricapi.com/iapi/172-637852957798476823.png?w=48",
+   "matches": 17,
+   "wins": 10,
+   "loss": 7,
+   "ties": 0,
+   "nr": 0
+  },
+  {
+   "teamname": "Kolkata Knight Riders",
+   "shortname": "KKR",
+   "img": "https://g.cricapi.com/iapi/206-637852958714346149.png?w=48",
+   "matches": 14,
+   "wins": 5,
+   "loss": 7,
+   "ties": 0,
+   "nr": 2
+  },
+  {
+   "teamname": "Lucknow Super Giants",
+   "shortname": "LSG",
+   "img": "https://g.cricapi.com/iapi/215-637876059669009476.png?w=48",
+   "matches": 14,
+   "wins": 3,
+   "loss": 10,
+   "ties": 0,
+   "nr": 1
+  },
+  {
+   "teamname": "Mumbai Indians",
+   "shortname": "MI",
+   "img": "https://g.cricapi.com/iapi/226-637852956375593901.png?w=48",
+   "matches": 14,
+   "wins": 4,
+   "loss": 10,
+   "ties": 0,
+   "nr": 0
+  },
+  {
+   "teamname": "Punjab Kings",
+   "shortname": "PBKS",
+   "img": "https://g.cricapi.com/iapi/247-637852956959778791.png?w=48",
+   "matches": 14,
+   "wins": 7,
+   "loss": 6,
+   "ties": 0,
+   "nr": 1
+  },
+  {
+   "teamname": "Rajasthan Royals",
+   "shortname": "RR",
+   "img": "https://g.cricapi.com/iapi/251-637852956607161886.png?w=48",
+   "matches": 16,
+   "wins": 9,
+   "loss": 7,
+   "ties": 0,
+   "nr": 0
+  },
+  {
+   "teamname": "Royal Challengers Bengaluru",
+   "shortname": "RCBW",
+   "img": "https://g.cricapi.com/iapi/21439-638468478038395955.jpg?w=48",
+   "matches": 16,
+   "wins": 11,
+   "loss": 5,
+   "ties": 0,
+   "nr": 0
+  },
+  {
+   "teamname": "Sunrisers Hyderabad",
+   "shortname": "SRH",
+   "img": "https://g.cricapi.com/iapi/279-637852957609490368.png?w=48",
+   "matches": 15,
+   "wins": 9,
+   "loss": 6,
+   "ties": 0,
+   "nr": 0
+  }
+ ],
+ "status": "success",
+ "info": {
+  "hitsToday": 16,
+  "hitsLimit": 100,
+  "server": 9,
+  "s": 0,
+  "cache": 0
+ }
+}

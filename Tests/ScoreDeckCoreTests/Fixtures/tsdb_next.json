@@ -1,0 +1,17 @@
+{
+ "events": [
+  {
+   "idEvent": "2646276",
+   "strTimestamp": "2026-12-17T20:00:00",
+   "strSport": "Soccer",
+   "strLeague": "Copa del Rey",
+   "strHomeTeam": "Real Ávila",
+   "strAwayTeam": "Real Madrid",
+   "intHomeScore": null,
+   "intAwayScore": null,
+   "strHomeTeamBadge": "https://r2.thesportsdb.com/images/media/team/badge/ymdv3f1730648785.png",
+   "strAwayTeamBadge": "https://r2.thesportsdb.com/images/media/team/badge/vwvwrw1473502969.png",
+   "strStatus": "NS"
+  }
+ ]
+}

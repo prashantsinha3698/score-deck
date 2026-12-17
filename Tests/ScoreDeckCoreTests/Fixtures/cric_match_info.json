@@ -1,0 +1,45 @@
+{
+ "apikey": "REDACTED",
+ "data": {
+  "id": "09dba477-11e4-436f-888a-f50d835de2be",
+  "name": "India vs Sri Lanka, 2nd ODI, Sri Lanka tour of India, 2026",
+  "status": "Sri Lanka opt to bowl",
+  "venue": "M. Chinnaswamy Stadium, Bengaluru",
+  "date": "2026-12-16",
+  "dateTimeGMT": "2026-12-16T08:30:00",
+  "teams": [
+   "India",
+   "Sri Lanka"
+  ],
+  "teamInfo": [
+   {
+    "name": "India",
+    "shortname": "IND",
+    "img": "https://g.cricapi.com/iapi/31-637877061080567215.webp?w=48"
+   },
+   {
+    "name": "Sri Lanka",
+    "shortname": "SL",
+    "img": "https://g.cricapi.com/iapi/4191-638101639309122979.webp?w=48"
+   }
+  ],
+  "score": [
+   {
+    "r": 264,
+    "w": 2,
+    "o": 33.3,
+    "inning": "India Inning 1"
+   }
+  ],
+  "matchStarted": true,
+  "matchEnded": false
+ },
+ "status": "success",
+ "info": {
+  "hitsToday": 5,
+  "hitsLimit": 100,
+  "server": 12,
+  "s": 0,
+  "cache": 0
+ }
+}

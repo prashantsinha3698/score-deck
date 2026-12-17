@@ -1,0 +1,136 @@
+#if DEBUG
+import AppKit
+import ImageIO
+import ScoreDeckCore
+import ScoreDeckUI
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// `--render-readme folder` draws the pictures in the README from the saved scores, without asking any service for anything.
+/// Club badges and player photos are left out, because they are not ours to publish, and headlines are made up.
+/// `--live file.json` shows a match as being played, from a saved ESPN summary of it.
+@MainActor func renderReadmeIfAsked(_ store: Store) {
+    guard let folder = argument(after: "--render-readme").map({ URL(filePath: $0) }) else { return }
+    ImageStore.shared.onlyFlags = true
+    store.pose(live: argument(after: "--live"))
+    Task {
+        try? await Task.sleep(for: .seconds(3))
+        let live = store.data.cricket(store.now).first { $0.inProgress(store.now) }
+        let window = OffScreenWindow(MainWindow().environment(store), size: CGSize(width: 1040, height: 700))
+        @MainActor func page(_ name: String, _ place: String, dark: Bool = false, keys: [String: String] = [:], route: MatchRoute? = nil) async {
+            NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            for (key, value) in keys { UserDefaults.standard.set(value, forKey: key) }
+            UserDefaults.standard.set(place, forKey: "screen")
+            try? await Task.sleep(for: .seconds(0.5))
+            store.path = route.map { [$0] } ?? []
+            try? await Task.sleep(for: .seconds(2))
+            window.save(folder.appending(path: name))
+        }
+        for dark in [false, true] {
+            let look = dark ? "dark" : "light"
+            await page("overview-\(look).png", "Overview", dark: dark)
+            if let live { await page("scorecard-\(look).png", "Cricket", dark: dark, route: .cricket(live.id)) }
+            await page("team-\(look).png", "football/86", dark: dark)
+            await page("table-\(look).png", "Football", dark: dark, keys: ["footballTab": PageTab.tables.rawValue])
+            await page("f1-\(look).png", "Formula 1", dark: dark, keys: ["f1Tab": "Drivers"])
+            await page("news-\(look).png", "News", dark: dark, keys: ["newsTab": "Your teams"])
+            let panel = OffScreenWindow(MenuBarPanel().environment(store).fixedSize().background(Color(nsColor: .windowBackgroundColor)).clipShape(.rect(cornerRadius: 14)), size: nil)
+            try? await Task.sleep(for: .seconds(1))
+            panel.save(folder.appending(path: "menubar-\(look).png"))
+        }
+        for key in ["screen", "footballTab", "f1Tab", "newsTab"] { UserDefaults.standard.removeObject(forKey: key) }
+        NSApp.appearance = NSAppearance(named: .aqua)
+        store.usesESPN = false // as everyone finds it
+        for (name, height, view) in [("following.png", 620.0, AnyView(FollowPicker(chosen: .constant(store.follows), sport: .football, open: "football/PL"))), ("sources.png", 900, AnyView(SourceSettings())), ("keys.png", 900, AnyView(KeySettings()))] {
+            let other = OffScreenWindow(view.environment(store), size: CGSize(width: 560, height: height))
+            try? await Task.sleep(for: .seconds(1.5))
+            other.save(folder.appending(path: name))
+        }
+        tourFilm(folder.appending(path: "tour.gif"), ["overview-light", "scorecard-light", "team-light", "table-light", "f1-light", "news-light", "overview-dark"].map { folder.appending(path: $0 + ".png") })
+        notchFilm(folder.appending(path: "notch.gif"), ["Six", "Bowled", "Goal", "Red card", "Race start", "Hundred"])
+        exit(0)
+    }
+}
+
+private func argument(after flag: String) -> String? {
+    let arguments = CommandLine.arguments
+    guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }
+    return arguments[index + 1]
+}
+
+private func write(_ image: CGImage, _ file: URL) {
+    guard let target = CGImageDestinationCreateWithURL(file as CFURL, UTType.png.identifier as CFString, 1, nil) else { return }
+    CGImageDestinationAddImage(target, image, nil)
+    CGImageDestinationFinalize(target)
+}
+
+/// A real window, placed where no screen can show it, so that it looks exactly as it does in use.
+@MainActor private final class OffScreenWindow: NSWindow {
+    /// Without a size it is only as big as its contents, and has no title bar.
+    init(_ view: some View, size: CGSize?) {
+        super.init(contentRect: NSRect(origin: .zero, size: size ?? CGSize(width: 100, height: 100)), styleMask: size == nil ? .borderless : [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+        isReleasedWhenClosed = false
+        let host = NSHostingController(rootView: view)
+        host.sceneBridgingOptions = [.all]
+        contentViewController = host
+        setContentSize(size ?? host.view.fittingSize)
+        if size == nil { isOpaque = false; backgroundColor = .clear }
+        setFrameOrigin(NSPoint(x: -9000, y: 0))
+        orderFrontRegardless()
+    }
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+    // Draws the selection and the window buttons in their active colours.
+    override var isKeyWindow: Bool { true }
+    override var isMainWindow: Bool { true }
+    @objc(_hasActiveAppearance) private var looksActive: Bool { true }
+    @objc(_hasKeyAppearance) private var looksKey: Bool { true }
+    /// An app may always take a picture of its own windows. The function is no longer in the SDK, but macOS still has it.
+    func save(_ file: URL) {
+        typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage") else { return }
+        // Only this window (8), without its shadow (1), at full resolution (8).
+        let image = unsafeBitCast(symbol, to: Capture.self)(.null, 8, UInt32(windowNumber), 1 | 8)?.takeRetainedValue()
+        image.map { write($0, file) }
+    }
+}
+
+/// One page after another, at half the size.
+private func tourFilm(_ file: URL, _ pages: [URL]) {
+    guard let film = CGImageDestinationCreateWithURL(file as CFURL, UTType.gif.identifier as CFString, pages.count, nil) else { return }
+    CGImageDestinationSetProperties(film, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
+    let small = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 1300] as CFDictionary
+    for page in pages {
+        guard let source = CGImageSourceCreateWithURL(page as CFURL, nil), let image = CGImageSourceCreateThumbnailAtIndex(source, 0, small) else { continue }
+        CGImageDestinationAddImage(film, image, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFDelayTime: 2.2]] as CFDictionary)
+    }
+    CGImageDestinationFinalize(film)
+}
+
+/// The top of a Mac screen while moments open one after another.
+@MainActor private func notchFilm(_ file: URL, _ names: [String]) {
+    let step = 0.05, length = 3.4
+    let samples = Moment.samples(), moments = names.compactMap { name in samples.first { $0.name == name }?.moment }
+    guard let film = CGImageDestinationCreateWithURL(file as CFURL, UTType.gif.identifier as CFString, moments.count * Int(length / step), nil) else { return }
+    CGImageDestinationSetProperties(film, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
+    let wings = Spring(duration: 0.5, bounce: 0.3), drop = Spring(duration: 0.45, bounce: 0.35)
+    for moment in moments {
+        for frame in 0..<Int(length / step) {
+            let time = Double(frame) * step, left = length - 0.45 - time
+            let open = left > 0
+            let opening = NotchCard.Opening(wings: open ? wings.value(target: 1.0, time: time) : max(0, 1 + left / 0.35), drop: open ? drop.value(target: 1.0, time: max(0, time - 0.14)) : max(0, 1 + left / 0.2))
+            let stage = NotchAppearance(moment: moment, growsFrom: CGSize(width: 185, height: 32))
+            stage.isShown = true
+            let picture = ImageRenderer(content: ZStack(alignment: .top) {
+                Theme.plum
+                Rectangle().fill(.white.opacity(0.1)).frame(height: 32)
+                HStack { Text("ScoreDeck").fontWeight(.bold); Text("File"); Text("Edit"); Spacer(); Text("Fri 18 Dec 2:41 PM") }.font(.system(size: 13)).foregroundStyle(.white).padding(.horizontal, 16).frame(height: 32)
+                NotchCard(stage: stage, frozen: max(0, time - 0.25), opening: opening)
+                UnevenRoundedRectangle(bottomLeadingRadius: 10, bottomTrailingRadius: 10).fill(.black).frame(width: 185, height: 32)
+            }.frame(width: 760, height: 78, alignment: .top).clipped())
+            picture.scale = 1.5
+            picture.cgImage.map { CGImageDestinationAddImage(film, $0, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFUnclampedDelayTime: step, kCGImagePropertyGIFDelayTime: step]] as CFDictionary) }
+        }
+    }
+    CGImageDestinationFinalize(film)
+}
+#endif

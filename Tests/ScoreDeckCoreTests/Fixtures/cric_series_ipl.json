@@ -1,0 +1,74 @@
+{
+ "apikey": "REDACTED",
+ "data": [
+  {
+   "id": "87c62aac-bc3c-4738-ab93-19da0690488f",
+   "name": "Indian Premier League 2026",
+   "startDate": "2026-03-28",
+   "endDate": "May 31",
+   "odi": 0,
+   "t20": 70,
+   "test": 0,
+   "matches": 74
+  },
+  {
+   "id": "df59249a-2576-4995-8d14-44be98052067",
+   "name": "Indian Premier League 2027",
+   "startDate": "Mar 14",
+   "endDate": "May 30",
+   "odi": 0,
+   "t20": 0,
+   "test": 0,
+   "matches": 0
+  },
+  {
+   "id": "d5a498c8-7596-4b93-8ab0-e0efc3345312",
+   "name": "Indian Premier League 2025 (IPL)",
+   "startDate": "2025-03-22",
+   "endDate": "Jun 03",
+   "odi": 0,
+   "t20": 75,
+   "test": 0,
+   "matches": 75
+  },
+  {
+   "id": "76ae85e2-88e5-4e99-83e4-5f352108aebc",
+   "name": "Indian Premier League 2024 (IPL)",
+   "startDate": "2024-03-22",
+   "endDate": "May 26",
+   "odi": 0,
+   "t20": 74,
+   "test": 0,
+   "matches": 74
+  },
+  {
+   "id": "c75f8952-74d4-416f-b7b4-7da4b4e3ae6e",
+   "name": "Indian Premier League 2023 (IPL)",
+   "startDate": "2023-03-31",
+   "endDate": "May 29",
+   "odi": 0,
+   "t20": 75,
+   "test": 0,
+   "matches": 75
+  },
+  {
+   "id": "47b54677-34de-4378-9019-154e82b9cc1a",
+   "name": "Indian Premier League 2022 (IPL)",
+   "shortName": "IPL2022",
+   "startDate": "2022-03-26",
+   "endDate": "May 29",
+   "odi": 0,
+   "t20": 74,
+   "test": 0,
+   "matches": 74
+  }
+ ],
+ "status": "success",
+ "info": {
+  "hitsToday": 2,
+  "hitsLimit": 100,
+  "server": 2,
+  "s": 0,
+  "cache": 0
+ }
+}

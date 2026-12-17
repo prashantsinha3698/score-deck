@@ -1,0 +1,52 @@
+# Publishing a version
+
+`scripts/release.sh` makes the files. You check them and upload them. Nothing is sent anywhere by the script.
+
+## 1. Set the version
+In `scripts/build-app.sh`, change `VERSION` (for example `2.1.0`) and raise `BUILD` by one. Update the version badge at the top of `README.md`. Commit, with the message starting `v2.01.0:`.
+
+## 2. Make the files
+```bash
+./scripts/release.sh
+```
+
+It runs the tests, builds a copy to share, and writes to `build/release`:
+
+| File | For |
+|---|---|
+| `ScoreDeck-2.1.0.dmg` | Most people: open it, drag the app to Applications |
+| `ScoreDeck-2.1.0.zip` | People who prefer a plain app |
+| `ScoreDeck-2.1.0-checksums.txt` | Checking that a download is complete and unchanged |
+
+The shared copy is signed anonymously. An Apple Development certificate only helps on your own Mac and shows your email address to everyone, so the script stops if it finds one, or your home folder or git email address, in the app. `build/ScoreDeck.app`, your own copy, is not touched.
+
+## 3. Try it as a stranger would
+Copy the `.dmg` to another Mac, or download it from a draft release so that macOS treats it as a download. Open it, use **Open Anyway**, follow a team, and add a widget.
+
+## 4. Tag it
+```bash
+git tag -a v2.01.0 -m "ScoreDeck 2.1.0"
+```
+
+```bash
+git push origin main v2.01.0
+```
+
+## 5. Publish it on GitHub
+1. On the repository page, open **Releases**, then **Draft a new release**.
+2. Choose the tag `v2.01.0` and use the title `ScoreDeck 2.1.0`.
+3. Say in a few lines what changed. Mention **Open Anyway** for new people.
+4. Drag in the three files from `build/release`.
+5. Choose **Publish release**. The README's download link always leads to the newest one.
+
+The files belong in Releases, not in the repository. `build/` is ignored by git.
+
+## What people see
+| | Now, free | With the Apple Developer Program, 99 USD a year |
+|---|---|---|
+| First open of each version | Blocked until **Open Anyway** | Opens normally |
+| Saved keys after an update | macOS asks again, once for each key | Does not ask |
+
+To move to the paid way later, sign with a Developer ID certificate and the hardened runtime, send the `.dmg` to Apple with `xcrun notarytool submit --wait`, then run `xcrun stapler staple` on it. The Mac App Store is not possible, because of how the widget reads the saved scores.
+
+Releases are for Apple silicon. Intel Macs have not been tried.

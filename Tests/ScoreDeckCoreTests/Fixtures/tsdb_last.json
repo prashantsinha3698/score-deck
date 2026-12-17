@@ -1,0 +1,17 @@
+{
+ "results": [
+  {
+   "idEvent": "2506324",
+   "strTimestamp": "2026-12-13T20:00:00",
+   "strSport": "Soccer",
+   "strLeague": "Spanish La Liga",
+   "strHomeTeam": "Real Madrid",
+   "strAwayTeam": "Osasuna",
+   "intHomeScore": "5",
+   "intAwayScore": "0",
+   "strHomeTeamBadge": "https://r2.thesportsdb.com/images/media/team/badge/vwvwrw1473502969.png",
+   "strAwayTeamBadge": "https://r2.thesportsdb.com/images/media/team/badge/rvspvt1473502960.png",
+   "strStatus": "FT"
+  }
+ ]
+}

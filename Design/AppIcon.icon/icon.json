@@ -1,0 +1,94 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "automatic-gradient": "srgb:0.46275,0.28627,0.85490,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "automatic-gradient": "srgb:0.25882,0.15294,0.47059,1.00000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Cricket",
+      "layers": [
+        {
+          "image-name": "seam.svg",
+          "name": "seam",
+          "glass": false
+        },
+        {
+          "image-name": "cricket.svg",
+          "name": "cricket",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.35
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "Football",
+      "layers": [
+        {
+          "image-name": "patches.svg",
+          "name": "patches",
+          "glass": false
+        },
+        {
+          "image-name": "football.svg",
+          "name": "football",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.35
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "Tyre",
+      "layers": [
+        {
+          "image-name": "wheel.svg",
+          "name": "wheel",
+          "glass": false
+        },
+        {
+          "image-name": "tyre.svg",
+          "name": "tyre",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.35
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel>
+<title>Real Madrid | The Guardian</title>
+<link>https://example.com</link>
+<item><title>European football: Lazio win the derby and Bayern Munich lose</title><link>https://www.theguardian.com/football/2026/dec/13/made-up-round-up</link><pubDate>Sun, 13 Dec 2026 22:58:55 GMT</pubDate>
+<category domain="https://www.theguardian.com/football/europeanfootball">European club football</category>
+<category domain="https://www.theguardian.com/football/serieafootball">Serie A</category>
+<category domain="https://www.theguardian.com/football/lazio">Lazio</category>
+<category domain="https://www.theguardian.com/football/roma">Roma</category>
+<category domain="https://www.theguardian.com/football/internazionale">Internazionale</category>
+<category domain="https://www.theguardian.com/football/torino">Torino</category>
+<category domain="https://www.theguardian.com/football/hoffenheim">1899 Hoffenheim</category>
+<category domain="https://www.theguardian.com/football/bayernmunich">Bayern Munich</category>
+<category domain="https://www.theguardian.com/football/freiburg">Freiburg</category>
+<category domain="https://www.theguardian.com/football/mainz-05">Mainz 05</category>
+<category domain="https://www.theguardian.com/football/realmadrid">Real Madrid</category>
+<category domain="https://www.theguardian.com/football/osasuna">Osasuna</category>
+<category domain="https://www.theguardian.com/football/atleticomadrid">Atlético Madrid</category>
+<category domain="https://www.theguardian.com/football/valencia">Valencia</category>
+<category domain="https://www.theguardian.com/football/laligafootball">La Liga</category>
+<category domain="https://www.theguardian.com/football/bundesligafootball">Bundesliga</category>
+<category domain="https://www.theguardian.com/football/football">Football</category>
+<category domain="https://www.theguardian.com/sport/sport">Sport</category>
+<category domain="https://www.theguardian.com/football/viking-fk">Viking FK</category>
+<category domain="https://www.theguardian.com/football/bodoglimt">Bodø/Glimt</category>
+<category domain="https://www.theguardian.com/football/ligue1football">Ligue 1</category>
+<category domain="https://www.theguardian.com/football/marseille">Marseille</category>
+<category domain="https://www.theguardian.com/football/lyon">Lyon</category>
+<category domain="https://www.theguardian.com/football/monaco">Monaco</category>
+<category domain="https://www.theguardian.com/football/rennes">Rennes</category>
+<category domain="https://www.theguardian.com/football/lille">Lille</category>
+<category domain="https://www.theguardian.com/football/lorient">Lorient</category>
+</item>
+<item><title>Old coach returns to beat Arsenal in Madrid</title><link>https://www.theguardian.com/football/2026/dec/10/made-up-old-coach</link><pubDate>Thu, 10 Dec 2026 15:56:05 GMT</pubDate>
+<category domain="https://www.theguardian.com/football/realmadrid">Real Madrid</category>
+<category domain="https://www.theguardian.com/football/championsleague">Champions League</category>
+<category domain="https://www.theguardian.com/football/arsenal">Arsenal</category>
+<category domain="https://www.theguardian.com/football/football">Football</category>
+<category domain="https://www.theguardian.com/sport/sport">Sport</category>
+</item>
+<item><title>Arsenal coach blames mistakes for Real Madrid defeat</title><link>https://www.theguardian.com/football/2026/dec/09/made-up-mistakes</link><pubDate>Wed, 09 Dec 2026 23:52:03 GMT</pubDate>
+<category domain="https://www.theguardian.com/football/championsleague">Champions League</category>
+<category domain="https://www.theguardian.com/football/arsenal">Arsenal</category>
+<category domain="https://www.theguardian.com/football/realmadrid">Real Madrid</category>
+<category domain="https://www.theguardian.com/football/football">Football</category>
+<category domain="https://www.theguardian.com/sport/sport">Sport</category>
+</item>
+</channel></rss>

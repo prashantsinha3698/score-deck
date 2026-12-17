@@ -1,0 +1,86 @@
+{
+ "MRData": {
+  "RaceTable": {
+   "position": "1",
+   "season": "2026",
+   "Races": [
+    {
+     "raceName": "Australian Grand Prix",
+     "date": "2026-03-08",
+     "Circuit": {
+      "circuitName": "Albert Park Grand Prix Circuit"
+     },
+     "Results": [
+      {
+       "laps": "58",
+       "positionText": "1",
+       "points": "25",
+       "Driver": {
+        "driverId": "ronatim",
+        "givenName": "Gatude",
+        "familyName": "Ronatim"
+       }
+      }
+     ]
+    },
+    {
+     "raceName": "Canadian Grand Prix",
+     "date": "2026-05-24",
+     "Circuit": {
+      "circuitName": "Circuit Gilles Villeneuve"
+     },
+     "Results": [
+      {
+       "laps": "68",
+       "positionText": "1",
+       "points": "25",
+       "Driver": {
+        "driverId": "adiketego",
+        "givenName": "Aleler Kive",
+        "familyName": "Adiketego"
+       }
+      }
+     ]
+    },
+    {
+     "raceName": "Spanish Grand Prix",
+     "date": "2026-09-13",
+     "Circuit": {
+      "circuitName": "Madring"
+     },
+     "Results": [
+      {
+       "laps": "57",
+       "positionText": "1",
+       "points": "25",
+       "Driver": {
+        "driverId": "adiketego",
+        "givenName": "Aleler Kive",
+        "familyName": "Adiketego"
+       }
+      }
+     ]
+    },
+    {
+     "raceName": "Abu Dhabi Grand Prix",
+     "date": "2026-12-06",
+     "Circuit": {
+      "circuitName": "Yas Marina Circuit"
+     },
+     "Results": [
+      {
+       "laps": "58",
+       "positionText": "1",
+       "points": "25",
+       "Driver": {
+        "driverId": "malo_vamomekut",
+        "givenName": "Malo",
+        "familyName": "Vamomekut"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

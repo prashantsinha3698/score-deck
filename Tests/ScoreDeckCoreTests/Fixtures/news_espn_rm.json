@@ -1,0 +1,477 @@
+{
+ "articles": [
+  {
+   "type": "Story",
+   "headline": "Winter kits ranked: the best and worst of the big clubs",
+   "published": "2026-12-17T13:19:44Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/1/made-up-story"
+    }
+   },
+   "categories": [
+    {
+     "type": "league",
+     "description": "Soccer"
+    },
+    {
+     "type": "league",
+     "description": "English Premier League"
+    },
+    {
+     "type": "league",
+     "description": "Spanish LALIGA"
+    },
+    {
+     "type": "league",
+     "description": "German Bundesliga"
+    },
+    {
+     "type": "league",
+     "description": "Italian Serie A"
+    },
+    {
+     "type": "league",
+     "description": "French Ligue 1"
+    },
+    {
+     "type": "team",
+     "description": "AC Milan",
+     "teamId": 103
+    },
+    {
+     "type": "team",
+     "description": "Arsenal",
+     "teamId": 359
+    },
+    {
+     "type": "team",
+     "description": "Atlético Madrid",
+     "teamId": 1068
+    },
+    {
+     "type": "team",
+     "description": "Barcelona",
+     "teamId": 83
+    },
+    {
+     "type": "team",
+     "description": "Bayern Munich",
+     "teamId": 132
+    },
+    {
+     "type": "team",
+     "description": "Borussia Dortmund",
+     "teamId": 124
+    },
+    {
+     "type": "team",
+     "description": "Chelsea",
+     "teamId": 363
+    },
+    {
+     "type": "team",
+     "description": "Juventus",
+     "teamId": 111
+    },
+    {
+     "type": "team",
+     "description": "Liverpool",
+     "teamId": 364
+    },
+    {
+     "type": "team",
+     "description": "Manchester City",
+     "teamId": 382
+    },
+    {
+     "type": "team",
+     "description": "Manchester United",
+     "teamId": 360
+    },
+    {
+     "type": "team",
+     "description": "Paris Saint-Germain",
+     "teamId": 160
+    },
+    {
+     "type": "team",
+     "description": "Real Madrid",
+     "teamId": 86
+    },
+    {
+     "type": "team",
+     "description": "Tottenham Hotspur",
+     "teamId": 367
+    },
+    {
+     "type": "team",
+     "description": "Aston Villa",
+     "teamId": 362
+    },
+    {
+     "type": "team",
+     "description": "Benfica",
+     "teamId": 1929
+    },
+    {
+     "type": "team",
+     "description": "AFC Bournemouth",
+     "teamId": 349
+    },
+    {
+     "type": "team",
+     "description": "Brighton & Hove Albion",
+     "teamId": 331
+    },
+    {
+     "type": "team",
+     "description": "Crystal Palace",
+     "teamId": 384
+    },
+    {
+     "type": "team",
+     "description": "Nottingham Forest",
+     "teamId": 393
+    },
+    {
+     "type": "team",
+     "description": "FC Porto",
+     "teamId": 437
+    },
+    {
+     "type": "team",
+     "description": "Real Betis",
+     "teamId": 244
+    }
+   ]
+  },
+  {
+   "type": "Story",
+   "headline": "Transfer rumors, news: Real Madrid look at a new contract for their captain",
+   "published": "2026-12-16T22:39:14Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/2/made-up-story"
+    }
+   },
+   "categories": [
+    {
+     "type": "topic",
+     "description": "soccer transfers"
+    },
+    {
+     "type": "league",
+     "description": "Soccer"
+    },
+    {
+     "type": "league",
+     "description": "Spanish LALIGA"
+    },
+    {
+     "type": "team",
+     "description": "Real Madrid",
+     "teamId": 86
+    }
+   ]
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Madrid coach asks for patience with a young striker",
+   "published": "2026-12-16T16:25:46Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/3/made-up-story"
+    }
+   },
+   "categories": [
+    {
+     "type": "league",
+     "description": "Soccer"
+    },
+    {
+     "type": "topic",
+     "description": "news"
+    },
+    {
+     "type": "team",
+     "description": "Real Madrid",
+     "teamId": 86
+    },
+    {
+     "type": "league",
+     "description": "Spanish Copa del Rey"
+    }
+   ]
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Como president: winger's future depends on Real Madrid",
+   "published": "2026-12-16T11:23:29Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/4/made-up-story"
+    }
+   },
+   "categories": [
+    {
+     "type": "topic",
+     "description": "news"
+    },
+    {
+     "type": "league",
+     "description": "Soccer"
+    },
+    {
+     "type": "team",
+     "description": "Como",
+     "teamId": 2572
+    },
+    {
+     "type": "team",
+     "description": "Real Madrid",
+     "teamId": 86
+    },
+    {
+     "type": "team",
+     "description": "Argentina",
+     "teamId": 202
+    }
+   ]
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Real Madrid win sets a new club record",
+   "published": "2026-12-14T13:22:52Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/5/made-up-story"
+    }
+   },
+   "categories": [
+    {
+     "type": "league",
+     "description": "Soccer"
+    },
+    {
+     "type": "team",
+     "description": "Real Madrid",
+     "teamId": 86
+    },
+    {
+     "type": "league",
+     "description": "Spanish LALIGA"
+    },
+    {
+     "type": "topic",
+     "description": "news"
+    }
+   ]
+  },
+  {
+   "type": "Story",
+   "headline": "January transfers to watch: five moves that could happen",
+   "published": "2026-12-14T13:55:36Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/6/made-up-story"
+    }
+   },
+   "categories": [
+    {
+     "type": "league",
+     "description": "Soccer"
+    },
+    {
+     "type": "topic",
+     "description": "soccer transfers"
+    },
+    {
+     "type": "league",
+     "description": "English Premier League"
+    },
+    {
+     "type": "league",
+     "description": "Spanish LALIGA"
+    },
+    {
+     "type": "league",
+     "description": "French Ligue 1"
+    },
+    {
+     "type": "team",
+     "description": "Manchester United",
+     "teamId": 360
+    },
+    {
+     "type": "team",
+     "description": "Manchester City",
+     "teamId": 382
+    },
+    {
+     "type": "team",
+     "description": "Real Madrid",
+     "teamId": 86
+    },
+    {
+     "type": "team",
+     "description": "AS Monaco",
+     "teamId": 174
+    }
+   ]
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Former club executives join a plan to rebuild old stadiums",
+   "published": "2026-12-14T10:27:58Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/espn/story/_/id/7/made-up-story"
+    }
+   },
+   "categories": [
+    {
+     "type": "league",
+     "description": "Soccer"
+    },
+    {
+     "type": "league",
+     "description": "NBA"
+    },
+    {
+     "type": "team",
+     "description": "Real Madrid",
+     "teamId": 86
+    },
+    {
+     "type": "team",
+     "description": "South Africa",
+     "teamId": 467
+    },
+    {
+     "type": "league",
+     "description": "FIFA World Cup"
+    }
+   ]
+  },
+  {
+   "type": "HeadlineNews",
+   "headline": "Coach praises his winger after a late Madrid goal",
+   "published": "2026-12-14T13:52:18Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/8/made-up-story"
+    }
+   },
+   "categories": [
+    {
+     "type": "team",
+     "description": "Real Madrid",
+     "teamId": 86
+    },
+    {
+     "type": "league",
+     "description": "Spanish LALIGA"
+    },
+    {
+     "type": "league",
+     "description": "Soccer"
+    },
+    {
+     "type": "topic",
+     "description": "news"
+    }
+   ]
+  },
+  {
+   "type": "Media",
+   "headline": "A late stunner for Real Madrid",
+   "published": "2026-12-13T22:36:32Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/9/made-up-story"
+    }
+   },
+   "categories": [
+    {
+     "type": "team",
+     "description": "Osasuna",
+     "teamId": 97
+    },
+    {
+     "type": "team",
+     "description": "Real Madrid",
+     "teamId": 86
+    },
+    {
+     "type": "league",
+     "description": "Soccer"
+    },
+    {
+     "type": "league",
+     "description": "Spanish LALIGA"
+    }
+   ]
+  },
+  {
+   "type": "Media",
+   "headline": "Real Madrid need to be perfect to catch Barcelona",
+   "published": "2026-12-13T22:25:53Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/10/made-up-story"
+    }
+   },
+   "categories": [
+    {
+     "type": "team",
+     "description": "Osasuna",
+     "teamId": 97
+    },
+    {
+     "type": "team",
+     "description": "Real Madrid",
+     "teamId": 86
+    },
+    {
+     "type": "league",
+     "description": "Soccer"
+    },
+    {
+     "type": "league",
+     "description": "Spanish LALIGA"
+    }
+   ]
+  },
+  {
+   "type": "Media",
+   "headline": "Espanyol v Celta Vigo: highlights",
+   "published": "2026-12-14T22:15:42Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/11/made-up-story"
+    }
+   },
+   "categories": [
+    {
+     "type": "team",
+     "description": "Celta Vigo",
+     "teamId": 85
+    },
+    {
+     "type": "team",
+     "description": "Espanyol",
+     "teamId": 88
+    },
+    {
+     "type": "league",
+     "description": "Soccer"
+    },
+    {
+     "type": "league",
+     "description": "Spanish LALIGA"
+    }
+   ]
+  }
+ ]
+}
