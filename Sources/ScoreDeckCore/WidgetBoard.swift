@@ -7,6 +7,7 @@ extension AppData {
         var data = self
         data.cricketCards = cricketCards?.filter { $0.value.value.state == .over }
         data.footballCards = footballCards?.filter { $0.value.value.state == .over }
+        data.f1Live = nil
         return data
     }
 }
@@ -127,7 +128,11 @@ public struct WidgetBoard: Sendable {
 
     /// When the score on show was fetched.
     public func updated(_ item: BoardItem) -> Date? {
-        switch item { case .cricket(let match): board.data.cricketUpdated(match); case .football(let score): score.updated; case .session: nil }
+        switch item { case .cricket(let match): board.data.cricketUpdated(match); case .football(let score): score.updated; case .session(let session): positions(session)?.fetchedAt }
+    }
+    /// Who is where in a Formula 1 session, from ESPN.
+    public func positions(_ session: F1Session) -> Cached<F1Card>? {
+        board.data.f1Live.flatMap { $0.value.session.id == session.id && $0.value.state == .playing && !$0.value.order.isEmpty ? $0 : nil }
     }
     /// LIVE needs a quick source and a score less than five minutes old at the moment on show.
     public func freshness(_ item: BoardItem) -> Freshness {
@@ -138,7 +143,7 @@ public struct WidgetBoard: Sendable {
         case .football(let score):
             if score.isFromSlowSource { return .delayed }
             return score.isLive && score.updated.map { now.timeIntervalSince($0) < 5 * 60 } == true ? .live : .old
-        case .session: return .old
+        case .session(let session): return positions(session).map { now.timeIntervalSince($0.fetchedAt) < 5 * 60 } == true ? .live : .old
         }
     }
 
@@ -191,8 +196,8 @@ extension BoardItem {
     }
 }
 
-/// Decides when the app asks macOS to redraw the widgets. macOS allows a limited number a day,
-/// so goals, starts and finishes go at once and other changes wait ten minutes.
+/// Decides when the app asks macOS to redraw the widgets. Goals, wickets, starts and finishes go at once.
+/// Runs and the clock go once a minute while a score is live, and a slow source's scores every ten minutes.
 public struct WidgetWatch: Sendable {
     private var shown: [String] = []
     private var asked = Date.distantPast
@@ -202,13 +207,15 @@ public struct WidgetWatch: Sendable {
         let board = WidgetBoard(data, now: now)
         func line(_ item: BoardItem) -> String {
             switch item {
-            case .cricket(let match): "\(match.id) \(match.start) \(match.atStumps) \(match.ended)"
-            case .football(let score): "\(score.match.id) \(score.match.kickoff) \(score.home ?? -1) \(score.away ?? -1) \(score.isFinished)"
-            case .session(let session): "\(session.id) \(session.start)"
+            case .cricket(let match): "\(match.id) \(match.start) \(match.atStumps) \(match.ended) \(match.innings.map(\.wickets))"
+            case .football(let score): "\(score.match.id) \(score.match.kickoff) \(score.home ?? -1) \(score.away ?? -1) \(score.isFinished) \(score.clock == "Half-time")"
+            case .session(let session): "\(session.id) \(session.start) \(board.positions(session)?.value.order.prefix(3).joined() ?? "")"
             }
         }
         let new = board.on.map { "on " + line($0) } + board.next.map(line) + [board.latest.map(line) ?? "", board.session.map { line(.session($0)) } ?? "", "\(data.usesESPN ?? true)"]
-        guard new != shown || (!board.on.isEmpty && now.timeIntervalSince(asked) >= 10 * 60) else { return false }
+        // The app looks every 15 seconds, so 55 means once a minute.
+        let wait: TimeInterval = board.on.contains { board.freshness($0) == .live } ? 55 : 10 * 60
+        guard new != shown || (!board.on.isEmpty && now.timeIntervalSince(asked) >= wait) else { return false }
         shown = new
         asked = now
         return true

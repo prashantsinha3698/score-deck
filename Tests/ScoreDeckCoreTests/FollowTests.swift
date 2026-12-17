@@ -73,9 +73,9 @@ extension Moment {
         #expect(jobs(Follow(id: "f1")) == [.f1Sessions, .f1Drivers, .f1Season])
         #expect(jobs(Follow(id: "cricket/bbl"), Follow(id: "cricket/wbbl")) == [.cricketSeries("Big Bash")])
         #expect(jobs(Follow(id: "cricket/india"), Follow(id: "cricket/india-women")) == [.cricketSeries("India"), .cricketTournaments])
-        #expect(jobs(barca) == [.clubMatches("football/81"), .espnCups("football/81"), .leagueMatches, .footballTable("PD"), .footballTable("CL"), .pitchRefs])
+        #expect(jobs(barca) == [.clubMatches("football/81"), .espnCups("football/81"), .leagueMatches, .footballTable("PD"), .footballTable("CL")])
         #expect(jobs(barca, espn: false).contains(.cups("football/81")))
-        #expect(jobs(Follow(id: "football/BL1")) == [.leagueMatches, .footballTable("BL1"), .pitchRefs])
+        #expect(jobs(Follow(id: "football/BL1")) == [.leagueMatches, .footballTable("BL1")])
         // A league added later is fetched at once, though the others are fresh.
         var data = AppData(); data.follows = [barca, Follow(id: "football/PL")]
         data.leagueMatches = Cached([], at: now); data.leagueCodes = ["PD", "CL"]

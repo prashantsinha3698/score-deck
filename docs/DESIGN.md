@@ -225,3 +225,12 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - The numerals are drawn for this icon, not taken from a font, so there is no font licence to follow.
 - Also drawn: a deck of score cards and three score strips (colour alone does not say which sports), flip cards (a date or a clock), and a stadium board on posts and a dark board (lost against a dark Dock).
 - The menu bar shows the same scoreboard in one colour. The last icon is `Design/Concepts/8-ball-in-flight.svg`.
+
+**2.1.4, widgets that stay live.** A widget showed a match six hours old while the menu bar had it live.
+
+- **Cause.** macOS keeps the widget's helper program running when the app is updated, then refuses what the old one draws: "Bundle version did not match". Every redraw failed after an update until the helper happened to stop. The scores themselves were right.
+- **Fix.** After an update the app ends the old helper, and macOS starts the new one. `build-app.sh` does the same.
+- **Pace.** While a score is live the widgets are redrawn once a minute, not every ten. Goals, wickets, half-time, starts, finishes and changes in an F1 top three go at once. At half-time the app still saves the time of the last check, so LIVE stays.
+- **Formula 1** shows the top three and the lap, not only that it is under way.
+- **ESPN first.** With ESPN on, PitchAPI is asked only about a match that ESPN could not supply. Fixtures and tables still come from the other free services.
+- **Checked** on a real desktop on 18 December 2026, through the second half of a cup match: a redraw every minute, one at once for full time, then none once nothing was live. macOS accepted every one, also with another app in front.

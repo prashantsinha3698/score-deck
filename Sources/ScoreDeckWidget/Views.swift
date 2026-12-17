@@ -57,7 +57,10 @@ struct SmallBoard: View {
             if case .session(let session) = item {
                 TeamPicture(name: session.country, short: session.country, entry: entry, size: 28)
                 Text(session.meetingName).font(.headline).lineLimit(2)
-                Text("\(session.name), due to finish at \(When.time(session.end))").font(.caption).foregroundStyle(.secondary)
+                if let card = entry.board.positions(session)?.value {
+                    VStack(alignment: .leading, spacing: 1) { ForEach(Array(card.order.prefix(3).enumerated()), id: \.offset) { Text("\($0 + 1)  \(card.surname($1))").font(.caption.weight($0 == 0 ? .bold : .regular)).lineLimit(1) } }
+                    if session.hasLaps, card.lap > 0 { Text("Lap \(card.lap)").font(.caption2).foregroundStyle(.secondary) }
+                } else { Text("\(session.name), due to finish at \(When.time(session.end))").font(.caption).foregroundStyle(.secondary) }
             } else {
                 Lines(item: item, entry: entry, size: 24, short: true)
                 Spacer(minLength: 0)
@@ -264,7 +267,11 @@ struct PlayingRow: View {
                 Spacer(minLength: 4)
                 Age(item: item, board: entry.board)
             }
-            if case .session(let session) = item { Row(item: item, entry: entry, trailing: "Due to finish\n\(When.time(session.end))") } else {
+            if case .session(let session) = item {
+                let card = entry.board.positions(session)?.value
+                Row(item: item, entry: entry, trailing: card.flatMap { session.hasLaps && $0.lap > 0 ? "Lap \($0.lap)" : nil } ?? "Due to finish\n\(When.time(session.end))")
+                if let card { Text(card.order.prefix(3).enumerated().map { "\($0 + 1) \(card.surname($1))" }.joined(separator: "   ")).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8) }
+            } else {
                 Lines(item: item, entry: entry)
                 if notes, !item.note.isEmpty { Text(item.note).font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
             }
@@ -295,6 +302,10 @@ struct Row: View {
 // MARK: Words
 
 struct Side { var name: String, short: String, score: String?, detail: String?, strong: Bool }
+
+extension F1Card {
+    func surname(_ name: String) -> String { name.split(separator: " ").last.map(String.init) ?? name }
+}
 
 extension BoardItem {
     var sides: [Side] {

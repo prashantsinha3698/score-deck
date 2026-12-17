@@ -60,6 +60,9 @@ import Testing
         #expect(d.pitchRef(for: match)?.id == "p")
         #expect(!RefreshRules.due(d, now: kickoff.addingTimeInterval(-600)).contains(.pitchLive(match.id)))
         #expect(RefreshRules.due(d, now: kickoff.addingTimeInterval(600)).contains(.pitchLive(match.id)))
+        // With ESPN on, PitchAPI is asked only about a match that ESPN could not supply.
+        #expect(!RefreshRules.due(d, now: kickoff.addingTimeInterval(600), espn: true).contains(.pitchLive(match.id)))
+        #expect(RefreshRules.due(d, now: kickoff.addingTimeInterval(600), espn: true, failing: [match.id]).contains(.pitchLive(match.id)))
         d.pitchLive = [match.id: Cached(LiveFootball(id: "p", status: "finished", live: false, events: []), at: kickoff)]
         #expect(!RefreshRules.due(d, now: kickoff.addingTimeInterval(7000)).contains(.pitchLive(match.id)))
     }

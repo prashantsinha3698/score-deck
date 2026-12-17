@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CONFIG=${CONFIG:-release}
-VERSION=2.1.3
-BUILD=23
+VERSION=2.1.4
+BUILD=24
 PROCESSOR=$(xcrun --find appintentsmetadataprocessor 2>/dev/null) || { echo "Building needs Xcode from the App Store. If you have it, run: sudo xcode-select -s /Applications/Xcode.app" >&2; exit 1; }
 RELEASE=${RELEASE:-}
 APP=build/ScoreDeck.app
@@ -84,6 +84,8 @@ IDENTITY=${IDENTITY:--}
 # The widget first, because signing the app seals what is inside it.
 codesign --force --sign "$IDENTITY" --entitlements Resources/ScoreDeckWidget.entitlements "$WIDGET"
 codesign --force --sign "$IDENTITY" "$APP"
+# The old widget helper may still be running, and macOS refuses what it draws once the version has changed.
+pkill -x -U "$(id -u)" ScoreDeckWidget || true
 # A rebuild makes macOS forget the widget, and for a second or two it ignores the new one. Keep trying until it is listed.
 for _ in 1 2 3 4 5 6 7 8 9 10; do
   pluginkit -a "$WIDGET" || true

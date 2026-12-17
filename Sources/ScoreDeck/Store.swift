@@ -135,6 +135,7 @@ final class Store {
     @ObservationIgnored private var lastManual = Date.distantPast
     @ObservationIgnored private let cache = DiskCache()
     @ObservationIgnored private var widgets = WidgetWatch()
+    @ObservationIgnored private var savedAt = Date.distantPast
     @ObservationIgnored private let http = HTTPClient()
     @ObservationIgnored private let keysInMemoryOnly: Bool
 
@@ -182,6 +183,7 @@ final class Store {
         setup = isNew ? .hello : UserDefaults.standard.string(forKey: "setupStep").flatMap(SetupStep.init)
         self.data.usesESPN = usesESPN
         ESPNSwitch.shared.isOn = usesESPN
+        WidgetHelper.replaceAfterUpdate()
         Task { [weak self] in
             self?.save() // so the widgets know the ESPN setting even when nothing is due
             while !Task.isCancelled {
@@ -314,6 +316,7 @@ final class Store {
     /// The widgets read the saved file, so they are redrawn only after it is written.
     private func save() {
         cache.save(data)
+        savedAt = .now
         if widgets.needsRedraw(data, now: .now) { WidgetCenter.shared.reloadAllTimelines() }
     }
 
@@ -371,6 +374,8 @@ final class Store {
             guard let id = match(event) else { return }
             data.cricketCards?[id]?.fetchedAt = .now
             data.footballCards?[id]?.fetchedAt = .now
+            // Nothing changed, as at half-time, but the widgets must still know that the score is fresh.
+            if savedAt.timeIntervalSinceNow < -45 { unsaved = true }
         }
     }
     /// Only celebrate what happened while watching, not what was missed while the app was closed, asleep or cut off.

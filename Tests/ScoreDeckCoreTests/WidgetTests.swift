@@ -116,11 +116,29 @@ import Testing
         #expect(!asks(15))
         d.cricketCards?["on"] = Cached(card(156), at: now.addingTimeInterval(30))
         #expect(!asks(30)) // runs wait their turn
-        #expect(asks(600))
+        #expect(asks(60) && !asks(75)) // once a minute while it is live
+        #expect(!asks(420) && asks(660)) // no news for over five minutes, so it is not live
         d.usesESPN = false
-        #expect(asks(615))
-        d.cricketCards?["on"] = Cached(card(200, .over), at: now.addingTimeInterval(620))
-        #expect(asks(630)) // the match ended
+        #expect(asks(675))
+        d.cricketCards?["on"] = Cached(card(200, .over), at: now.addingTimeInterval(680))
+        #expect(asks(690)) // the match ended
+    }
+    @Test func formulaOnePositionsAreLive() {
+        var d = busy()
+        let race = F1Session(id: 7, meeting: 1, meetingName: "Bahrain Grand Prix", circuit: "Sakhir", country: "Bahrain", name: "Race", start: now - 1800, end: now + 5400, cancelled: false)
+        d.f1Sessions = Cached([race], at: now)
+        #expect(WidgetBoard(d, now: now).freshness(.session(race)) == .old)
+        d.f1Live = Cached(F1Card(session: race, state: .playing, lap: 12, order: ["Max Verstappen", "Lando Norris", "Oscar Piastri"]), at: now - 20)
+        #expect(WidgetBoard(d, now: now).positions(race)?.value.lap == 12 && WidgetBoard(d, now: now).freshness(.session(race)) == .live)
+        #expect(WidgetBoard(d, now: now + 600).freshness(.session(race)) == .old)
+        var watch = WidgetWatch()
+        func asks(_ seconds: Double) -> Bool { watch.needsRedraw(d, now: now + seconds) }
+        #expect(asks(0))
+        #expect(!asks(15))
+        d.f1Live?.value.order.swapAt(0, 1)
+        #expect(asks(30)) // a new leader goes at once
+        d.usesESPN = false
+        #expect(WidgetBoard(d, now: now).positions(race) == nil)
     }
     @Test func oldCacheWithoutTheSwitchStillLoads() throws {
         var d = busy(); d.usesESPN = nil

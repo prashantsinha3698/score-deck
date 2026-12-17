@@ -266,9 +266,10 @@ public enum RefreshRules {
             let playing = Set((data.leagueMatches?.value ?? []).filter { $0.inWindow(now) }.map(\.competition))
             if stale(data.leagueMatches?.fetchedAt, playing.isEmpty ? 2 * hour : 300) || !Set(codes).isSubset(of: data.leagueCodes ?? []) { jobs.append(.leagueMatches) }
             for code in codes where stale(data.footballTables[code]?.fetchedAt, playing.contains(Catalogue.league(code: code)?.name ?? "") ? hour : 6 * hour) { jobs.append(.footballTable(code)) }
-            if stale(data.pitchRefs?.fetchedAt, 3 * day) || !Set(codes).isSubset(of: data.pitchCodes ?? []) { jobs.append(.pitchRefs) }
+            // With ESPN on, PitchAPI only steps in for a match that ESPN could not supply.
+            if !espn || football.contains(where: { failing.contains($0.id) }), stale(data.pitchRefs?.fetchedAt, 3 * day) || !Set(codes).isSubset(of: data.pitchCodes ?? []) { jobs.append(.pitchRefs) }
         }
-        for id in followed(data, now: now).prefix(closely) {
+        for id in followed(data, now: now).prefix(closely) where !espn || failing.contains(id) {
             guard let match = football.first(where: { $0.id == id }), match.inWindow(now), data.pitchRef(for: match) != nil else { continue }
             let live = data.pitchLive?[id]
             if live?.value.status != "finished", stale(live?.fetchedAt, 30) { jobs.append(.pitchLive(id)) }
