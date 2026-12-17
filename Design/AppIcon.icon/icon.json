@@ -14,16 +14,16 @@
   ],
   "groups": [
     {
-      "name": "Ball",
+      "name": "Board",
       "layers": [
         {
-          "image-name": "ball-front.svg",
-          "name": "ball-front",
-          "glass": true
+          "image-name": "score.svg",
+          "name": "score",
+          "glass": false
         },
         {
-          "image-name": "ball-back.svg",
-          "name": "ball-back",
+          "image-name": "board.svg",
+          "name": "board",
           "glass": true
         }
       ],
@@ -38,27 +38,27 @@
       }
     },
     {
-      "name": "Trails",
+      "name": "Sports",
       "layers": [
         {
-          "image-name": "trail-top.svg",
-          "name": "trail-top",
+          "image-name": "cricket.svg",
+          "name": "cricket",
           "glass": true
         },
         {
-          "image-name": "trail-middle.svg",
-          "name": "trail-middle",
+          "image-name": "football.svg",
+          "name": "football",
           "glass": true
         },
         {
-          "image-name": "trail-bottom.svg",
-          "name": "trail-bottom",
+          "image-name": "formula1.svg",
+          "name": "formula1",
           "glass": true
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.2
+        "opacity": 0.3
       },
       "specular": true,
       "translucency": {

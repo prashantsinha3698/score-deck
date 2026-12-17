@@ -217,3 +217,11 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - Also drawn, with the same tool: an S seam (a pill), a deck of cards (a camera), two overlapping cards (playing cards), a stadium (an eye) and two score tiles (a book). Trails that fade out, two seams (a baseball) and a red ball (cricket only) were tried on the chosen one.
 - The menu bar shows the same shape in one colour. The old icon is `Design/Concepts/7-three-sports.svg`.
 - `release.sh` now deletes its copy of the app after packing it, because Spotlight listed it as a second ScoreDeck.
+
+**2.1.3, the icon again.** The ball in flight still said one sport. **Asked for:** something like a scoreboard, which feels like a multi-sport app.
+
+- A white scoreboard reading 2:1, with a cricket ball, a football and a racing tyre standing behind it. The board says what the app does, and the row says for how many sports.
+- The score is the largest thing in it, so it can still be read at 16 pixels, where the three sports become a row of colour.
+- The numerals are drawn for this icon, not taken from a font, so there is no font licence to follow.
+- Also drawn: a deck of score cards and three score strips (colour alone does not say which sports), flip cards (a date or a clock), and a stadium board on posts and a dark board (lost against a dark Dock).
+- The menu bar shows the same scoreboard in one colour. The last icon is `Design/Concepts/8-ball-in-flight.svg`.

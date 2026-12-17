@@ -243,22 +243,21 @@ private struct Drawn: Shape {
     }
 }
 
-/// The app icon in one colour, for the menu bar when nothing is on: a ball in flight with three trails.
+/// The app icon in one colour, for the menu bar when nothing is on: a scoreboard with three balls behind it.
 package enum Mark {
     package static let glyph: NSImage = {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
-            // The icon's own measurements, on its 1024 point canvas.
-            context.translateBy(x: 9, y: 9); context.scaleBy(x: 0.0242, y: 0.0242); context.translateBy(x: -506, y: -506)
-            context.translateBy(x: 512, y: 512); context.rotate(by: -28 * .pi / 180); context.translateBy(x: -512, y: -512)
-            for (start, middle) in [(246.0, 362.0), (112, 512), (246, 662)] {
-                context.addPath(CGPath(roundedRect: CGRect(x: start, y: middle - 50, width: 578 - start, height: 100), cornerWidth: 50, cornerHeight: 50, transform: nil)); context.fillPath()
-            }
-            let ball = CGRect(x: 638 - 236, y: 512 - 236, width: 472, height: 472)
-            context.setBlendMode(.clear); context.fillEllipse(in: ball.insetBy(dx: -42, dy: -42))
-            context.setBlendMode(.normal); context.fillEllipse(in: ball)
-            context.setBlendMode(.clear); context.setLineWidth(52)
-            context.addArc(center: CGPoint(x: 266, y: 512), radius: 372, startAngle: -0.8, endAngle: 0.8, clockwise: false); context.strokePath()
+            for x in [3.5, 9, 14.5] { context.fillEllipse(in: CGRect(x: x - 2.4, y: 1.5, width: 4.8, height: 4.8)) }
+            func board(_ grow: Double) { context.addPath(CGPath(roundedRect: CGRect(x: 0.5, y: 5.5, width: 17, height: 11).insetBy(dx: -grow, dy: -grow), cornerWidth: 3 + grow, cornerHeight: 3 + grow, transform: nil)); context.fillPath() }
+            context.setBlendMode(.clear); board(1)
+            context.setBlendMode(.normal); board(0)
+            // The score, two to one, is cut out of the board.
+            context.setBlendMode(.clear); context.setLineWidth(1.4); context.setLineCap(.round); context.setLineJoin(.round)
+            context.move(to: CGPoint(x: 3.9, y: 9.4)); context.addCurve(to: CGPoint(x: 7.1, y: 9.6), control1: CGPoint(x: 4.1, y: 7.7), control2: CGPoint(x: 7.1, y: 7.7))
+            context.addCurve(to: CGPoint(x: 3.9, y: 13.8), control1: CGPoint(x: 7.1, y: 10.9), control2: CGPoint(x: 5, y: 12.4)); context.addLine(to: CGPoint(x: 7.2, y: 13.8))
+            context.move(to: CGPoint(x: 12.1, y: 9.3)); context.addLine(to: CGPoint(x: 13.6, y: 8.2)); context.addLine(to: CGPoint(x: 13.6, y: 13.8)); context.strokePath()
+            for y in [9.7, 12.5] { context.fillEllipse(in: CGRect(x: 8.95, y: y - 0.75, width: 1.5, height: 1.5)) }
             return true
         }
         image.isTemplate = true

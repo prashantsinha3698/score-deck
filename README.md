@@ -1,5 +1,5 @@
 <div align="center">
-<img src="Design/AppIcon.png" width="128" alt="ScoreDeck's icon: a white ball in flight, with amber, coral and violet trails">
+<img src="Design/AppIcon.png" width="128" alt="ScoreDeck's icon: a scoreboard showing 2:1, with a cricket ball, a football and a racing tyre behind it">
 
 # ScoreDeck
 
@@ -7,7 +7,7 @@
 
 The live score sits in your menu bar, big moments grow out of the notch, and widgets can sit on your desktop.
 
-![Version 2.1.2](https://img.shields.io/badge/version-2.1.2-6A3FC8) ![macOS 26 or later](https://img.shields.io/badge/macOS-26%20or%20later-2D6BD0) ![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F05138) [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-1F7A52)](LICENSE)
+![Version 2.1.3](https://img.shields.io/badge/version-2.1.3-6A3FC8) ![macOS 26 or later](https://img.shields.io/badge/macOS-26%20or%20later-2D6BD0) ![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F05138) [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-1F7A52)](LICENSE)
 
 [Install](#install) · [Set up](#set-up) · [Features](#features) · [Data sources](#data-sources-and-their-rules) · [Privacy](#privacy) · [Build it yourself](#build-it-yourself) · [Licence](#licence)
 </div>
