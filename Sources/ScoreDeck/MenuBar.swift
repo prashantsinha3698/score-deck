@@ -31,7 +31,7 @@ struct MenuBarPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             let missing = store.neededKeys.filter { store.keys[$0] == nil }
-            if store.isNew { Label("Open ScoreDeck to choose what to follow.", systemImage: "star").font(.callout) }
+            if store.isNew { Label("Open ScoreDeck to set it up.", systemImage: "star").font(.callout) }
             else if store.keysLoaded, store.keys.isEmpty, !missing.isEmpty {
                 Label("Add your \(missing.map(\.name).formatted()) key in Settings to see \(missing.map(\.purpose).formatted()).", systemImage: "key").font(.callout)
             }

@@ -12,6 +12,7 @@ struct EntryScreen: View {
         let stories = store.showsNews ? store.data.stories(store.now).filter { $0.about.contains(entry.id) } : []
         Page {
             EntryHeader(entry: entry, results: done)
+            SourceNotice(lanes: [], providers: store.neededKeys.filter { entry.sport == .cricket ? $0 == .cricketData : $0 != .cricketData })
             if !on.isEmpty { LiveCards(items: on) } else if let first = next.first { NextUp(item: first) }
             VStack(alignment: .leading, spacing: 14) {
                 PageTabs(items: [.init(value: .fixtures, title: "Fixtures", symbol: "calendar", colour: entry.sport.colour), .init(value: .results, title: "Results", symbol: "checkmark.seal", colour: entry.sport.colour)]

@@ -20,20 +20,10 @@ struct SettingsView: View {
 struct GeneralSettings: View {
     @Environment(Store.self) private var store
     @AppStorage(Appearance.key) private var appearance = Appearance.system
-    @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var problem: String?
     var body: some View {
         @Bindable var store = store
         Form {
-            SwiftUI.Section {
-                Toggle("Open at login", isOn: $opensAtLogin)
-                    .onChange(of: opensAtLogin) { _, wanted in
-                        guard wanted != (SMAppService.mainApp.status == .enabled) else { return }
-                        do { try wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister(); problem = nil }
-                        catch { problem = "macOS did not allow this change."; opensAtLogin = SMAppService.mainApp.status == .enabled }
-                    }
-                if let problem { Text(problem).foregroundStyle(.red) }
-            } footer: { Text("Scores update only while ScoreDeck is running.") }
+            SwiftUI.Section { LoginToggle() } footer: { Text("Scores update only while ScoreDeck is running.") }
             SwiftUI.Section {
                 Toggle("Keep running in the background after Quit", isOn: $store.staysOn)
             } footer: { Text("Quit closes the window and the Dock icon, but ScoreDeck stays in the menu bar and keeps following matches for the notch and widgets. To stop it fully, click the menu bar item, then the power button.") }
@@ -47,8 +37,26 @@ struct GeneralSettings: View {
             SwiftUI.Section("Saved scores and pictures") {
                 LabeledContent("Scores, badges and photos are kept on this Mac") { Button("Clear and reload") { store.clearCache() } }
             }
+            SwiftUI.Section("Getting to know ScoreDeck") {
+                LabeledContent("Choose teams and add keys step by step") { Button("Set up again") { store.welcomeAgain() } }
+                LabeledContent("See what is where in the window") { Button("Take the tour") { store.startTour() } }
+            }
         }
         .formStyle(.grouped)
+    }
+}
+
+struct LoginToggle: View {
+    @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var problem: String?
+    var body: some View {
+        Toggle("Open at login", isOn: $opensAtLogin)
+            .onChange(of: opensAtLogin) { _, wanted in
+                guard wanted != (SMAppService.mainApp.status == .enabled) else { return }
+                do { try wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister(); problem = nil }
+                catch { problem = "macOS did not allow this change."; opensAtLogin = SMAppService.mainApp.status == .enabled }
+            }
+        if let problem { Text(problem).foregroundStyle(.red) }
     }
 }
 
@@ -86,28 +94,41 @@ struct NotchSettings: View {
     }
 }
 
-struct ReminderSettings: View {
+struct ReminderPicker: View {
+    @Environment(Store.self) private var store
+    var body: some View {
+        @Bindable var store = store
+        Picker("Remind me before a start", selection: $store.remindMinutes) {
+            Text("Off").tag(0)
+            ForEach([5, 10, 15, 30], id: \.self) { Text("\($0) minutes before").tag($0) }
+            Text("1 hour before").tag(60)
+        }
+    }
+}
+
+struct NotificationToggle: View {
     @Environment(Store.self) private var store
     @State private var wasRefused = false
+    var body: some View {
+        Toggle("Also send a notification", isOn: Binding { store.notifies } set: { wanted in
+            guard wanted else { store.notifies = false; return }
+            Task { store.notifies = await Reminders.allow(); wasRefused = !store.notifies }
+        }).disabled(store.remindMinutes == 0)
+        if wasRefused { Text("macOS is not allowing notifications. Turn them on in System Settings, Notifications, ScoreDeck.").foregroundStyle(.red) }
+    }
+}
+
+struct ReminderSettings: View {
+    @Environment(Store.self) private var store
     var body: some View {
         @Bindable var store = store
         let coming = store.fixtures, missing = coming.filter { !store.calendar.has($0) }
         Form {
             SwiftUI.Section {
-                Picker("Remind me before a start", selection: $store.remindMinutes) {
-                    Text("Off").tag(0)
-                    ForEach([5, 10, 15, 30], id: \.self) { Text("\($0) minutes before").tag($0) }
-                    Text("1 hour before").tag(60)
-                }
+                ReminderPicker()
                 Toggle("Count down the last 10 seconds", isOn: $store.countsDown)
             } footer: { Text("For the teams and leagues with Reminders ticked in Following. Both appear at the notch while ScoreDeck is running. The countdown follows the published start time and is skipped when the live feed reports a delay.") }
-            SwiftUI.Section {
-                Toggle("Also send a notification", isOn: Binding { store.notifies } set: { wanted in
-                    guard wanted else { store.notifies = false; return }
-                    Task { store.notifies = await Reminders.allow(); wasRefused = !store.notifies }
-                }).disabled(store.remindMinutes == 0)
-                if wasRefused { Text("macOS is not allowing notifications. Turn them on in System Settings, Notifications, ScoreDeck.").foregroundStyle(.red) }
-            } footer: { Text("macOS delivers these even when ScoreDeck is closed.") }
+            SwiftUI.Section { NotificationToggle() } footer: { Text("macOS delivers these even when ScoreDeck is closed.") }
             SwiftUI.Section {
                 LabeledContent(coming.isEmpty ? "No matches with a known start time yet" : missing.isEmpty ? "All \(coming.count) coming matches are in your calendar" : "\(missing.count) coming \(missing.count == 1 ? "match is" : "matches are") not in your calendar") {
                     Button("Add to Calendar") { Task { await store.addToCalendar(missing) } }.disabled(missing.isEmpty)
@@ -238,12 +259,25 @@ struct ESPNToggle: View {
     @State private var asks = false
     var body: some View {
         Toggle("Use ESPN for live scores, scorecards and news", isOn: Binding { store.usesESPN } set: { if $0 { asks = true } else { store.usesESPN = false } })
-            .alert("Turn on ESPN's unofficial feed?", isPresented: $asks) {
-                Button("Turn On") { store.usesESPN = true }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("ESPN's terms do not allow apps to read its scores automatically, even for personal use. ScoreDeck has no agreement with ESPN, so this is your own choice and responsibility. ESPN may change or block the feed at any time.")
-            }
+            .asksAboutESPN($asks)
+    }
+}
+
+extension View {
+    /// The one question that turns ESPN on, wherever it is asked from.
+    func asksAboutESPN(_ asks: Binding<Bool>) -> some View { modifier(ESPNQuestion(asks: asks)) }
+}
+
+private struct ESPNQuestion: ViewModifier {
+    @Environment(Store.self) private var store
+    @Binding var asks: Bool
+    func body(content: Content) -> some View {
+        content.alert("Turn on ESPN's unofficial feed?", isPresented: $asks) {
+            Button("Turn On") { store.usesESPN = true }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("ESPN's terms do not allow apps to read its scores automatically, even for personal use. ScoreDeck has no agreement with ESPN, so this is your own choice and responsibility. ESPN may change or block the feed at any time.")
+        }
     }
 }
 

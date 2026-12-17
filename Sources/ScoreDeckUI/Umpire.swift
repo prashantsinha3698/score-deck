@@ -133,11 +133,13 @@ package struct Umpire: View {
 package struct Official: View {
     let sport: Sport
     var height: CGFloat = 60
-    package init(_ sport: Sport, height: CGFloat = 60) { self.sport = sport; self.height = height }
+    /// Only the umpire gives signals.
+    var signal = Signal.ready
+    package init(_ sport: Sport, height: CGFloat = 60, signal: Signal = .ready) { self.sport = sport; self.height = height; self.signal = signal }
     package var body: some View {
         Group {
             switch sport {
-            case .cricket: Umpire(signal: .ready, height: height)
+            case .cricket: Umpire(signal: signal, height: height)
             case .football: Referee(height: height)
             case .formula1: Marshal(height: height)
             }

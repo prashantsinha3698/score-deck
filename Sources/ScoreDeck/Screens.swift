@@ -28,9 +28,10 @@ struct MainWindow: View {
     @AppStorage("screen") private var place = Place.screen(.overview)
     @AppStorage("cricketOpen") private var cricketOpen = true
     @AppStorage("footballOpen") private var footballOpen = true
+    @State private var columns = NavigationSplitViewVisibility.automatic
     var body: some View {
         @Bindable var store = store
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columns) {
             List(selection: Binding(get: { Optional(place) }, set: { open($0 ?? .screen(.overview)) })) {
                 ForEach(Screen.shown(store)) { screen in
                     let entries = entries(screen)
@@ -60,7 +61,15 @@ struct MainWindow: View {
             .onChange(of: store.follows, initial: true) { if !place.isShown(store) { place = .screen(.overview) } }
             .onChange(of: store.showsNews) { if !place.isShown(store) { place = .screen(.overview) } }
         }
-        .sheet(isPresented: $store.isNew) { Welcome().environment(store).interactiveDismissDisabled() }
+        .sheet(isPresented: Binding { store.setup != nil } set: { if !$0 { store.setup = nil } }) { Welcome().environment(store).interactiveDismissDisabled() }
+        .onChange(of: store.tour) { _, stop in
+            // Each stop needs what it points at to be on screen.
+            switch stop {
+            case .overview: columns = .all; open(.screen(.overview)); store.path = []
+            case .team: if let team = TourStop.team(store) { withAnimation(.snappy) { cricketOpen = true; footballOpen = true }; open(team) }
+            default: break
+            }
+        }
         .frame(minWidth: 720, minHeight: 480)
         .tint(Theme.accent)
         .onAppear { store.isWindowOpen = true }.onDisappear { store.isWindowOpen = false }
@@ -90,6 +99,7 @@ struct MainWindow: View {
             .accessibilityLabel(isOpen?.wrappedValue == true ? "Hide \(item.rawValue) teams" : "Show \(item.rawValue) teams")
             Label { Text(item.rawValue) } icon: { Image(systemName: item.symbol).foregroundStyle(isOn ? AnyShapeStyle(.primary) : AnyShapeStyle(item.colour)) }
         }
+            .tourStop(.overview, when: item == .overview, edge: .trailing).tourStop(.team, when: TourStop.team(store) == .screen(item))
             .badge(isLive(item) ? live(isOn) : nil).tag(Place.screen(item))
     }
     private func label(_ entry: CatalogueEntry) -> some View {
@@ -98,6 +108,7 @@ struct MainWindow: View {
             ViewThatFits(in: .horizontal) { Text(entry.name).lineLimit(1); Text(entry.brief).lineLimit(1) }.frame(maxWidth: .infinity, alignment: .leading)
         } icon: { EntryBadge(entry: entry, size: 18) }
             .padding(.leading, 28).accessibilityLabel(entry.name)
+            .tourStop(.team, when: TourStop.team(store) == .entry(entry.id), edge: .trailing)
             .badge(store.matches(of: entry).contains(where: store.isLive) ? live(isOn) : nil).tag(Place.entry(entry.id)).help(entry.name)
     }
     private func live(_ isOn: Bool) -> Text { Text("Live").foregroundStyle(isOn ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.ball)) }
@@ -113,8 +124,8 @@ struct MainWindow: View {
 /// Refresh and Settings, at the top right of every screen.
 struct MainButtons: ToolbarContent {
     var body: some ToolbarContent {
-        ToolbarItem { RefreshButton() }
-        ToolbarItem { SettingsLink { Label("Settings", systemImage: "gearshape") }.help("Settings (Command-comma)") }
+        ToolbarItem { RefreshButton().tourStop(.refresh) }
+        ToolbarItem { SettingsLink { Label("Settings", systemImage: "gearshape") }.help("Settings (Command-comma)").tourStop(.settings) }
     }
 }
 
@@ -588,6 +599,10 @@ struct ScreenCommands: Commands {
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")))
             }
             Divider()
+        }
+        CommandGroup(replacing: .help) {
+            Button("Take the Tour") { store.startTour() }
+            Button("Set Up Again…") { store.welcomeAgain() }
         }
     }
 }

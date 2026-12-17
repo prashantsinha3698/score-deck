@@ -85,6 +85,26 @@ final class Store {
     }
     /// True until someone new has chosen what to follow.
     var isNew = false
+    /// The step of the welcome on screen. Kept, so that quitting halfway carries on from there.
+    var setup: SetupStep? {
+        didSet { if let setup { UserDefaults.standard.set(setup.rawValue, forKey: "setupStep") } else { UserDefaults.standard.removeObject(forKey: "setupStep") } }
+    }
+    /// Where the tour of the window has got to, and the note on screen. A note opens only once its page is there:
+    /// macOS closes one that appears while the page behind it is changing.
+    private(set) var tour: TourStop?
+    private(set) var tourNote: TourStop?
+    func moveTour(to stop: TourStop?) {
+        tour = stop; tourNote = nil
+        guard let stop else { return }
+        Task { try? await Task.sleep(for: .seconds(0.5)); if tour == stop, setup == nil { tourNote = stop } }
+    }
+    /// Waits for the window to open, or for the welcome to fold away, before pointing at anything.
+    func startTour() {
+        setup = nil; moveTour(to: nil)
+        openMain()
+        Task { try? await Task.sleep(for: .seconds(0.4)); if setup == nil { moveTour(to: .overview) } }
+    }
+    func welcomeAgain() { moveTour(to: nil); setup = .hello; openMain() }
     /// The surname of the driver whose places are news. Empty for none.
     var favouriteDriver = UserDefaults.standard.string(forKey: "favouriteDriver") ?? "" {
         didSet { UserDefaults.standard.set(favouriteDriver, forKey: "favouriteDriver") }
@@ -159,6 +179,7 @@ final class Store {
                 await self?.finishLoading(found)
             }
         }
+        setup = isNew ? .hello : UserDefaults.standard.string(forKey: "setupStep").flatMap(SetupStep.init)
         self.data.usesESPN = usesESPN
         ESPNSwitch.shared.isOn = usesESPN
         Task { [weak self] in
@@ -432,7 +453,7 @@ final class Store {
     func pose(live file: String?) {
         isPosing = true
         follower?.cancel()
-        isNew = false
+        isNew = false; setup = nil
         keys = Dictionary(uniqueKeysWithValues: Provider.allCases.map { ($0, "none") })
         let headlines: [(String, String, Story.Kind, Sport)] = [
             ("India name an unchanged side for the deciding one-day match", "cricket/india", .news, .cricket), ("Real Madrid agree a new deal with their young goalkeeper", "football/86", .transfer, .football),

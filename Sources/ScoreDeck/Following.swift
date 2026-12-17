@@ -83,36 +83,3 @@ private struct FollowRow: View {
         .padding(.vertical, 3)
     }
 }
-
-/// The first launch: what to follow, then only the keys that needs.
-struct Welcome: View {
-    @Environment(Store.self) private var store
-    @State private var chosen: [Follow] = []
-    @State private var showsSources = false
-    var body: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 4) {
-                Text(showsSources ? "Where scores come from" : "What do you follow?").font(.title2.weight(.semibold))
-                Text(showsSources ? "Some services need a key, which is free. You can do all of this later in Settings." : "Choose teams, leagues or Formula 1. You can change this at any time in Settings.")
-                    .foregroundStyle(.secondary).multilineTextAlignment(.center)
-            }
-            .padding([.top, .horizontal], 20).padding(.bottom, 6)
-            if showsSources {
-                Form {
-                    ForEach(store.neededKeys) { KeyRow(provider: $0) }
-                    SwiftUI.Section { ESPNToggle() } header: { Text("Optional") } footer: { Text(ESPNToggle.note) }
-                }
-                .formStyle(.grouped)
-            } else { FollowPicker(chosen: $chosen) }
-            Divider()
-            HStack {
-                Text(showsSources ? "" : chosen.isEmpty ? "Nothing chosen yet" : "\(chosen.count) chosen").foregroundStyle(.secondary)
-                Spacer()
-                if showsSources { Button("Done") { store.isNew = false }.keyboardShortcut(.defaultAction) }
-                else { Button("Continue") { store.follows = chosen; showsSources = true }.keyboardShortcut(.defaultAction).disabled(chosen.isEmpty) }
-            }
-            .padding(14)
-        }
-        .frame(width: 600, height: 660)
-    }
-}

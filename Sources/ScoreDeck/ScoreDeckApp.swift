@@ -17,6 +17,7 @@ struct ScoreDeckApp: App {
         renderNotchIfAsked()
         renderSettingsIfAsked(store)
         renderReadmeIfAsked(store)
+        renderWelcomeIfAsked(store)
         if CommandLine.arguments.contains("--demo-moments") { store.demoMoments() }
         #endif
     }
@@ -141,7 +142,6 @@ private struct Officials: View {
             await draw("picker-\(name).png", width: 560, height: 620, FollowPicker(chosen: .constant(store.follows), sport: sport, open: open))
         }
         await draw("badges.png", width: 1100, height: 1900, AllBadges())
-        await draw("welcome.png", width: 600, height: 660, Welcome())
         await draw("overview.png", width: 850, height: 1100, OverviewScreen())
         for tab in [PageTab.fixtures, .results, .tables] {
             UserDefaults.standard.set(tab.rawValue, forKey: "cricketTab"); UserDefaults.standard.set(tab.rawValue, forKey: "footballTab")

@@ -194,3 +194,16 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - ESPN starts switched off. `ESPNSwitch` checks the address of every request, the live connection and every picture, so off means ESPN is never contacted. Turning it on first says that ESPN's terms do not allow this.
 - Test data has invented people and headlines, and only the fields the app reads.
 - `scripts/release.sh` makes the `.dmg` and `.zip` with an anonymous signature: see `RELEASING.md`.
+
+## Version 2.1 (18 December 2026): a welcome and a tour
+
+**Asked for:** an onboarding for new installs that people click through, to get to know the app, choose teams and add keys.
+
+- **Setup.** Six steps in one sheet: hello, teams, how live, keys, places, ready. `SetupStep.steps` leaves out the keys when nothing followed needs one. The step is saved by name, so quitting halfway carries on there. Someone updating already follows something and has no saved step, so it stays away.
+- **How live comes before keys**, because PitchAPI's key is not needed when ESPN is on. The free services are chosen to begin with, and ESPN still asks its question.
+- **Try it.** The picture of a Mac is drawn by the app. The notch card in it is the real one, and **Play on my screen** plays it at the real notch. Samples come from the sports they follow.
+- **Tour.** Four notes point at the real window. A note opens half a second after its page: macOS closes one that appears while the page behind it changes.
+- **Skip for now** is not the default button, so Return in a key's field tests the key and does not leave the page.
+- A team's page now says which key is missing, not only that there are no fixtures.
+
+**How it was checked.** 163 tests. Every step was drawn by day and night, then clicked through as a new user in a separate copy: following one country, following only Formula 1, quitting halfway, the tour, and opening it again. Adding a working key from the welcome was not tried there. It is the same form as in Settings.

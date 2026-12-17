@@ -52,6 +52,29 @@ import UniformTypeIdentifiers
     }
 }
 
+/// `--render-welcome folder` draws every step of the welcome, day and night, as a new install sees them.
+@MainActor func renderWelcomeIfAsked(_ store: Store) {
+    guard let folder = argument(after: "--render-welcome").map({ URL(filePath: $0) }) else { return }
+    ImageStore.shared.onlyFlags = true
+    Task {
+        for dark in [false, true] {
+            NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            for step in SetupStep.allCases {
+                store.setup = step; store.isNew = step == .hello
+                let window = OffScreenWindow(Welcome().environment(store), size: nil)
+                try? await Task.sleep(for: .seconds(2))
+                window.save(folder.appending(path: "welcome-\(step)-\(dark ? "dark" : "light").png"))
+                window.close()
+            }
+            let cards = OffScreenWindow(VStack { ForEach(TourStop.all(store), id: \.self) { TourCard(stop: $0) } }.environment(store).background(Color(nsColor: .windowBackgroundColor)), size: nil)
+            try? await Task.sleep(for: .seconds(1))
+            cards.save(folder.appending(path: "tour-\(dark ? "dark" : "light").png"))
+        }
+        store.setup = nil
+        exit(0)
+    }
+}
+
 private func argument(after flag: String) -> String? {
     let arguments = CommandLine.arguments
     guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }

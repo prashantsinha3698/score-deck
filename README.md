@@ -7,7 +7,7 @@
 
 The live score sits in your menu bar, big moments grow out of the notch, and widgets can sit on your desktop.
 
-![Version 2.0.0](https://img.shields.io/badge/version-2.0.0-6A3FC8) ![macOS 26 or later](https://img.shields.io/badge/macOS-26%20or%20later-2D6BD0) ![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F05138) [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-1F7A52)](LICENSE)
+![Version 2.1.0](https://img.shields.io/badge/version-2.1.0-6A3FC8) ![macOS 26 or later](https://img.shields.io/badge/macOS-26%20or%20later-2D6BD0) ![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F05138) [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-1F7A52)](LICENSE)
 
 [Install](#install) · [Set up](#set-up) · [Features](#features) · [Data sources](#data-sources-and-their-rules) · [Privacy](#privacy) · [Build it yourself](#build-it-yourself) · [Licence](#licence)
 </div>
@@ -38,9 +38,19 @@ shasum -a 256 ~/Downloads/ScoreDeck-*.dmg
 ```
 
 ## Set up
+The first time you open ScoreDeck, it takes you through this one step at a time:
+
+| | |
+|---|---|
+| ![The first page of the welcome](docs/images/welcome-hello.png) | ![Trying out where scores appear](docs/images/welcome-places.png) |
+
 1. **Choose what you follow.** Pick national sides, clubs, leagues or Formula 1.
-2. **Add your own free keys.** ScoreDeck asks only for the ones your choices need. Use a key you signed up for yourself: the services do not allow sharing one. Formula 1 needs none.
-3. **Decide about ESPN.** It is off. [Read this first](#espn).
+2. **Choose how live it should be.** ESPN is off. [Read this first](#espn).
+3. **Add your own free keys.** It asks only for the ones your choices need, and you can skip this and do it later. Use a key you signed up for yourself: the services do not allow sharing one. Formula 1 needs none.
+4. **Try where scores appear.** Click the menu bar, the notch and the widgets in the picture.
+5. **Set your reminders**, then take a short tour of the window.
+
+If you quit halfway, it carries on from the same step. To see it again, open the **Help** menu and choose **Set Up Again** or **Take the Tour**. Both are also in Settings, **General**.
 
 | Key | Used for | Free limit | Sign up |
 |---|---|---|---|
