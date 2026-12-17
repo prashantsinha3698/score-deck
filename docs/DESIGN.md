@@ -234,3 +234,5 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - **Formula 1** shows the top three and the lap, not only that it is under way.
 - **ESPN first.** With ESPN on, PitchAPI is asked only about a match that ESPN could not supply. Fixtures and tables still come from the other free services.
 - **Checked** on a real desktop on 18 December 2026, through the second half of a cup match: a redraw every minute, one at once for full time, then none once nothing was live. macOS accepted every one, also with another app in front.
+
+**The README.** It was plain and its pictures were from 2.0. It now has a banner, icons in the style of the app icon, a film for each sport and one of the welcome, and every page by day and by night. Details are folded, so the first screen says what the app is and how to get it. `--render-readme` also draws the films for each sport. Club badges in the pictures stay drawn shields.

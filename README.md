@@ -1,188 +1,160 @@
 <div align="center">
-<img src="Design/AppIcon.png" width="128" alt="ScoreDeck's icon: a scoreboard showing 2:1, with a cricket ball, a football and a racing tyre behind it">
 
-# ScoreDeck
+<p><img src="docs/images/hero.png" alt="ScoreDeck on a Mac: the live score in the menu bar, a goal opening from the notch, the main window and a desktop widget"></p>
 
-**A free, open source Mac scoreboard for the cricket, football and Formula 1 you follow.**
+**A free, open source Mac scoreboard for the teams you follow.**<br>
+The live score in your menu bar, big moments at the notch, and widgets on your desktop.
 
-The live score sits in your menu bar, big moments grow out of the notch, and widgets can sit on your desktop.
+<p><a href="../../releases/latest"><img src="docs/images/download.svg" width="220" alt="Download for Mac"></a></p>
 
-![Version 2.1.3](https://img.shields.io/badge/version-2.1.3-6A3FC8) ![macOS 26 or later](https://img.shields.io/badge/macOS-26%20or%20later-2D6BD0) ![Swift 6.2](https://img.shields.io/badge/Swift-6.2-F05138) [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-1F7A52)](LICENSE)
+<p>
+<img src="https://img.shields.io/badge/version-2.1.4-6A3FC8?style=for-the-badge" alt="Version 2.1.4">
+<img src="https://img.shields.io/badge/macOS-26%2B-2A1745?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 26 or later">
+<img src="https://img.shields.io/badge/Swift-6.2-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6.2">
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-1F7A52?style=for-the-badge&logo=gnu&logoColor=white" alt="Licence: GPL-3.0"></a>
+</p>
 
-[Install](#install) · [Set up](#set-up) · [Features](#features) · [Data sources](#data-sources-and-their-rules) · [Privacy](#privacy) · [Build it yourself](#build-it-yourself) · [Licence](#licence)
+[Install](#install) · [Features](#features) · [What's new](#whats-new) · [Data sources](#data-sources) · [Privacy](#privacy) · [Build it](#build-it-yourself) · [Help](#help)
+
 </div>
 
-![A six, a wicket, a goal, a red card, a race start and a hundred opening from the Mac's notch](docs/images/notch.gif)
+<p><img src="docs/images/notch.gif" width="100%" alt="A six, a wicket, a goal, a red card, a race start and a hundred opening from the Mac's notch"></p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
-  <img src="docs/images/overview-light.png" alt="The Overview page during a one-day match: the score, both batters, the bowler and the balls of the over">
-</picture>
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/images/icons/menubar.svg" width="44" alt=""><br><br><b>Menu bar</b><br>The live score is always in sight. Click it for every match that is on and what comes next.</td>
+<td width="33%" valign="top"><img src="docs/images/icons/notch.svg" width="44" alt=""><br><br><b>Notch moments</b><br>Wickets, goals and race starts open from the notch, each with its own animation.</td>
+<td width="33%" valign="top"><img src="docs/images/icons/widgets.svg" width="44" alt=""><br><br><b>Desktop widgets</b><br>Three sizes. Each copy can follow its own sport, team or league.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/images/icons/reminders.svg" width="44" alt=""><br><br><b>Reminders</b><br>Know before the start, count down the last 10 seconds, or add matches to your calendar.</td>
+<td valign="top"><img src="docs/images/icons/news.svg" width="44" alt=""><br><br><b>News and transfers</b><br>Headlines about the teams you follow, with rumours labelled as rumours.</td>
+<td valign="top"><img src="docs/images/icons/privacy.svg" width="44" alt=""><br><br><b>Private and free</b><br>No ads, account, tracking or server. Your keys stay in your Mac's Keychain.</td>
+</tr>
+</table>
 
-ScoreDeck is a hobby project. It is free, has no ads, accounts or tracking, and makes no money. It is not connected with any league, team, broadcaster or Formula 1.
+ScoreDeck is a hobby project that makes no money. It is not connected with any league, team, broadcaster or Formula 1.
 
-<sub>The pictures here show sample data. Club badges are replaced with drawn shields, player photos are left out, and headlines are made up.</sub>
+> [!IMPORTANT]
+> **Ball-by-ball cricket, scorecards and most notch moments need ESPN's unofficial feed, which is off until you turn it on.** ESPN's terms do not allow it, so [read this first](#espn). [This table](#what-works-without-espn) shows what works without it.
 
 ## Install
-You need macOS 26 or later on a Mac with Apple silicon.
+
+You need **macOS 26 or later** on a Mac with **Apple silicon**.
 
 1. Download `ScoreDeck-<version>.dmg` from [Releases](../../releases/latest).
 2. Open it and drag **ScoreDeck** to **Applications**.
 3. Open ScoreDeck. The first time, macOS says it cannot check the app. Click **Done**.
 4. Open **System Settings**, **Privacy & Security**, scroll down and click **Open Anyway**. You need to do this once for each version.
 
-macOS asks because the app is not signed with a paid Apple developer account, which costs 99 USD a year. If you would rather not trust a download, [build it yourself](#build-it-yourself). Each release lists checksums, so you can compare your download with them:
+<details>
+<summary><b>Why macOS asks, and how to check your download</b></summary>
+<br>
+
+The app is not signed with a paid Apple developer account, which costs 99 USD a year. If you would rather not trust a download, [build it yourself](#build-it-yourself). Each release lists checksums to compare with:
 
 ```bash
 shasum -a 256 ~/Downloads/ScoreDeck-*.dmg
 ```
 
-## Set up
-The first time you open ScoreDeck, it takes you through this one step at a time:
+</details>
 
-| | |
-|---|---|
-| ![The first page of the welcome](docs/images/welcome-hello.png) | ![Trying out where scores appear](docs/images/welcome-places.png) |
+### Set up
 
-1. **Choose what you follow.** Pick national sides, clubs, leagues or Formula 1.
-2. **Choose how live it should be.** ESPN is off. [Read this first](#espn).
-3. **Add your own free keys.** It asks only for the ones your choices need, and you can skip this and do it later. Use a key you signed up for yourself: the services do not allow sharing one. Formula 1 needs none.
-4. **Try where scores appear.** Click the menu bar, the notch and the widgets in the picture.
-5. **Set your reminders**, then take a short tour of the window.
+<img src="docs/images/welcome.gif" width="360" align="right" hspace="20" alt="The six steps of the welcome: hello, teams, live scores, keys, where scores appear, and reminders">
 
-If you quit halfway, it carries on from the same step. To see it again, open the **Help** menu and choose **Set Up Again** or **Take the Tour**. Both are also in Settings, **General**.
+The welcome takes you through it one step at a time:
 
-| Key | Used for | Free limit | Sign up |
-|---|---|---|---|
-| CricketData | Cricket fixtures, results, career figures | 100 requests a day | [cricketdata.org](https://cricketdata.org/signup.aspx) |
-| football-data.org | Football fixtures, results, tables | 10 requests a minute | [football-data.org](https://www.football-data.org/client/register) |
-| PitchAPI | Live football scores | 15,000 requests a day | [pitchapi.dev](https://pitchapi.dev/get-api-key) |
+1. **Choose what you follow**: national sides, clubs, leagues or Formula 1.
+2. **Choose how live it should be.** ESPN is off.
+3. **Add your free keys**, only the ones your choices need. Formula 1 needs none.
+4. **Try where scores appear** by clicking a small picture of a Mac.
+5. **Set your reminders**, then take a short tour.
 
-Open Settings (Command-comma) and choose **Keys** to add or change them later. **Save and test** makes one request and says whether the key works. A key that is refused never replaces one that works. You can also copy `.env.example` to `.env`, fill it in and import it there.
-
-If macOS asks to use the saved keys, choose **Always Allow**, once for each key. With a downloaded release it asks again after each update, because macOS treats every unsigned version as a new app.
-
-## Features
-
-![A tour of the pages](docs/images/tour.gif)
-
-### What works without ESPN
-| | ESPN off (as installed) | ESPN on |
-|---|---|---|
-| Fixtures, results, league tables | Yes | Yes |
-| Live football score | PitchAPI: leagues and Champions League | Yes, cups too |
-| Live cricket score | CricketData, up to half an hour behind, marked DELAYED | Ball by ball |
-| Scorecards, line-ups, player figures | Finished matches you already have | Yes |
-| Moments at the notch | Reminders and countdowns | Everything |
-| Formula 1 calendar, results, standings | Yes | Yes, and positions during a race |
-| News | The Guardian | ESPN and ESPNcricinfo too |
-
-### Choose what you follow
-<img src="docs/images/following.png" width="420" align="right" alt="Choosing Premier League clubs">
-
-Open Settings, **Following**, and click **Add**. Click a league to see its teams, or search for a name.
-
-Everything you follow is in the sidebar, under its sport. Click a team for its recent form, a countdown to its next match, and its fixtures, results and table. **Options** there chooses where it appears.
+If you quit halfway, it carries on from the same step. You can skip the keys and add them later. To see it all again, open the **Help** menu and choose **Set Up Again** or **Take the Tour**.
 
 <br clear="right">
 
-| Sport | Teams | Leagues |
-|---|---|---|
-| Cricket | 15 national sides, men and women, and T20 franchises | IPL, WPL, Big Bash (men and women), PSL, SA20, The Hundred (men and women), CPL, ILT20, Major League Cricket, BPL |
-| Football | The 176 clubs in the leagues beside, except the Champions League | Premier League, Championship, La Liga, Bundesliga, Serie A, Ligue 1, Eredivisie, Primeira Liga, Brasileirão, Champions League |
-| Formula 1 | | All races |
+### Free keys
 
-- **Drag to change the order.** When several things are live, the first leads the menu bar and widgets.
-- A **team** covers all its competitions. A **league** covers every match in it, with its table.
-- **Overview** puts it on the Overview page, the menu bar and widgets. **Notch** and **Reminders** do what they say. Leagues start with those two off.
-- On a busy day the first four live matches are followed play by play. The others are read every five minutes.
-- The page shows how many of CricketData's 100 daily requests your cricket needs. Two or three countries and a league or two are fine.
+| Service | Used for | Free limit | Get a key |
+|---|---|---|---|
+| CricketData | Cricket fixtures, results, career figures | 100 requests a day | [cricketdata.org](https://cricketdata.org/signup.aspx) |
+| football-data.org | Football fixtures, results, tables | 10 requests a minute | [football-data.org](https://www.football-data.org/client/register) |
+| PitchAPI | Live football scores when ESPN is off or fails | 15,000 requests a day | [pitchapi.dev](https://pitchapi.dev/get-api-key) |
 
-### Live scores and scorecards
-Click a match for its scorecard or line-ups, and click a player for figures. This needs [ESPN](#espn).
+Sign up for your own: the services do not allow sharing a key. Add or change them in Settings (Command-comma), **Keys**. **Save and test** says whether a key works, and a refused key never replaces a good one. You can also fill in a copy of [.env.example](.env.example) and import it there.
 
-![A scorecard during a match](docs/images/scorecard-light.png)
+## Features
 
-If ESPN fails during a match, ScoreDeck switches to the other sources by itself.
+<p><img src="docs/images/tour.gif" width="100%" alt="A tour of the pages: Overview, a scorecard, a team, tables, Formula 1 and news, by day and by night"></p>
 
-### Tables and team pages
+<sub>The pictures show sample data. Club badges are replaced with drawn shields, player photos are left out, and headlines are made up.</sub>
+
+### <img src="docs/images/icons/cricket.svg" width="26" alt=""> Cricket
+
+<p><img src="docs/images/notch-cricket.gif" width="100%" alt="A four, a hundred, five wickets and a win at the notch"></p>
+
+Every ball of the over, both batters and the bowler, full scorecards, player figures and tables, for 15 national sides and leagues from the IPL to The Hundred.
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scorecard-dark.png"><img src="docs/images/scorecard-light.png" alt="A scorecard during a one-day match"></picture></p>
+
+### <img src="docs/images/icons/football.svg" width="26" alt=""> Football
+
+<p><img src="docs/images/notch-football.gif" width="100%" alt="A goal, a saved penalty, a yellow card and a substitution at the notch"></p>
+
+Live scores, line-ups, statistics, tables, recent form and a countdown to the next match, for 176 clubs and 10 competitions.
+
 | | |
 |---|---|
-| ![A team page](docs/images/team-light.png) | ![League tables](docs/images/table-light.png) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/team-dark.png"><img src="docs/images/team-light.png" alt="The Real Madrid page"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/table-dark.png"><img src="docs/images/table-light.png" alt="The La Liga table"></picture> |
 
-### Formula 1
-![The drivers' standings](docs/images/f1-dark.png)
+### <img src="docs/images/icons/formula1.svg" width="26" alt=""> Formula 1
 
-### Menu bar
-<img src="docs/images/menubar-light.png" width="320" alt="The panel under the menu bar item">
+<p><img src="docs/images/notch-f1.gif" width="100%" alt="A race start, a new leader, pole position and a race winner at the notch"></p>
 
-### News
-![The News page, with made-up headlines](docs/images/news-light.png)
+The calendar, results and standings, with lights out, lead changes and the podium at the notch. Choose your driver in Settings, **Notch**.
 
-The **News** page has headlines about what you follow, with a tab for each sport and one for **Transfers**. Each team and league page has a **News** tab too. A click opens the story in your browser.
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/f1-dark.png"><img src="docs/images/f1-light.png" alt="The drivers' standings"></picture></p>
 
-| Source | Gives |
-|---|---|
-| The Guardian | Cricket, football, Formula 1, and transfers during the windows. Its feeds are for personal, non-commercial use |
-| ESPNcricinfo | Cricket, with the IPL auction and trades |
-| ESPN | Formula 1, your clubs and leagues, and daily transfer rumours |
+> [!NOTE]
+> The Formula 1 moments have not been tried during a real race yet. The first chance is the opening weekend in March 2027.
 
-- Only the headline, source, time and link are saved, never the article or its pictures.
-- **Transfers** is stories, not a list of confirmed deals. No free source for one was found. Rumours carry a **Rumour** label.
-- Headlines are read again every 30 minutes, only while the main window is open. News never appears at the notch.
-- To turn news off, open Settings, **Sources**. ESPNcricinfo and ESPN headlines appear only while ESPN is on.
-- Cricket stories are matched by the names in the headline and summary, so one that names only players may miss your team's page. It is still under **Cricket**.
+### <img src="docs/images/icons/menubar.svg" width="26" alt=""> Menu bar
 
-### Moments at the notch
-While ScoreDeck is running, these grow out of the notch for 4 to 6 seconds. The notch stretches sideways, then dips a little:
+<table><tr>
+<td width="46%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/menubar-dark.png"><img src="docs/images/menubar-light.png" alt="The panel under the menu bar item, with a cricket and a football match being played"></picture></td>
+<td valign="top"><b>One click shows everything that is on.</b><br><br>The panel has each live match with its batters or scorers, then what is next in every sport.<br><br>Quit closes the window and the Dock icon, but ScoreDeck stays here and keeps following matches. To stop it fully, click the power button in the panel.<br><br>To change that, turn off <b>Keep running in the background after Quit</b> in Settings, <b>General</b>. <b>Open at login</b> is there too.</td>
+</tr></table>
 
-```
-drawing  |  camera  |  what happened
-         who, how and the score
-```
+### <img src="docs/images/icons/notch.svg" width="26" alt=""> Notch moments
 
-The line below the camera rolls over when there is more to say. Every card is the same size, 392 by 54 points, and each event has its own animation:
+Moments open for 4 to 6 seconds: a drawing on one side of the camera, what happened on the other, and who did it below. Click one to open the match. Without a notch, they open from the top edge of the screen.
+
+<details>
+<summary><b>Everything that can appear</b></summary>
+<br>
 
 - **Any match:** a reminder, the last 10 seconds before the start, the toss, play starting, stopping and starting again (rain, wet ground, bad light, drinks, lunch, tea, innings break, stumps, half-time), injuries, and the result.
 - **Cricket:** fours, sixes, wickets by type, no-balls, fifties, hundreds, five-wicket hauls, partnerships, team hundreds and umpire reviews.
 - **Football:** goals and goals ruled out, penalties given, scored, saved and missed, yellow and red cards, substitutions with shirt numbers, corners, added time, extra time, and every kick of a shoot-out with the score so far.
 - **Formula 1:** the start of races, sprints and qualifying, a new race leader, your driver gaining or losing places, pole position, the last five laps, the winner and podium, and a new championship leader.
 
-Below the camera is a sentence that starts with whoever did it: "Kohli hits a six off Hasaranga", "Norris takes the lead".
+Settings, **Notch** lets you choose which appear, and preview each animation.
 
-For F1, choose your driver in Settings, **Notch**. A new leader or place shows only once it has lasted about 10 seconds, so pit stops do not set off a string of cards. Safety cars, red flags and pit stops are not shown, because no free source has them live. **The F1 events have not been tried during a real race yet.** The first chance is the opening race weekend in March 2027.
+- They need ESPN's feed and appear when it reports them, which is after the real event. With ESPN off you still get reminders and countdowns.
+- A new race leader or place shows only once it has lasted about 10 seconds, so pit stops do not set off a string of cards. Safety cars, red flags and pit stops are not shown, because no free source has them live.
+- Added time in minutes and penalties being given need the feed's commentary, which smaller competitions do not have.
+- Confetti is only for good news for teams you follow, or big hits in a match without one.
+- **With [Vorssaint](https://github.com/vorssaint/vorssaint-utils):** moments open around its island and wait while it is open. Nothing in Vorssaint needs changing.
 
-They come from what the live feed sends. Added time in minutes and penalties being given need the feed's commentary, which smaller competitions do not have.
+</details>
 
-Click one to open the match. Confetti is only for good news for teams you follow, or big hits in a match without one. If two of them meet, nobody gets it. To choose what appears, or to preview the animations, open Settings, **Notch**.
+### <img src="docs/images/icons/widgets.svg" width="26" alt=""> Desktop widgets
 
-- **With Vorssaint:** moments open around its island, with their text below it. They wait while it is open, and leave if you open it. One that has waited too long is dropped: 30 seconds for goals, wickets, red cards, breaks and results, 12 for most others. Nothing in Vorssaint needs changing.
-- On a screen without a notch, they open from the top edge, over the menu bar.
-- They need ESPN's feed, so they stop when ESPN is off. They appear when the feed reports them, which is after the real event.
-- Corners are found from a rising count.
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widgets-dark.png"><img src="docs/images/widgets-light.png" alt="Small, medium and large widgets with a cricket and a football match being played"></picture></p>
 
-### Before a match
-In Settings, **Reminders**, choose how long before a match or F1 session to be reminded. Races, sprints and qualifying count; practice does not. The notch then counts down the last 10 seconds to the published start time, unless the live feed reports a delay. For a race that is the start of the formation lap, so the lights get their own card a few minutes later. You can also turn on macOS notifications, which arrive even when ScoreDeck is closed.
-
-To put a match in your calendar, click the calendar button beside it in the fixtures, or add all of them from Settings, **Reminders**. ScoreDeck can only add events, so it cannot move one if a match is rescheduled.
-
-### Running in the background
-Quit (Command-Q or the Dock) closes the window and the Dock icon, but ScoreDeck stays in the menu bar and keeps following matches. Open it again as usual. To stop it fully, click the menu bar item, then the power button. To make Quit stop it, turn off **Keep running in the background after Quit** in Settings, **General**. After a restart of the Mac it runs only if **Open at login** is on.
-
-After a new build, stop ScoreDeck fully and open it again, or the old version keeps running.
-
-### Desktop widgets
-![Small, medium and large widgets](docs/images/widgets-light.png)
-
-Build and open ScoreDeck once. Then Control-click the desktop, choose **Edit Widgets**, and search for ScoreDeck.
-
-| Size | Shows |
-|---|---|
-| Small | The match being played, with "+2 more on" if there are others, or the next fixture |
-| Medium | Two matches when any are being played, or the next three fixtures |
-| Large | Up to three matches being played, next fixtures, the latest result and the next F1 session |
-
-To change one, Control-click it and choose **Edit**. Each copy keeps its own settings, so a football widget can sit beside a cricket one:
+Open ScoreDeck once. Then Control-click the desktop, choose **Edit Widgets**, and search for ScoreDeck. To change a widget, Control-click it and choose **Edit**:
 
 | Setting | Choices |
 |---|---|
@@ -190,16 +162,72 @@ To change one, Control-click it and choose **Edit**. Each copy keeps its own set
 | When several are live | My order, closest to finishing, latest to start |
 | When nothing is live | Next match, latest result, or a table |
 
-A team or league you pick there shows even if it is kept off Overview, but then only redraws when macOS next allows, usually every 15 minutes or more. If **Edit** is missing after updating from 1.8, remove the widget and add it again.
+During play, ScoreDeck asks macOS to redraw the widgets at once for a goal or a wicket, and about once a minute otherwise. macOS has the last word, so every score shows its age. **Keep ScoreDeck running**, because widgets read its saved scores and never use the internet.
 
-- Widgets show the scores ScoreDeck has saved. They never use the internet or your daily requests, so **keep ScoreDeck running** for new scores.
-- macOS decides when widgets redraw. ScoreDeck asks at once for a goal, a start or a finish, and about every ten minutes during play. For ball-by-ball scores, use the menu bar.
-- Every score in play shows its age. LIVE goes away when the score is five minutes old.
-- With ESPN off in Settings, widgets leave out its scores for matches still being played.
-- If ScoreDeck is missing from the widget list, move it to Applications and open it again. Widgets do not load from a temporary folder.
+### <img src="docs/images/icons/reminders.svg" width="26" alt=""> Reminders and calendar
 
-## Data sources and their rules
-**ScoreDeck has no server.** Your Mac asks each service directly, with your own keys, so each service's terms apply to you. All of them are meant here for personal, non-commercial use. If you want to use any of this commercially, ask the service first. This is a plain reading of their terms in December 2026, not legal advice, and terms change.
+In Settings, **Reminders**, choose how long before a match or F1 session to be told. The notch then counts down the last 10 seconds to the published start. Turn on macOS notifications as well, and they arrive even when ScoreDeck is closed.
+
+The calendar button beside a fixture adds it to your calendar. ScoreDeck can only add events, so it cannot move one if a match is rescheduled.
+
+### <img src="docs/images/icons/news.svg" width="26" alt=""> News and transfers
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/news-dark.png"><img src="docs/images/news-light.png" alt="The News page, with made-up headlines"></picture></p>
+
+Headlines from The Guardian, and from ESPN and ESPNcricinfo if you turn ESPN on. There is a tab for each sport, one for **Transfers**, and one on every team's page. A click opens the story in your browser. Only the headline, source, time and link are saved. Transfers are stories, not a list of confirmed deals.
+
+### Choose what you follow
+
+<img src="docs/images/following.png" width="380" align="right" hspace="20" alt="Choosing Premier League clubs">
+
+Open Settings, **Following**, and click **Add**. Click a league to see its teams, or search for a name.
+
+- A **team** covers all its competitions. A **league** covers every match in it, with its table.
+- **Drag to change the order.** When several matches are live, the first leads the menu bar and widgets.
+- **Overview, Notch and Reminders** can be turned on or off for each one.
+
+<br clear="right">
+
+<details>
+<summary><b>Every team and league</b></summary>
+<br>
+
+| Sport | Teams | Leagues |
+|---|---|---|
+| Cricket | 15 national sides, men and women, and T20 franchises | IPL, WPL, Big Bash (men and women), PSL, SA20, The Hundred (men and women), CPL, ILT20, Major League Cricket, BPL |
+| Football | The 176 clubs in the leagues beside, except the Champions League | Premier League, Championship, La Liga, Bundesliga, Serie A, Ligue 1, Eredivisie, Primeira Liga, Brasileirão, Champions League |
+| Formula 1 | | All races |
+
+</details>
+
+### What works without ESPN
+
+| | ESPN off, as installed | ESPN on |
+|---|:---:|:---:|
+| Fixtures, results, league tables | ✅ | ✅ |
+| Formula 1 calendar, results, standings | ✅ | ✅ |
+| Reminders, countdowns, calendar | ✅ | ✅ |
+| Live football | ✅&nbsp;Leagues and Champions League | ✅&nbsp;Cups too |
+| Live cricket | Up to half an hour behind | ✅&nbsp;Ball by ball |
+| Scorecards, line-ups, player figures | Only those already saved | ✅ |
+| Moments at the notch | Reminders and countdowns | ✅&nbsp;Everything |
+| News | The Guardian | ✅&nbsp;ESPN and ESPNcricinfo too |
+
+## What's new
+
+| Version | What changed |
+|---|---|
+| <img src="https://img.shields.io/badge/2.1.4-latest-6A3FC8?style=flat-square" alt="2.1.4, latest"> | Widgets keep updating after the app is updated, and follow live matches once a minute instead of every ten. Formula 1 widgets show the top three and the lap |
+| <img src="https://img.shields.io/badge/2.1.3-icon-2D6BD0?style=flat-square" alt="2.1.3"> | A new icon: a scoreboard with all three sports |
+| <img src="https://img.shields.io/badge/2.1.1-fix-1F7A52?style=flat-square" alt="2.1.1"> | A button that asks macOS for notifications, with a green tick when it is allowed |
+| <img src="https://img.shields.io/badge/2.1.0-feature-DB2158?style=flat-square" alt="2.1.0"> | A step-by-step welcome and a tour of the window |
+| <img src="https://img.shields.io/badge/2.0.0-first-B86A00?style=flat-square" alt="2.0.0, the first release"> | Open source, with news and transfer stories |
+
+The reasons behind each one are in [docs/DESIGN.md](docs/DESIGN.md).
+
+## Data sources
+
+**ScoreDeck has no server.** Your Mac asks each service directly, with your own keys, so each service's terms apply to you. ScoreDeck is made for personal, non-commercial use. For anything commercial, ask the service first. This is a plain reading of their terms in December 2026, not legal advice, and terms change.
 
 | Service | Gives | Key | What its terms say |
 |---|---|---|---|
@@ -213,24 +241,33 @@ A team or league you pick there shows even if it is kept off Overview, but then 
 | [ESPN and ESPNcricinfo](https://disneytermsofuse.com/english/) | Live scores, scorecards, more news | None | **Automated access is not allowed.** Off until you turn it on |
 
 ### ESPN
+
+<img src="docs/images/sources.png" width="330" align="right" hspace="20" alt="Settings, Sources, with ESPN off">
+
 **ESPN is off when you install ScoreDeck, and nothing is sent to it, not even for pictures.** You can turn it on in Settings, **Sources**. Before you do:
 
-<img src="docs/images/sources.png" width="380" alt="Settings, Sources, with ESPN off">
-
 - ESPN has no public service for this. ScoreDeck reads the feed behind its website.
-- Its terms, which are Disney's, forbid reading it with automated tools without permission, **even for personal use**. Your key or your name does not change that.
+- Its terms, which are Disney's, forbid reading it with automated tools without permission, **even for personal use**.
 - ScoreDeck has no agreement with ESPN. Turning it on is your own choice and responsibility.
-- The feed may change, stop or block you at any time.
+- The feed may change, stop or block you at any time. ScoreDeck then uses the other sources.
 
 If you represent one of these services and want something changed, please open an issue.
 
-### Limits of the free sources
-- CricketData allows 100 requests a day. ScoreDeck keeps 15 in reserve. A cricketer's career figures cost about 2 requests and load only when you ask.
+<br clear="right">
+
+<details>
+<summary><b>Limits of the free sources</b></summary>
+<br>
+
+- CricketData allows 100 requests a day. ScoreDeck keeps 15 in reserve. Two or three countries and a league or two are fine, and Settings, **Following** shows how many you need. A cricketer's career figures cost about 2 and load only when you ask.
 - Cricket tables come from ESPN during a season. Afterwards, or with ESPN off, they come from CricketData, whose points include play-off wins and which has no table for some leagues.
 - football-data.org allows 10 requests a minute, so after adding many clubs the last ones take a minute or two to fill in.
+- On a busy day the first four live matches are followed play by play. The others are read every five minutes.
 - Footballers have no photos, so their shirt numbers are shown. Some cricketers have none either, so their initials are shown.
-- F1 has no live timing, only positions and laps for the notch, from ESPN.
+- F1 has no live timing, only positions and laps, from ESPN.
 - All times are shown in India Standard Time (IST) for now, wherever your Mac is.
+
+</details>
 
 ## Privacy
 - No accounts, analytics, ads or tracking. The people who made ScoreDeck receive nothing.
@@ -240,6 +277,46 @@ If you represent one of these services and want something changed, please open a
 - Widgets never use the internet.
 
 To remove everything, delete the app and those two folders, then delete the items named `app.scoredeck.keys` in Keychain Access.
+
+## Help
+
+<details>
+<summary><b>macOS asks about saved keys</b></summary>
+<br>
+
+Choose **Always Allow**, once for each key. A downloaded release asks again after each update, because macOS treats every version without a paid signature as a new app.
+
+</details>
+
+<details>
+<summary><b>A widget is missing or shows an old score</b></summary>
+<br>
+
+- Check that ScoreDeck is running: its score or icon is in the menu bar.
+- If ScoreDeck is not in the widget list, move it to Applications and open it again. Widgets do not load from a temporary folder.
+- If a widget stopped changing after an update, get version 2.1.4 or later and open it once.
+- If **Edit** is missing after updating from 1.8, remove the widget and add it again.
+- A team that you keep off Overview redraws only when macOS next allows, usually every 15 minutes or more.
+
+</details>
+
+<details>
+<summary><b>The old version still runs after an update</b></summary>
+<br>
+
+Quit leaves ScoreDeck in the menu bar. Click it, then the power button, and open ScoreDeck again.
+
+</details>
+
+<details>
+<summary><b>A cricket story is missing from a team's page</b></summary>
+<br>
+
+Cricket stories are matched by the names in the headline and summary, so one that names only players may be missed. It is still under **Cricket** on the News page. To turn news off, open Settings, **Sources**.
+
+</details>
+
+Something else? Please open an issue, and leave your keys out of it.
 
 ## Build it yourself
 You need macOS 26 or later and Xcode, free from the App Store. The command line tools alone are not enough.
@@ -254,6 +331,10 @@ open build/ScoreDeck.app
 
 To keep it, drag `build/ScoreDeck.app` into Applications, then turn on **Open at login** in Settings. To work on the code in Xcode, open `Package.swift`.
 
+<details>
+<summary><b>Signing with a free Apple certificate</b></summary>
+<br>
+
 **To stop macOS asking about your keys after every build**, sign with a free Apple certificate: in Xcode, open Settings, Accounts, add your Apple Account, then choose your Personal Team, **Manage Certificates**, **+**, **Apple Development**. `scripts/build-app.sh` finds it by itself. It lasts a year. Without it, ScoreDeck still builds, but macOS ties permission to one exact build.
 
 If signing fails with "unable to build chain", Apple's G3 certificate is missing. Xcode has a copy:
@@ -261,6 +342,8 @@ If signing fails with "unable to build chain", Apple's G3 certificate is missing
 ```bash
 security add-certificates -k ~/Library/Keychains/login.keychain-db /Applications/Xcode.app/Contents/SharedFrameworks/DVTFoundation.framework/Versions/A/Resources/AppleWWDRCA-2030.cer
 ```
+
+</details>
 
 ### Tests
 ```bash
@@ -278,6 +361,10 @@ The test data in `Tests/ScoreDeckCoreTests/Fixtures` has the shape of each servi
 | `docs/DESIGN.md` | Why things are the way they are, version by version |
 | `docs/RELEASING.md` | How to make a `.dmg` and publish a version |
 
+<details>
+<summary><b>Tools for working on the design, clubs and icon</b></summary>
+<br>
+
 In debug builds, `--demo-moments`, `--render-cards folder`, `--render-notch folder`, `--render-settings folder` and `--render-panel file.png` help check the design. `--render-readme folder` draws most of the pictures on this page. `NOTCH_ISLAND_APP=bundle.id` makes another app stand in for Vorssaint.
 
 The widgets need no Apple developer team. `scripts/build-app.sh` puts them inside the app and signs them with `Resources/ScoreDeckWidget.entitlements`. To preview them, open `/System/Library/CoreServices/WidgetKit Simulator.app` and choose ScoreDeck.
@@ -288,10 +375,15 @@ Every club's numbers in each service are in `Sources/ScoreDeckCore/CatalogueClub
 
 The app icon is `Design/AppIcon.icon`. Edit it in Icon Composer (it comes with Xcode), run `./scripts/make-icon.sh`, and build again.
 
+</details>
+
 ### Taking part
 Issues and pull requests are welcome. Please run `swift test` first, never include a key, a club badge or a player photo, and add only services that people can use for free. By contributing you agree that your work is shared under the same licence.
 
-### Commit messages
+<details>
+<summary><b>Commit messages</b></summary>
+<br>
+
 Every commit starts with the app's version, the same one as `VERSION` in `scripts/build-app.sh`:
 
 ```
@@ -303,6 +395,8 @@ vMAJOR.MINOR.PATCH: What changed
 - Several commits can share a version. Raise it in the first commit that changes what the app does.
 - Say what changed in a few plain words, starting with a verb: `v1.07.0: Add F1 events at the notch`.
 - Only the first commit is different: `Initial Commit: message`.
+
+</details>
 
 ## Licence
 ScoreDeck is free software under the [GNU General Public License, version 3](LICENSE). Copyright © 2026 Prashant Sinha.

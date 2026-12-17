@@ -3,7 +3,7 @@
 `scripts/release.sh` makes the files. You check them and upload them. Nothing is sent anywhere by the script.
 
 ## 1. Set the version
-In `scripts/build-app.sh`, change `VERSION` (for example `2.1.0`) and raise `BUILD` by one. Update the version badge at the top of `README.md`. Commit, with the message starting `v2.01.0:`.
+In `scripts/build-app.sh`, change `VERSION` (for example `2.1.0`) and raise `BUILD` by one. In `README.md`, update the version badge at the top and add a row to **What's new**. Commit, with the message starting `v2.01.0:`.
 
 ## 2. Make the files
 ```bash

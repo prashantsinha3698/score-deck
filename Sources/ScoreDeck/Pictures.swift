@@ -47,7 +47,9 @@ import UniformTypeIdentifiers
             other.save(folder.appending(path: name))
         }
         tourFilm(folder.appending(path: "tour.gif"), ["overview-light", "scorecard-light", "team-light", "table-light", "f1-light", "news-light", "overview-dark"].map { folder.appending(path: $0 + ".png") })
-        notchFilm(folder.appending(path: "notch.gif"), ["Six", "Bowled", "Goal", "Red card", "Race start", "Hundred"])
+        for (name, moments) in [("notch", ["Six", "Bowled", "Goal", "Red card", "Race start", "Hundred"]), ("notch-cricket", ["Four", "Hundred", "Five wickets", "Win"]), ("notch-football", ["Goal", "Penalty saved", "Yellow card", "Substitution"]), ("notch-f1", ["Race start", "New leader", "Pole position", "Race winner"])] {
+            notchFilm(folder.appending(path: name + ".gif"), moments)
+        }
         exit(0)
     }
 }
