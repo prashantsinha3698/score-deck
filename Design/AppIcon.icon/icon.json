@@ -2,34 +2,34 @@
   "fill-specializations": [
     {
       "value": {
-        "automatic-gradient": "srgb:0.46275,0.28627,0.85490,1.00000"
+        "automatic-gradient": "srgb:0.27059,0.15294,0.67843,1.00000"
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "automatic-gradient": "srgb:0.25882,0.15294,0.47059,1.00000"
+        "automatic-gradient": "srgb:0.10980,0.06275,0.21961,1.00000"
       }
     }
   ],
   "groups": [
     {
-      "name": "Cricket",
+      "name": "Ball",
       "layers": [
         {
-          "image-name": "seam.svg",
-          "name": "seam",
-          "glass": false
+          "image-name": "ball-front.svg",
+          "name": "ball-front",
+          "glass": true
         },
         {
-          "image-name": "cricket.svg",
-          "name": "cricket",
+          "image-name": "ball-back.svg",
+          "name": "ball-back",
           "glass": true
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.35
+        "opacity": 0.45
       },
       "specular": true,
       "translucency": {
@@ -38,46 +38,27 @@
       }
     },
     {
-      "name": "Football",
+      "name": "Trails",
       "layers": [
         {
-          "image-name": "patches.svg",
-          "name": "patches",
-          "glass": false
+          "image-name": "trail-top.svg",
+          "name": "trail-top",
+          "glass": true
         },
         {
-          "image-name": "football.svg",
-          "name": "football",
+          "image-name": "trail-middle.svg",
+          "name": "trail-middle",
+          "glass": true
+        },
+        {
+          "image-name": "trail-bottom.svg",
+          "name": "trail-bottom",
           "glass": true
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.35
-      },
-      "specular": true,
-      "translucency": {
-        "enabled": false,
-        "value": 0.5
-      }
-    },
-    {
-      "name": "Tyre",
-      "layers": [
-        {
-          "image-name": "wheel.svg",
-          "name": "wheel",
-          "glass": false
-        },
-        {
-          "image-name": "tyre.svg",
-          "name": "tyre",
-          "glass": true
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.35
+        "opacity": 0.2
       },
       "specular": true,
       "translucency": {

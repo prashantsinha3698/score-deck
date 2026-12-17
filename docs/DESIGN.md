@@ -209,3 +209,11 @@ A test copy now never reads the saved keys when its key file is missing. One did
 **How it was checked.** 163 tests. Every step was drawn by day and night, then clicked through as a new user in a separate copy: following one country, following only Formula 1, quitting halfway, the tour, and opening it again. Adding a working key from the welcome was not tried there. It is the same form as in Settings.
 
 **2.1.1, asking for notifications.** A refusal was only a red line of text. Now there is a button that brings up the question from macOS, a green tick once it is allowed, and only then a working switch. If it was refused, the button opens ScoreDeck's page in System Settings, and the tick appears by itself when it is turned on there. macOS refuses without asking when an app runs from a temporary folder, whatever its signature, so that case has its own message.
+
+**2.1.2, a new icon.** The ball made of three sports was three drawings in one, and its stitches, spokes and patches turned to noise at Dock size. The new one has a single idea: a ball in flight, with one trail for each sport.
+
+- Five solid glass shapes in two groups, and nothing smaller than the seam, which is a real gap between two pieces. Apple's renderer adds the light, the shadow, and the dark, clear and tinted versions.
+- Deep violet behind it, then amber, coral and violet. The ball is white so that it is not taken for a cricket ball.
+- Also drawn, with the same tool: an S seam (a pill), a deck of cards (a camera), two overlapping cards (playing cards), a stadium (an eye) and two score tiles (a book). Trails that fade out, two seams (a baseball) and a red ball (cricket only) were tried on the chosen one.
+- The menu bar shows the same shape in one colour. The old icon is `Design/Concepts/7-three-sports.svg`.
+- `release.sh` now deletes its copy of the app after packing it, because Spotlight listed it as a second ScoreDeck.

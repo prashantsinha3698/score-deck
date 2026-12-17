@@ -28,5 +28,8 @@ hdiutil create -quiet -volname "ScoreDeck $VERSION" -srcfolder "$STAGE" -fs HFS+
 hdiutil verify -quiet "$OUT/$NAME.dmg"
 ditto -c -k --keepParent "$APP" "$OUT/$NAME.zip"
 (cd "$OUT" && shasum -a 256 "$NAME.dmg" "$NAME.zip" > "$NAME-checksums.txt")
+# The app is inside both files. Left here, it would show up in Spotlight as a second ScoreDeck.
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$PWD/$APP" 2>/dev/null || true
+rm -rf "$APP"
 echo "Ready to upload:"
 ls -lh "$OUT/$NAME".dmg "$OUT/$NAME".zip "$OUT/$NAME-checksums.txt" | awk '{ print "  " $9 " (" $5 ")" }'

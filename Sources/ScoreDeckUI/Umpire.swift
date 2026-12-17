@@ -243,25 +243,22 @@ private struct Drawn: Shape {
     }
 }
 
-/// The app icon's ball in one colour, for the menu bar when nothing is on: a tyre, a cricket ball and a football.
+/// The app icon in one colour, for the menu bar when nothing is on: a ball in flight with three trails.
 package enum Mark {
     package static let glyph: NSImage = {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
-            let middle = CGPoint(x: 9, y: 9), radius = 8.0
-            func at(_ angle: Double, _ distance: Double) -> CGPoint { CGPoint(x: middle.x + cos(angle * .pi / 180) * distance, y: middle.y + sin(angle * .pi / 180) * distance) }
-            func cut(_ width: Double, _ from: CGPoint, _ to: CGPoint, bend: CGPoint? = nil) {
-                context.setLineWidth(width); context.move(to: from)
-                if let bend { context.addQuadCurve(to: to, control: bend) } else { context.addLine(to: to) }
-                context.strokePath()
+            // The icon's own measurements, on its 1024 point canvas.
+            context.translateBy(x: 9, y: 9); context.scaleBy(x: 0.0242, y: 0.0242); context.translateBy(x: -506, y: -506)
+            context.translateBy(x: 512, y: 512); context.rotate(by: -28 * .pi / 180); context.translateBy(x: -512, y: -512)
+            for (start, middle) in [(246.0, 362.0), (112, 512), (246, 662)] {
+                context.addPath(CGPath(roundedRect: CGRect(x: start, y: middle - 50, width: 578 - start, height: 100), cornerWidth: 50, cornerHeight: 50, transform: nil)); context.fillPath()
             }
-            context.fillEllipse(in: CGRect(x: 1, y: 1, width: 16, height: 16))
-            context.setBlendMode(.clear)
-            // The tyre's stripe, the cricket ball's seam and the football's patches.
-            context.setLineWidth(1.3); context.addArc(center: middle, radius: 4.9, startAngle: 172 * .pi / 180, endAngle: 268 * .pi / 180, clockwise: false); context.strokePath()
-            cut(1.3, at(-30, 2), at(-30, 9))
-            context.beginPath(); for k in 0..<5 { let turn = (-90 + Double(k) * 72) * .pi / 180, p = CGPoint(x: 9 + cos(turn) * 1.9, y: 13.6 + sin(turn) * 1.9); if k == 0 { context.move(to: p) } else { context.addLine(to: p) } }; context.closePath(); context.fillPath()
-            for start in [-90.0, 30, 150] { let half = at(start, radius * 0.7); cut(1.5, middle, at(start, radius * 1.4), bend: CGPoint(x: half.x + cos((start + 90) * .pi / 180) * 2.2, y: half.y + sin((start + 90) * .pi / 180) * 2.2)) }
+            let ball = CGRect(x: 638 - 236, y: 512 - 236, width: 472, height: 472)
+            context.setBlendMode(.clear); context.fillEllipse(in: ball.insetBy(dx: -42, dy: -42))
+            context.setBlendMode(.normal); context.fillEllipse(in: ball)
+            context.setBlendMode(.clear); context.setLineWidth(52)
+            context.addArc(center: CGPoint(x: 266, y: 512), radius: 372, startAngle: -0.8, endAngle: 0.8, clockwise: false); context.strokePath()
             return true
         }
         image.isTemplate = true
