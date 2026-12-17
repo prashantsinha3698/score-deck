@@ -339,7 +339,7 @@ private struct ReadyStep: View {
             } footer: { if !store.missingKeys.isEmpty { Text("You can add a key at any time in Settings, under Keys.") } }
             SwiftUI.Section {
                 ReminderPicker()
-                NotificationToggle()
+                NotificationRows()
             } header: { Text("Before a match") } footer: { Text("A reminder appears at the notch while ScoreDeck is running. A notification comes from macOS, even when it is not.") }
         }
         .formStyle(.grouped).scrollContentBackground(.hidden)

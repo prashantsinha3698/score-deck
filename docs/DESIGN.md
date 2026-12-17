@@ -207,3 +207,5 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - A team's page now says which key is missing, not only that there are no fixtures.
 
 **How it was checked.** 163 tests. Every step was drawn by day and night, then clicked through as a new user in a separate copy: following one country, following only Formula 1, quitting halfway, the tour, and opening it again. Adding a working key from the welcome was not tried there. It is the same form as in Settings.
+
+**2.1.1, asking for notifications.** A refusal was only a red line of text. Now there is a button that brings up the question from macOS, a green tick once it is allowed, and only then a working switch. If it was refused, the button opens ScoreDeck's page in System Settings, and the tick appears by itself when it is turned on there. macOS refuses without asking when an app runs from a temporary folder, whatever its signature, so that case has its own message.

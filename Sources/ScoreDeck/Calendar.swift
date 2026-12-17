@@ -43,10 +43,21 @@ enum Reminders {
     /// UserNotifications stops a program that is not inside an app.
     private static var isAvailable: Bool { Bundle.main.bundleURL.pathExtension == "app" }
 
-    static func allow() async -> Bool {
-        guard isAvailable else { return false }
-        return (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+    /// What macOS says. Blocked means it will not even ask, which happens in a temporary folder.
+    enum Permission { case notAsked, allowed, denied, blocked }
+    static func permission() async -> Permission {
+        guard isAvailable else { return .notAsked }
+        return switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus { case .authorized, .provisional: .allowed; case .denied: .denied; default: .notAsked }
     }
+    /// Shows the question from macOS, and waits for the answer.
+    static func ask() async -> Permission {
+        guard isAvailable else { return .blocked }
+        do { _ = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
+        catch { return await permission() == .denied ? .denied : .blocked }
+        return await permission()
+    }
+    /// ScoreDeck's own page in System Settings, Notifications.
+    static var systemSettings: URL { URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(Bundle.main.bundleIdentifier ?? "")")! }
     static func plan(_ fixtures: [Fixture], minutes: Int) async {
         guard isAvailable else { return }
         let centre = UNUserNotificationCenter.current()

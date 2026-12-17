@@ -106,15 +106,48 @@ struct ReminderPicker: View {
     }
 }
 
-struct NotificationToggle: View {
+/// Asks macOS for permission first, shows a green tick once it is given, and only then offers the switch.
+struct NotificationRows: View {
     @Environment(Store.self) private var store
-    @State private var wasRefused = false
+    @State private var permission: Reminders.Permission?
+    @State private var isAsking = false
     var body: some View {
-        Toggle("Also send a notification", isOn: Binding { store.notifies } set: { wanted in
-            guard wanted else { store.notifies = false; return }
-            Task { store.notifies = await Reminders.allow(); wasRefused = !store.notifies }
-        }).disabled(store.remindMinutes == 0)
-        if wasRefused { Text("macOS is not allowing notifications. Turn them on in System Settings, Notifications, ScoreDeck.").foregroundStyle(.red) }
+        Group {
+            LabeledContent {
+                switch permission {
+                case .allowed: Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(Theme.field)
+                case .notAsked: Button(isAsking ? "Waiting for your answer…" : "Allow notifications…", action: ask).disabled(isAsking)
+                case .denied: Button("Open System Settings") { NSWorkspace.shared.open(Reminders.systemSettings) }
+                case .blocked, nil: EmptyView()
+                }
+            } label: {
+                Text("Permission from macOS")
+                switch permission {
+                case .notAsked where isAsking: Text("macOS is asking at the top right of your screen. Choose Allow there.")
+                case .denied: Text("Notifications are off for ScoreDeck. Turn on Allow notifications there, then come back.")
+                case .blocked: Text("macOS does not allow this from where ScoreDeck is now. Move it to your Applications folder and open it again.")
+                default: EmptyView()
+                }
+            }
+            Toggle("Also send a notification", isOn: Binding { store.notifies && permission == .allowed } set: { store.notifies = $0 })
+                .disabled(permission != .allowed || store.remindMinutes == 0)
+        }
+        .task {
+            // The answer can come from the pop-up or from System Settings, and macOS does not say when it does.
+            while !Task.isCancelled {
+                if permission != .blocked { permission = await Reminders.permission() }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+    private func ask() {
+        isAsking = true
+        Task {
+            permission = await Reminders.ask()
+            isAsking = false
+            // They have just asked for these, so start with them on.
+            if permission == .allowed { store.notifies = true }
+        }
     }
 }
 
@@ -128,7 +161,7 @@ struct ReminderSettings: View {
                 ReminderPicker()
                 Toggle("Count down the last 10 seconds", isOn: $store.countsDown)
             } footer: { Text("For the teams and leagues with Reminders ticked in Following. Both appear at the notch while ScoreDeck is running. The countdown follows the published start time and is skipped when the live feed reports a delay.") }
-            SwiftUI.Section { NotificationToggle() } footer: { Text("macOS delivers these even when ScoreDeck is closed.") }
+            SwiftUI.Section { NotificationRows() } footer: { Text("macOS delivers these even when ScoreDeck is closed.") }
             SwiftUI.Section {
                 LabeledContent(coming.isEmpty ? "No matches with a known start time yet" : missing.isEmpty ? "All \(coming.count) coming matches are in your calendar" : "\(missing.count) coming \(missing.count == 1 ? "match is" : "matches are") not in your calendar") {
                     Button("Add to Calendar") { Task { await store.addToCalendar(missing) } }.disabled(missing.isEmpty)
