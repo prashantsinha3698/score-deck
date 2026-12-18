@@ -19,12 +19,21 @@ if codesign -dvv "$APP" 2>&1 | grep -q '^Authority='; then echo "The app is sign
 PRIVATE=$(echo "$HOME"; git config --get-all user.email || true)
 if LC_ALL=C grep -rlaF -e "$PRIVATE" "$APP"; then echo "The files above contain your home folder or email address, so the release stopped." >&2; exit 1; fi
 
-STAGE=$(mktemp -d)
-trap 'rm -rf "$STAGE"' EXIT
+STAGE=$(mktemp -d) MOUNT=$(mktemp -d)
+trap 'hdiutil detach -quiet "$MOUNT" 2>/dev/null || true; rm -rf "$STAGE" "$MOUNT" "$OUT/draft.dmg"' EXIT
 ditto "$APP" "$STAGE/ScoreDeck.app"
 ln -s /Applications "$STAGE/Applications"
 cp LICENSE "$STAGE/License.txt"
-hdiutil create -quiet -volname "ScoreDeck $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$OUT/$NAME.dmg"
+# The opened disk shows ScoreDeck's icon. The .dmg file itself always looks like a disk image once downloaded,
+# because a custom icon on a file is lost on the way.
+cp Resources/AppIcon.icns "$STAGE/.VolumeIcon.icns"
+hdiutil create -quiet -volname "ScoreDeck $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDRW -ov "$OUT/draft.dmg"
+hdiutil attach -quiet -nobrowse -noautoopen -mountpoint "$MOUNT" "$OUT/draft.dmg"
+SetFile -a C "$MOUNT"
+SetFile -a V "$MOUNT/.VolumeIcon.icns"
+hdiutil detach -quiet "$MOUNT"
+hdiutil convert -quiet "$OUT/draft.dmg" -format UDZO -o "$OUT/$NAME.dmg" -ov
+rm "$OUT/draft.dmg"
 hdiutil verify -quiet "$OUT/$NAME.dmg"
 ditto -c -k --keepParent "$APP" "$OUT/$NAME.zip"
 (cd "$OUT" && shasum -a 256 "$NAME.dmg" "$NAME.zip" > "$NAME-checksums.txt")
