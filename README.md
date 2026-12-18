@@ -6,6 +6,7 @@
 The live score in your menu bar, big moments at the notch, and widgets on your desktop.
 
 <p><a href="../../releases/latest"><img src="docs/images/download.svg" width="220" alt="Download for Mac"></a></p>
+<p><sub>For macOS 26. On macOS 15 Sequoia, <a href="../../releases/tag/v2.02.0">download 2.2.0</a>.</sub></p>
 
 <p>
 <img src="https://img.shields.io/badge/version-2.2.0-6A3FC8?style=for-the-badge" alt="Version 2.2.0">
@@ -42,7 +43,9 @@ ScoreDeck is a hobby project that makes no money. It is not connected with any l
 
 You need **macOS 15 Sequoia or later** on a Mac with **Apple silicon**. Notch moments look their best on macOS 26, where they are made of glass.
 
-1. Download `ScoreDeck-<version>.dmg` from [Releases](../../releases/latest).
+1. Download the `.dmg` for your macOS:
+   - **macOS 26:** the [latest release](../../releases/latest).
+   - **macOS 15 Sequoia:** [ScoreDeck 2.2.0](../../releases/tag/v2.02.0).
 2. Open it and drag **ScoreDeck** to **Applications**.
 3. Open ScoreDeck. The first time, macOS says it cannot check the app. Click **Done**.
 4. Open **System Settings**, **Privacy & Security**, scroll down and click **Open Anyway**. You need to do this once for each version.
