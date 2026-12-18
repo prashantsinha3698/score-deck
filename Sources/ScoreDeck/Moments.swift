@@ -21,7 +21,7 @@ struct MomentBanner: View {
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
-        .glassEffect(.regular, in: .capsule)
+        .glassOrMaterial(in: .capsule)
         .background { if moment.hasConfetti && !still { Confetti().frame(width: 460, height: 320).allowsHitTesting(false) } }
         .onAppear { arrived = true }
         .accessibilityElement(children: .combine)
@@ -64,5 +64,12 @@ extension View {
             }
         }
         .animation(.spring(duration: 0.45, bounce: 0.35), value: store.moment)
+    }
+}
+
+extension View {
+    /// Glass on macOS 26 and later, where it exists. Sequoia gets the frosted material it has.
+    @ViewBuilder func glassOrMaterial(in shape: some Shape) -> some View {
+        if #available(macOS 26, *) { glassEffect(.regular, in: shape) } else { background(.regularMaterial, in: shape) }
     }
 }

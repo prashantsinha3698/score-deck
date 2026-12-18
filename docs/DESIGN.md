@@ -235,4 +235,6 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - **ESPN first.** With ESPN on, PitchAPI is asked only about a match that ESPN could not supply. Fixtures and tables still come from the other free services.
 - **Checked** on a real desktop on 18 December 2026, through the second half of a cup match: a redraw every minute, one at once for full time, then none once nothing was live. macOS accepted every one, also with another app in front.
 
+**2.2.0, macOS 15 Sequoia.** Only one thing needed macOS 26: the glass behind the moment banners. On Sequoia they use the frosted material instead. The icon is now compiled for macOS 15. It already held ready-made pictures beside the layered icon, and `AppIcon.icns` covers Sequoia as well. Built and tested on macOS 26 only: it has not yet been tried on a Sequoia Mac.
+
 **The README.** It was plain and its pictures were from 2.0. It now has a banner, icons in the style of the app icon, a film for each sport and one of the welcome, and every page by day and by night. Details are folded, so the first screen says what the app is and how to get it. `--render-readme` also draws the films for each sport. Club badges in the pictures stay drawn shields.

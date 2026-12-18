@@ -8,8 +8,8 @@ The live score in your menu bar, big moments at the notch, and widgets on your d
 <p><a href="../../releases/latest"><img src="docs/images/download.svg" width="220" alt="Download for Mac"></a></p>
 
 <p>
-<img src="https://img.shields.io/badge/version-2.1.4-6A3FC8?style=for-the-badge" alt="Version 2.1.4">
-<img src="https://img.shields.io/badge/macOS-26%2B-2A1745?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 26 or later">
+<img src="https://img.shields.io/badge/version-2.2.0-6A3FC8?style=for-the-badge" alt="Version 2.2.0">
+<img src="https://img.shields.io/badge/macOS-15%2B-2A1745?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 15 or later">
 <img src="https://img.shields.io/badge/Swift-6.2-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6.2">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-1F7A52?style=for-the-badge&logo=gnu&logoColor=white" alt="Licence: GPL-3.0"></a>
 </p>
@@ -40,7 +40,7 @@ ScoreDeck is a hobby project that makes no money. It is not connected with any l
 
 ## Install
 
-You need **macOS 26 or later** on a Mac with **Apple silicon**.
+You need **macOS 15 Sequoia or later** on a Mac with **Apple silicon**. Notch moments look their best on macOS 26, where they are made of glass.
 
 1. Download `ScoreDeck-<version>.dmg` from [Releases](../../releases/latest).
 2. Open it and drag **ScoreDeck** to **Applications**.
@@ -217,7 +217,8 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 
 | Version | What changed |
 |---|---|
-| <img src="https://img.shields.io/badge/2.1.4-latest-6A3FC8?style=flat-square" alt="2.1.4, latest"> | Widgets keep updating after the app is updated, and follow live matches once a minute instead of every ten. Formula 1 widgets show the top three and the lap |
+| <img src="https://img.shields.io/badge/2.2.0-latest-6A3FC8?style=flat-square" alt="2.2.0, latest"> | Runs on macOS 15 Sequoia as well as macOS 26 |
+| <img src="https://img.shields.io/badge/2.1.4-fix-1F7A52?style=flat-square" alt="2.1.4"> | Widgets keep updating after the app is updated, and follow live matches once a minute instead of every ten. Formula 1 widgets show the top three and the lap |
 | <img src="https://img.shields.io/badge/2.1.3-icon-2D6BD0?style=flat-square" alt="2.1.3"> | A new icon: a scoreboard with all three sports |
 | <img src="https://img.shields.io/badge/2.1.1-fix-1F7A52?style=flat-square" alt="2.1.1"> | A button that asks macOS for notifications, with a green tick when it is allowed |
 | <img src="https://img.shields.io/badge/2.1.0-feature-DB2158?style=flat-square" alt="2.1.0"> | A step-by-step welcome and a tour of the window |
@@ -319,7 +320,7 @@ Cricket stories are matched by the names in the headline and summary, so one tha
 Something else? Please open an issue, and leave your keys out of it.
 
 ## Build it yourself
-You need macOS 26 or later and Xcode, free from the App Store. The command line tools alone are not enough.
+You need Xcode 26 or later, free from the App Store. The command line tools alone are not enough.
 
 ```bash
 ./scripts/build-app.sh

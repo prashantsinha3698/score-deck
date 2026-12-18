@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CONFIG=${CONFIG:-release}
-VERSION=2.1.4
-BUILD=24
+VERSION=2.2.0
+BUILD=25
 PROCESSOR=$(xcrun --find appintentsmetadataprocessor 2>/dev/null) || { echo "Building needs Xcode from the App Store. If you have it, run: sudo xcode-select -s /Applications/Xcode.app" >&2; exit 1; }
 RELEASE=${RELEASE:-}
 APP=build/ScoreDeck.app
@@ -32,7 +32,7 @@ NAMED=$(echo "$CONFIG" | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }'
 find "$SCRATCH/out/Intermediates.noindex/ScoreDeck.build/$NAMED/ScoreDeckWidget-p.build/Objects-normal/$ARCH" -name '*.swiftconstvalues' > "$LISTS/values"
 find "$PWD/Sources/ScoreDeckWidget" -name '*.swift' > "$LISTS/sources"
 "$PROCESSOR" --output "$WIDGET/Contents/Resources" --toolchain-dir "${PROCESSOR%/usr/bin/*}" --module-name ScoreDeckWidget --sdk-root "$(xcrun --show-sdk-path)" \
-  --xcode-version "$(xcodebuild -version | awk '/Build/ { print $3 }')" --platform-family macOS --deployment-target 26.0 --target-triple "$ARCH-apple-macos26.0" \
+  --xcode-version "$(xcodebuild -version | awk '/Build/ { print $3 }')" --platform-family macOS --deployment-target 15.0 --target-triple "$ARCH-apple-macos15.0" \
   --source-file-list "$LISTS/sources" --swift-const-vals-list "$LISTS/values" --force > "$LISTS/log" 2>&1 || true
 grep -q ChooseScores "$WIDGET/Contents/Resources/Metadata.appintents/extract.actionsdata" 2>/dev/null || { cat "$LISTS/log" >&2; echo "The widget's settings could not be read, so the build stopped." >&2; exit 1; }
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -48,7 +48,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$BUILD</string>
-  <key>LSMinimumSystemVersion</key><string>26.0</string>
+  <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>NSCalendarsWriteOnlyAccessUsageDescription</key><string>ScoreDeck adds the matches you choose to your calendar.</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.sports</string>
 </dict></plist>
@@ -64,7 +64,7 @@ cat > "$WIDGET/Contents/Info.plist" <<PLIST
   <key>CFBundlePackageType</key><string>XPC!</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$BUILD</string>
-  <key>LSMinimumSystemVersion</key><string>26.0</string>
+  <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>NSExtension</key><dict><key>NSExtensionPointIdentifier</key><string>com.apple.widgetkit-extension</string></dict>
 </dict></plist>
 PLIST

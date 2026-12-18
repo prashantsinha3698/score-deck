@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "ScoreDeck",
-    platforms: [.macOS(.v26)],
+    platforms: [.macOS(.v15)],
     targets: [
         .target(name: "ScoreDeckCore"),
         // The theme, the umpire and the badges, shared by the app and its widgets.
