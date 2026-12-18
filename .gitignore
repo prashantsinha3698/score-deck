@@ -8,3 +8,11 @@ build/
 DerivedData/
 xcuserdata/
 *.xcuserstate
+
+# Personal files that never go to GitHub: notes, plans, posts and drafts.
+private/
+*.private.*
+
+# Editors
+.vscode/
+.idea/
