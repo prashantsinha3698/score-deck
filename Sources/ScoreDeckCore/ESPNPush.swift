@@ -3,8 +3,12 @@ import Foundation
 public enum ESPNUpdate: Sendable {
     case cricket(event: String, CricketCard)
     case football(event: String, FootballCard)
-    /// Nothing changed, but the connection confirmed the match is still being followed.
-    case alive(event: String)
+    /// The card, and the score as the same document gives it.
+    case game(event: String, GameCard, Game?)
+    /// Every game of a league, by the catalogue's id.
+    case games(league: String, [Game])
+    /// Nothing changed, but the connection confirmed this is still being followed.
+    case alive(ESPNRef)
 }
 
 /// One message on ESPN's push connection.
@@ -97,7 +101,7 @@ public struct ESPNPush: Sendable {
                         guard sequence == last + 1 else { throw FetchError.badData }
                         documents[ref.topic]?.sequence = sequence
                     }
-                    if documents[ref.topic] != nil { yield(.alive(event: ref.event)) }
+                    if documents[ref.topic] != nil { yield(.alive(ref)) }
                     continue
                 default: continue
                 }
@@ -105,6 +109,9 @@ public struct ESPNPush: Sendable {
                 switch ref.sport {
                 case .cricket: yield(.cricket(event: ref.event, try ESPNProvider.cricket(json)))
                 case .soccer: yield(.football(event: ref.event, try ESPNProvider.football(json)))
+                case .basketball:
+                    let league = "\(ref.sport.rawValue)/\(ref.league)"
+                    yield(ref.event.isEmpty ? .games(league: league, try ESPNProvider.pushedGames(json, league: league)) : .game(event: ref.event, try ESPNProvider.gameCard(json), ESPNProvider.cardGame(json, league: league)))
                 }
             }
         } onCancel: { socket.cancel(with: .goingAway, reason: nil) }

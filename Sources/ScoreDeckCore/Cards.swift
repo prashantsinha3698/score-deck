@@ -3,13 +3,23 @@ import Foundation
 /// Full detail for one match: the scorecard for cricket, line-ups and statistics for football.
 
 public struct ESPNRef: Codable, Hashable, Sendable {
-    public enum Sport: String, Codable, Sendable { case cricket, soccer }
+    public enum Sport: String, Codable, Sendable { case cricket, soccer, basketball }
     public var sport: Sport
     public var league: String
     public var event: String
     public init(sport: Sport, league: String, event: String) { self.sport = sport; self.league = league; self.event = event }
-    /// The name of this match on ESPN's push service.
-    public var topic: String { "gp-\(sport.rawValue)-\(event)" }
+    /// Every game in the league, with the score of each.
+    public static func all(_ league: String) -> ESPNRef? {
+        let part = league.split(separator: "/").map(String.init)
+        return part.count == 2 ? Sport(rawValue: part[0]).map { ESPNRef(sport: $0, league: part[1], event: "") } : nil
+    }
+    /// What ESPN's push service calls it.
+    public var topic: String {
+        switch sport {
+        case .cricket, .soccer: "gp-\(sport.rawValue)-\(event)"
+        case .basketball: event.isEmpty ? "event-\(sport.rawValue)-\(league)" : "gp-\(sport.rawValue)-\(league)-\(event)"
+        }
+    }
 }
 
 public enum MatchState: String, Codable, Sendable { case before = "pre", playing = "in", over = "post" }

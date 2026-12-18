@@ -8,12 +8,14 @@ enum NotchChoice: String, CaseIterable, Identifiable {
     case starts, breaks, injuries, wins
     case wickets, sixes, fours, milestones, partnerships, reviews, noBalls
     case goals, penalties, cards, substitutions, corners, extraTime
+    case quarters, leadChanges, closeFinishes, overtimes, bigScorers
     case sessionStarts, leaders, yourDriver, pole, lastLaps, podium, titleRace
     var id: Self { self }
     static let groups: [(name: String, choices: [NotchChoice])] = [
         ("Any match", [.starts, .breaks, .injuries, .wins]),
         ("Cricket", [.wickets, .sixes, .fours, .milestones, .partnerships, .reviews, .noBalls]),
         ("Football", [.goals, .penalties, .cards, .substitutions, .corners, .extraTime]),
+        ("Basketball", [.leadChanges, .closeFinishes, .overtimes, .quarters, .bigScorers]),
         ("Formula 1", [.sessionStarts, .leaders, .yourDriver, .pole, .lastLaps, .podium, .titleRace]),
     ]
     /// Nil for reminders and countdowns, which have their own settings.
@@ -37,6 +39,11 @@ enum NotchChoice: String, CaseIterable, Identifiable {
         case .substitution: self = .substitutions
         case .corner: self = .corners
         case .addedTime, .extraTime: self = .extraTime
+        case .quarter: self = .quarters
+        case .leadChange: self = .leadChanges
+        case .closeFinish: self = .closeFinishes
+        case .overtime: self = .overtimes
+        case .bigScorer: self = .bigScorers
         case .lightsOut: self = .sessionStarts
         case .newLeader: self = .leaders
         case .position: self = .yourDriver
@@ -65,6 +72,11 @@ enum NotchChoice: String, CaseIterable, Identifiable {
         case .substitutions: "Substitutions"
         case .corners: "Corners"
         case .extraTime: "Added time and extra time"
+        case .quarters: "End of each quarter"
+        case .leadChanges: "Lead changes in the last five minutes"
+        case .closeFinishes: "Three points or less with a minute to go"
+        case .overtimes: "Overtime"
+        case .bigScorers: "A player reaching 40, 50 or 60 points"
         case .sessionStarts: "Start of races and qualifying"
         case .leaders: "A new race leader"
         case .yourDriver: "Your driver gaining or losing places"
@@ -330,11 +342,12 @@ struct NotchCard: View {
     }
     private var colour: Color {
         switch moment.kind {
-        case .wicket, .noBall, .red, .injury, .noGoal: Theme.pink
-        case .four, .corner, .fifty, .hundred, .win, .fiveWickets, .yellow, .countdown, .reminder, .toss, .teamTotal, .partnership, .addedTime, .extraTime, .penaltyGiven, .newLeader, .chequered, .titleRace: Theme.marigold
+        case .wicket, .noBall, .red, .injury, .noGoal, .closeFinish: Theme.pink
+        case .four, .corner, .fifty, .hundred, .win, .fiveWickets, .yellow, .countdown, .reminder, .toss, .teamTotal, .partnership, .addedTime, .extraTime, .penaltyGiven, .newLeader, .chequered, .titleRace, .overtime, .bigScorer: Theme.marigold
         case .six, .shootOut, .pole: Color(hex: "B99BFF")
+        case .leadChange: Color(hex: "FF8650")
         case .goal, .penalty, .start, .resume, .substitution, .lightsOut: Color(hex: "4FCB94")
-        case .pause, .finish, .lastLaps: Color(hex: "8FBBFF")
+        case .pause, .finish, .lastLaps, .quarter: Color(hex: "8FBBFF")
         case .review, .kick, .position: moment.succeeded == true ? Color(hex: "4FCB94") : Theme.pink
         // Saved or missed, it is good news for someone.
         case .penaltyMissed: Theme.marigold
@@ -366,9 +379,9 @@ struct NotchShape: Shape {
 extension Moment {
     /// One of everything, for trying out the notch from Settings.
     static func samples(for match: String = "sample") -> [(name: String, moment: Moment)] {
-        func make(_ name: String, _ kind: Kind, _ title: String, _ detail: String, _ score: String = "", football: Bool = false, f1: Bool = false, cheers: Bool = false, change: (inout Moment) -> Void = { _ in }) -> (name: String, moment: Moment) {
+        func make(_ name: String, _ kind: Kind, _ title: String, _ detail: String, _ score: String = "", football: Bool = false, f1: Bool = false, nba: Bool = false, cheers: Bool = false, change: (inout Moment) -> Void = { _ in }) -> (name: String, moment: Moment) {
             var moment = Moment(match: match, kind: kind, title: title, detail: detail, score: score, cheers: cheers)
-            moment.sport = football ? .football : f1 ? .formula1 : .cricket
+            moment.sport = football ? .football : nba ? .basketball : f1 ? .formula1 : .cricket
             change(&moment)
             return (name, moment)
         }
@@ -416,6 +429,16 @@ extension Moment {
             make("Shoot-out kick", .kick, "Scored!", "Antonio Rüdiger, Real Madrid", "Penalties: Osasuna 2–4 Real Madrid", football: true) { $0.succeeded = true; $0.kicks = ([true, false, true, false], [true, true, true, false, true]) },
             make("Full time", .finish, "Full time", madrid, football: true),
         ]
+        let close = "Celtics 108–107 Lakers"
+        let basketball = [
+            make("Tip-off", .start, "Tip-off!", "Celtics v Lakers", "NBA", nba: true),
+            make("End of quarter", .quarter, "End of 1st quarter", "Celtics 31–28 Lakers", nba: true) { $0.figure = "Q1" },
+            make("Lead change", .leadChange, "Lead change!", "Celtics lead by 1", "Q4 2:14 · \(close)", nba: true, cheers: true) { $0.figure = "+1" },
+            make("Close finish", .closeFinish, "Close finish!", close, "24.6 sec left", nba: true) { $0.figure = "24.6" },
+            make("Overtime", .overtime, "Overtime!", "Celtics 110–110 Lakers", "Five more minutes", nba: true) { $0.figure = "+5" },
+            make("50 points", .bigScorer, "50 points!", "Jayson Tatum has 51 for Celtics", "Celtics 118–112 Lakers", nba: true, cheers: true) { $0.figure = "50" },
+            make("Final score", .finish, "Final score", "Celtics 121–118 Lakers", "After overtime", nba: true),
+        ]
         let race = "Abu Dhabi Grand Prix"
         let formula1 = [
             make("Countdown, race", .countdown, "Get ready!", race, "Race · 6:30 PM", f1: true) { $0.begins = "Formation\nlap!" },
@@ -430,6 +453,6 @@ extension Moment {
             make("Title race", .titleRace, "Title race", "Norris leads the championship", "12 points ahead of Verstappen", f1: true),
         ]
         return before + cricket + pauses.map { why in make(why.0, .pause, why.1.title, why.2, why.3) { $0.pause = why.1 } } + football
-            + [make("Win", .win, "India win!", "India won by 6 wickets with 47 balls left", cheers: true)] + formula1
+            + [make("Win", .win, "India win!", "India won by 6 wickets with 47 balls left", cheers: true)] + basketball + formula1
     }
 }

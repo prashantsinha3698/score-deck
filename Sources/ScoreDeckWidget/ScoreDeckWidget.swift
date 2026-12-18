@@ -61,11 +61,12 @@ struct Pictures {
                 switch item {
                 case .cricket(let match): for team in match.teams where badges[team.name] == nil { badges[team.name] = Badge(team) }
                 case .football(let score): for team in [score.match.home, score.match.away] where badges[team.name] == nil { badges[team.name] = Badge(team) }
+                case .game(let score): for side in [score.game.home, score.game.away] where badges[side.name] == nil { badges[side.name] = Badge(side) }
                 case .session(let session): if badges[session.country] == nil { badges[session.country] = Badge(country: session.country) }
                 }
             }
             for row in board.table?.rows ?? [] {
-                badges[row.name] = switch row.picture { case .cricket(let team): Badge(team); case .football(let team): Badge(team); case .driver(let team): F1Team(team)?.badge ?? Badge.none }
+                badges[row.name] = switch row.picture { case .cricket(let team): Badge(team); case .football(let team): Badge(team); case .team(let id): Badge(team: id); case .driver(let team): F1Team(team)?.badge ?? Badge.none }
             }
         }
         for url in Set(badges.values.compactMap(\.url)) {

@@ -116,7 +116,7 @@ private struct Officials: View {
         HStack(spacing: 24) {
             Image(nsImage: Mark.glyph)
             Image(nsImage: Mark.glyph).resizable().frame(width: 120, height: 120)
-            Official(.cricket, height: 80); Official(.football, height: 80); Official(.formula1, height: 80)
+            Official(.cricket, height: 80); Official(.football, height: 80); Official(.basketball, height: 80); Official(.formula1, height: 80)
         }
     }
 }
@@ -138,18 +138,23 @@ private struct Officials: View {
             try? image.representation(using: .png, properties: [:])?.write(to: folder.appending(path: name))
         }
         await draw("following.png", height: 480, FollowingSettings())
-        for (name, sport, open) in [("closed", Sport.cricket, nil), ("nations", .cricket, "nations"), ("bbl", .cricket, "cricket/bbl"), ("football", .football, nil), ("pl", .football, "football/PL"), ("f1", .formula1, nil)] as [(String, Sport, String?)] {
+        for (name, sport, open) in [("closed", Sport.cricket, nil), ("nations", .cricket, "nations"), ("bbl", .cricket, "cricket/bbl"), ("football", .football, nil), ("pl", .football, "football/PL"), ("nba", .basketball, "basketball/nba"), ("f1", .formula1, nil)] as [(String, Sport, String?)] {
             await draw("picker-\(name).png", width: 560, height: 620, FollowPicker(chosen: .constant(store.follows), sport: sport, open: open))
         }
         await draw("badges.png", width: 1100, height: 1900, AllBadges())
         await draw("overview.png", width: 850, height: 1100, OverviewScreen())
         for tab in [PageTab.fixtures, .results, .tables] {
-            UserDefaults.standard.set(tab.rawValue, forKey: "cricketTab"); UserDefaults.standard.set(tab.rawValue, forKey: "footballTab")
+            UserDefaults.standard.set(tab.rawValue, forKey: "cricketTab"); UserDefaults.standard.set(tab.rawValue, forKey: "footballTab"); UserDefaults.standard.set(tab.rawValue, forKey: "basketballTab")
+            await draw("basketball-\(tab).png", width: 850, height: 1100, BasketballScreen())
             await draw("cricket-\(tab).png", width: 850, height: 1100, CricketScreen())
             await draw("football-\(tab).png", width: 850, height: 1100, FootballScreen())
         }
         for entry in store.data.following.map(\.entry) { await draw("entry-\(entry.id.replacing("/", with: "-")).png", width: 850, height: 1100, EntryScreen(entry: entry)) }
-        for tab in ["Your teams", "Cricket", "Football", "Formula 1", "Transfers"] { UserDefaults.standard.set(tab, forKey: "newsTab"); await draw("news-\(tab).png", width: 850, height: 1100, NewsScreen()) }
+        for team in store.follows { if let id = store.allGames.last(where: { $0.isFinished && $0.game.has(team.id) })?.id { await store.openCard(id) } }
+        for game in store.data.gameCards?.values.compactMap({ card in store.allGames.first { $0.game.event == card.value.event } }) ?? [] {
+            await draw("game-\(game.game.home.short).png", width: 850, height: 1700, GameDetail(score: game)); await draw("game-\(game.game.home.short)-narrow.png", width: 530, height: 1700, GameDetail(score: game))
+        }
+        for tab in ["Your teams", "Cricket", "Football", "Basketball", "Formula 1", "Transfers"] { UserDefaults.standard.set(tab, forKey: "newsTab"); await draw("news-\(tab).png", width: 850, height: 1100, NewsScreen()) }
         for id in ["football/86", "cricket/india", "cricket/ipl"] { if let entry = Catalogue.entry(id) { await draw("latest-\(entry.short).png", width: 850, height: 1100, EntryScreen(entry: entry, tab: .news)) } }
         for tab in ["Race weekend", "Drivers", "Calendar"] { UserDefaults.standard.set(tab, forKey: "f1Tab"); await draw("f1-\(tab).png", width: 850, height: 1100, FormulaOneScreen()) }
         for (name, look) in [("dark", NSAppearance.Name.darkAqua), ("light", .aqua)] {
@@ -166,7 +171,7 @@ private struct Officials: View {
             await draw("news-window-\(name).png", width: 1040, height: 760, MainWindow())
         }
         UserDefaults.standard.removeObject(forKey: "screen")
-        for key in ["cricketTab", "footballTab", "f1Tab", "newsTab"] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in ["cricketTab", "footballTab", "basketballTab", "f1Tab", "newsTab"] { UserDefaults.standard.removeObject(forKey: key) }
         await draw("sources.png", height: 1000, SourceSettings())
         await draw("keys.png", height: 1080, KeySettings())
         await draw("notch.png", height: 1500, NotchSettings())

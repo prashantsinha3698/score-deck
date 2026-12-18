@@ -16,7 +16,7 @@ struct MenuBarLabel: View {
             store.notch.onOpen = { moment in
                 // Samples from Settings belong to no match.
                 if moment.sport == .formula1 { UserDefaults.standard.set(Screen.formula1.rawValue, forKey: "screen"); store.path = [] }
-                else if moment.match != "sample" { store.path = [moment.isFootball ? .football(moment.match) : .cricket(moment.match)] }
+                else if moment.match != "sample" { store.path = [moment.isFootball ? .football(moment.match) : moment.sport == .basketball ? .game(moment.match) : .cricket(moment.match)] }
                 store.openMain()
             }
         }

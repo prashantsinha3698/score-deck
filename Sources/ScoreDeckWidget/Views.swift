@@ -21,7 +21,7 @@ struct EmptyBoard: View {
     let isOpenNeeded: Bool
     var body: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 5) { ForEach([Sport.football, .cricket, .formula1], id: \.self) { Official($0, height: 26) } }
+            HStack(spacing: 5) { ForEach([Sport.football, .cricket, .basketball, .formula1], id: \.self) { Official($0, height: 26) } }
             Text(isOpenNeeded ? "Open ScoreDeck to load the scores" : "Follow this in ScoreDeck, or right-click and choose Edit").font(.caption).multilineTextAlignment(.center).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -147,7 +147,7 @@ struct TableBoard: View {
     var isSmall = false
     var body: some View {
         VStack(alignment: .leading, spacing: isSmall ? 3 : 4) {
-            HStack { Heading(table.title).lineLimit(1); Spacer(minLength: 4); if !isSmall { Text("Pts").font(.caption2).foregroundStyle(.secondary) } }
+            HStack { Heading(table.title).lineLimit(1); Spacer(minLength: 4); if !isSmall { Text(table.rows.contains { $0.points.contains("-") } ? "Won-Lost" : "Pts").font(.caption2).foregroundStyle(.secondary) } }
             ForEach(table.top(rows)) { row in
                 HStack(spacing: 6) {
                     Text("\(row.position)").font(.caption2).foregroundStyle(.secondary).frame(width: 15, alignment: .trailing)
@@ -288,7 +288,7 @@ struct Row: View {
         HStack(spacing: 8) {
             HStack(spacing: 3) { ForEach(item.sides, id: \.name) { TeamPicture(name: $0.name, short: $0.short, entry: entry, size: 20) } }.frame(width: 43, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.title).font(.callout).lineLimit(1)
+                ViewThatFits(in: .horizontal) { Text(item.title).lineLimit(1); Text(item.shortTitle).lineLimit(1) }.font(.callout)
                 Text(item.isResult ? item.note : item.competition).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 4)
@@ -318,15 +318,18 @@ extension BoardItem {
             }
         case .football(let score):
             [(score.match.home, score.home, score.homeIsMine), (score.match.away, score.away, score.awayIsMine)].map { Side(name: $0.name, short: $0.short, score: $1.map(String.init), detail: nil, strong: $2) }
+        case .game(let score): [(score.game.home, score.homeIsMine), (score.game.away, score.awayIsMine)].map { Side(name: $0.name, short: $0.short, score: $0.score.map(String.init), detail: nil, strong: $1) }
         case .session(let session): [Side(name: session.country, short: session.country, score: nil, detail: nil, strong: false)]
         }
     }
-    var isResult: Bool { switch self { case .cricket(let match): match.ended; case .football(let score): score.isFinished; case .session: false } }
+    var isResult: Bool { switch self { case .cricket(let match): match.ended; case .football(let score): score.isFinished; case .game(let score): score.isFinished; case .session: false } }
+    var shortTitle: String { if case .game(let score) = self { "\(score.game.home.nick) v \(score.game.away.nick)" } else { title } }
     var title: String { if case .session(let session) = self { session.meetingName } else { sides.map(\.name).joined(separator: " v ") } }
     var competition: String {
         switch self {
         case .cricket(let match): match.title + (match.isWomen ? ", women" : "") + (match.league.flatMap(Catalogue.entry).map { " · \($0.short)" } ?? "")
         case .football(let score): score.match.competition
+        case .game(let score): score.game.note.isEmpty ? Catalogue.entry(score.game.league)?.name ?? "" : score.game.note
         case .session(let session): "\(session.name) · \(session.circuit)"
         }
     }
@@ -335,11 +338,13 @@ extension BoardItem {
         switch self {
         case .cricket(let match): match.status
         case .football(let score): score.isFinished ? "\(score.match.competition) · Full time" : [score.clock, score.note].compactMap { $0 }.joined(separator: " · ")
+        case .game(let score): score.isFinished ? "\(competition) · \(score.game.clockText)" : [score.game.clockText, score.isFromSlowSource || score.game.phase != .playing ? score.note : nil].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         case .session: ""
         }
     }
     func start(_ now: Date) -> String {
-        if case .football(let score) = self, !score.match.timeConfirmed { return "\(When.day(date, now: now)), time TBC" }
+        let isKnown = switch self { case .football(let score): score.match.timeConfirmed; case .game(let score): score.game.timeConfirmed; default: true }
+        if !isKnown { return "\(When.day(date, now: now)), time TBC" }
         return date <= now ? "Due to start, \(When.time(date))" : When.full(date, now: now)
     }
 }

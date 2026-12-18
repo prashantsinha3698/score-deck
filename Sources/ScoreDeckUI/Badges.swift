@@ -16,10 +16,10 @@ package enum Badge: Hashable, Sendable {
     package init(cricketer team: String, image: URL? = nil) {
         self = Flags.url(team).map(Badge.flag) ?? (Catalogue.picture(cricketer: team) ?? image).map { Badge(crest: $0, of: team) } ?? .none
     }
-    /// League logos are made for white paper, apart from the PSL's.
+    /// League logos are made for white paper, apart from the PSL's. So are the Jazz's and the 76ers'.
     package init(_ entry: CatalogueEntry) {
         switch entry.kind {
-        case .team: self = entry.sport == .cricket ? Badge(cricketer: entry.name) : entry.crest.map(Badge.init(club:)) ?? .none
+        case .team: self = entry.sport == .cricket ? Badge(cricketer: entry.name) : ["UTA", "PHI"].contains(entry.short) && entry.sport == .basketball ? entry.crest.map { .tile($0, colour: "FFFFFF") } ?? .none : entry.crest.map(Badge.init(club:)) ?? .none
         case .league: self = entry.crest.map { .tile($0, colour: entry.short == "PSL" ? "14382A" : "FFFFFF") } ?? .none
         case .sport: self = .none
         }
@@ -105,6 +105,8 @@ package enum F1Team: String, CaseIterable {
 extension Badge {
     package init(_ team: CricketTeam) { self.init(cricketer: team.name, image: team.image) }
     package init(_ team: FootballTeam) { self = team.image.map(Badge.init(club:)) ?? .none }
+    package init(_ side: Game.Side) { self.init(team: side.team) }
+    package init(team id: String) { self = Catalogue.entry(id).map(Badge.init) ?? .none }
     /// Juventus and Tottenham wear black and navy, which would vanish on a dark page.
     private init(club: URL) { self = ["109.png", "109.svg", "73.png", "73.svg"].contains(club.lastPathComponent) ? .tile(club, colour: "FFFFFF") : .crest(club) }
     package init(country: String) { self = Flags.url(country).map(Badge.flag) ?? .none }

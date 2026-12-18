@@ -31,7 +31,7 @@ final class Store {
             UserDefaults.standard.set(usesESPN, forKey: "usesESPN")
             data.usesESPN = usesESPN
             if !usesESPN { data.f1Live = nil; data.footballCards = data.footballCards?.filter { $0.value.value.state == .over } }
-            if !usesESPN { data.forgetUnfollowed() }
+            if !usesESPN { data.forgetESPNGameScores(); data.forgetUnfollowed() }
             cardProblems = [:]
             retry = retry.filter { $0.key.lane != .espn }
             syncPush()
@@ -132,6 +132,12 @@ final class Store {
     @ObservationIgnored private var watched: Set<String> = []
     @ObservationIgnored private var retry: [Job: (failures: Int, next: Date)] = [:]
     @ObservationIgnored private var footballAsked: [Date] = []
+    @ObservationIgnored private var ballDontLieAsked: [Date] = []
+    /// Reading a whole season to work out a table takes minutes, so it happens beside everything else.
+    @ObservationIgnored private var seasonReader: Task<Void, Never>?
+    /// When the push connection last spoke for each league.
+    @ObservationIgnored private var leaguesHeard: [String: Date] = [:]
+    @ObservationIgnored private var gamesHeard: [String: Date] = [:]
     @ObservationIgnored private var lastManual = Date.distantPast
     @ObservationIgnored private let cache = DiskCache()
     @ObservationIgnored private var widgets = WidgetWatch()
@@ -248,8 +254,8 @@ final class Store {
         }
         return results
     }
-    /// The keys that what is followed depends on. With ESPN on, PitchAPI is only a reserve.
-    var neededKeys: [Provider] { Provider.allCases.filter { data.needs($0) && !($0 == .pitchAPI && usesESPN) } }
+    /// The keys that what is followed depends on. With ESPN on, PitchAPI and BALLDONTLIE are only reserves.
+    var neededKeys: [Provider] { Provider.allCases.filter { data.needs($0) && !([.pitchAPI, .ballDontLie].contains($0) && usesESPN) } }
 
     // MARK: Refreshing
 
@@ -270,23 +276,43 @@ final class Store {
                 jobs.insert(.cricketMatch(match.id))
             }
         }
+        for league in data.gameLeagues { jobs.insert(usesESPN ? .gameMonth(league, String(ESPNProvider.day(.now).prefix(6))) : .keyedGames(league)) }
         if showsNews { jobs.formUnion(NewsFeed.wanted(data.following.map(\.entry), espn: usesESPN).filter { data.news?[$0.id].map { Date.now.timeIntervalSince($0.fetchedAt) > 300 } ?? true }.map(Job.news)) }
         await run(paced(Array(jobs.union(due(.now)))))
     }
 
-    /// football-data.org allows 10 requests a minute. The rest wait for a later round, so that nothing else has to.
+    /// football-data.org allows 10 requests a minute and BALLDONTLIE five. The rest wait for a later round, so that nothing else has to.
     private func paced(_ jobs: [Job]) -> [Job] {
         footballAsked.removeAll { $0.timeIntervalSinceNow < -60 }
-        var left = 9 - footballAsked.count
+        ballDontLieAsked.removeAll { $0.timeIntervalSinceNow < -60 }
+        var left = 9 - footballAsked.count, games = BallDontLieProvider.pace - ballDontLieAsked.count
         return jobs.filter { job in
-            guard job.lane == .footballData else { return true }
-            left -= 1
-            return left >= 0
+            switch job {
+            case .keyedTable: return false
+            // Four weeks of games are two or three pages.
+            case .keyedGames: games -= 3; return games >= 0
+            case .keyedDay: games -= 1; return games >= 0
+            default:
+                guard job.lane == .footballData else { return true }
+                left -= 1
+                return left >= 0
+            }
         }
+    }
+    /// Counts a request to BALLDONTLIE, once fewer than `room` were made in the last minute.
+    private func askBallDontLie(room: Int) async throws {
+        while ballDontLieAsked.count(where: { $0.timeIntervalSinceNow > -60 }) >= room { try await Task.sleep(for: .seconds(3)) }
+        ballDontLieAsked.append(.now)
+    }
+    private func readSeason(_ jobs: [Job]) {
+        guard seasonReader == nil, let job = jobs.first(where: { if case .keyedTable = $0 { true } else { false } }) else { return }
+        seasonReader = Task { await attempt(job); unsaved = true; seasonReader = nil }
     }
 
     private func due(_ moment: Date) -> [Job] {
-        let failing = retry.keys.compactMap { if case .card(let id) = $0 { id } else { nil } }
+        let failing = retry.keys.compactMap { job -> String? in
+            switch job { case .card(let id): id; case .gameMonth(let league, _), .gameDay(let league, _): league; default: nil }
+        }
         return RefreshRules.due(data, now: moment, espn: usesESPN, news: showsNews && isWindowOpen, failing: Set(failing))
     }
 
@@ -295,7 +321,9 @@ final class Store {
         // Finding a series reveals matches to fetch, so go round again until nothing new is due.
         for _ in 0..<4 {
             let moment = Date.now
-            let jobs = paced(due(moment).filter { (retry[$0]?.next ?? .distantPast) <= moment && ($0.provider.map { keys[$0] != nil } ?? true) })
+            let ready = due(moment).filter { (retry[$0]?.next ?? .distantPast) <= moment && ($0.provider.map { keys[$0] != nil } ?? true) }
+            readSeason(ready)
+            let jobs = paced(ready)
             if jobs.isEmpty { return }
             await run(jobs)
         }
@@ -342,7 +370,7 @@ final class Store {
     /// Keeps one push connection open for the matches being followed.
     private func syncPush() {
         guard !isPosing else { return }
-        let refs = usesESPN ? RefreshRules.followed(data, now: .now).prefix(RefreshRules.closely).compactMap { data.espnRefs?[$0] }.sorted { $0.event < $1.event } : []
+        let refs = usesESPN ? RefreshRules.followed(data, now: .now).prefix(RefreshRules.closely).compactMap { data.espnRefs?[$0] }.sorted { $0.event < $1.event } + RefreshRules.gameLeagues(data, now: .now).compactMap(ESPNRef.all) : []
         guard refs != followedRefs else { return }
         followedRefs = refs
         restartPush()
@@ -370,10 +398,25 @@ final class Store {
         switch update {
         case .cricket(let event, let card): if let id = match(event) { keep(card, for: id) }
         case .football(let event, let card): if let id = match(event) { keep(card, for: id) }
-        case .alive(let event):
-            guard let id = match(event) else { return }
-            data.cricketCards?[id]?.fetchedAt = .now
-            data.footballCards?[id]?.fetchedAt = .now
+        case .game(let event, let card, let game):
+            if let game { gamesHeard[game.id] = .now; keep([game], isPush: true) }
+            if let id = match(event) { keep(card, for: id) }
+        case .games(let league, let games):
+            // A game's own document is often ahead of the league's, which must not undo it.
+            keep(games.filter { game in
+                guard let heard = gamesHeard[game.id], Date.now.timeIntervalSince(heard) < 60, let known = data.game(game.id)?.value else { return true }
+                return !game.isBehind(known)
+            }, isPush: true)
+            leaguesHeard[league] = .now
+        case .alive(let ref):
+            if ref.event.isEmpty {
+                let league = "\(ref.sport.rawValue)/\(ref.league)"
+                data.confirmGames(league, at: .now); leaguesHeard[league] = .now
+            } else if let id = match(ref.event) {
+                data.cricketCards?[id]?.fetchedAt = .now
+                data.footballCards?[id]?.fetchedAt = .now
+                data.gameCards?[id]?.fetchedAt = .now
+            } else { return }
             // Nothing changed, as at half-time, but the widgets must still know that the score is fresh.
             if savedAt.timeIntervalSinceNow < -45 { unsaved = true }
         }
@@ -391,6 +434,21 @@ final class Store {
     private func keep(_ card: FootballCard, for id: String) {
         if let old = data.footballCards?[id], isWatching(id, since: old.fetchedAt), old.value != card { celebrate(Moment.all(old.value, card, match: id, mine: Mine(follows)), in: id) }
         data.footballCards = trimmed(data.footballCards, adding: card, id)
+        unsaved = true
+    }
+    private func keep(_ card: GameCard, for id: String) {
+        if let game = data.game(id)?.value, let old = data.gameCards?[id], isWatching("card-" + id, since: old.fetchedAt), old.value != card { celebrate(Moment.all(old.value, card, in: game, mine: Mine(follows)), in: id) }
+        data.gameCards = trimmed(data.gameCards, adding: card, id)
+        unsaved = true
+    }
+    /// Scores come for a whole league at a time, so each game is compared with its own last reading.
+    private func keep(_ games: [Game], isPush: Bool, covering month: String? = nil) {
+        for (old, new) in data.keep(games, isPush: isPush, at: .now, covering: month) where watched.contains(new.id) {
+            let last = max(old.fetchedAt, leaguesHeard[new.league] ?? .distantPast)
+            // The keyed source is read once a minute.
+            if Date.now.timeIntervalSince(last) < (new.source == .espn ? 75 : 150) { celebrate(Moment.all(old.value, new, mine: Mine(follows)), in: new.id) }
+        }
+        watched.formUnion(games.map(\.id))
         unsaved = true
     }
     private func trimmed<T>(_ cards: [String: Cached<T>]?, adding card: T, _ id: String) -> [String: Cached<T>] {
@@ -464,6 +522,7 @@ final class Store {
             ("India name an unchanged side for the deciding one-day match", "cricket/india", .news, .cricket), ("Real Madrid agree a new deal with their young goalkeeper", "football/86", .transfer, .football),
             ("Five things to watch when the Premier League returns", "football/PL", .news, .football), ("Could a winger be on the move in January?", "football/86", .rumour, .football),
             ("Teams set a date for the first day of testing", "f1", .news, .formula1), ("India Women win the opening match by 80 runs", "cricket/india-women", .news, .cricket),
+            ("The Lakers settle on a starting five", "basketball/nba/los-angeles-lakers", .news, .basketball),
             ("Every side's plans for the IPL auction", "cricket/ipl", .transfer, .cricket), ("The quiet rise of the attacking full-back", "football/PL", .news, .football),
         ]
         data.news = ["The Guardian/sample": Cached(headlines.enumerated().map { index, line in
@@ -479,8 +538,8 @@ final class Store {
     #endif
     /// Fetches the scorecard for an opened match unless a good one is already here.
     func openCard(_ id: String) async {
-        guard usesESPN, data.cricketCards?[id]?.value.state != .over, data.footballCards?[id]?.value.state != .over else { return }
-        let fetched = data.cricketCards?[id]?.fetchedAt ?? data.footballCards?[id]?.fetchedAt ?? .distantPast
+        guard usesESPN, data.cricketCards?[id]?.value.state != .over, data.footballCards?[id]?.value.state != .over, data.gameCards?[id]?.value.state != .over else { return }
+        let fetched = data.cricketCards?[id]?.fetchedAt ?? data.footballCards?[id]?.fetchedAt ?? data.gameCards?[id]?.fetchedAt ?? .distantPast
         guard Date.now.timeIntervalSince(fetched) > 30 else { return }
         await attempt(.card(id))
     }
@@ -496,6 +555,14 @@ final class Store {
                 let ref = if let known = data.espnRefs?[id] { known } else if match.source == .espn { ESPNRef(sport: .soccer, league: "all", event: String(id.dropFirst(5))) } else { try await espn.find(match) }
                 data.espnRefs = (data.espnRefs ?? [:]).merging([id: ref]) { $1 }
                 keep(try ESPNProvider.football(await espn.summary(ref)), for: id)
+            } else if let game = data.game(id)?.value {
+                // A game first read from the keyed source gets its number when ESPN's list arrives.
+                guard let event = game.event, let part = ESPNRef.all(game.league) else { throw FetchError.notFound }
+                let ref = ESPNRef(sport: part.sport, league: part.league, event: event)
+                data.espnRefs = (data.espnRefs ?? [:]).merging([id: ref]) { $1 }
+                let summary = try await espn.summary(ref)
+                if let fresh = ESPNProvider.cardGame(summary, league: game.league) { keep([fresh], isPush: false) }
+                keep(try ESPNProvider.gameCard(summary), for: id)
             } else { throw FetchError.notFound }
             cardProblems[id] = nil
             syncPush()
@@ -527,8 +594,28 @@ final class Store {
         let cricket = CricketProvider(http: http, key: keys[.cricketData] ?? "")
         let football = FootballDataProvider(http: http, key: keys[.footballData] ?? "")
         let pitch = PitchProvider(http: http, key: keys[.pitchAPI] ?? "")
+        let espn = ESPNProvider(http: http), ballDontLie = BallDontLieProvider(http: http, key: keys[.ballDontLie] ?? "")
+        /// New York's date, the way BALLDONTLIE writes it.
+        func date(_ days: Double) -> String { Self.dashed(ESPNProvider.day(.now.addingTimeInterval(days * 86400))) }
         switch job {
         case .card(let id): try await loadCard(id)
+        case .gameMonth(let league, let month):
+            keep(try await espn.games(league, dates: month), isPush: false, covering: month)
+            data.gameLists = (data.gameLists ?? [:]).merging(["\(league)/\(month)": .now]) { $1 }
+        case .gameDay(let league, let day): keep(try await espn.games(league, dates: day), isPush: false)
+        case .gameTable(let league): data.gameTables = (data.gameTables ?? [:]).merging([league: Cached(try await espn.gameTable(league), at: .now)]) { $1 }
+        case .keyedGames(let league):
+            try await askBallDontLie(room: BallDontLieProvider.pace)
+            keep(try await ballDontLie.games(from: date(-7), to: date(21)) { try await self.askBallDontLie(room: BallDontLieProvider.pace) }, isPush: false)
+            data.gameLists = (data.gameLists ?? [:]).merging(["\(league)/keyed": .now]) { $1 }
+        case .keyedDay(_, let day):
+            try await askBallDontLie(room: BallDontLieProvider.pace)
+            keep(try await ballDontLie.games(from: Self.dashed(day), to: Self.dashed(day)), isPush: false)
+        case .keyedTable(let league):
+            // One request a minute is left free for the scores.
+            try await askBallDontLie(room: BallDontLieProvider.pace - 1)
+            let season = try await ballDontLie.games(from: "\(Game.season(.now))-10-01", to: date(0)) { try await self.askBallDontLie(room: BallDontLieProvider.pace - 1) }
+            data.gameTables = (data.gameTables ?? [:]).merging([league: Cached(GameRow.table(from: season, league: league), at: .now)]) { $1 }
         case .f1Live:
             guard let session = RefreshRules.f1On(data, now: .now) else { return }
             let card = try await ESPNProvider(http: http).formulaOne(session)
@@ -593,6 +680,8 @@ final class Store {
         }
     }
 
+    /// "20261218" as "2026-12-18"
+    private static func dashed(_ day: String) -> String { "\(day.prefix(4))-\(day.dropFirst(4).prefix(2))-\(day.suffix(2))" }
     private var f1AtNotch: Bool { follows.contains { $0.id == Catalogue.formula1.id && $0.notch } }
     /// Keeps a season's last table when the source has taken it away.
     private func keep(_ rows: [CricketRow], for league: String, _ season: CricketSeries, isFromESPN: Bool) {

@@ -11,6 +11,8 @@ public struct Moment: Identifiable, Equatable, Sendable {
         case goal, noGoal, penalty, penaltyGiven, penaltyMissed, corner, yellow, red, substitution, addedTime, extraTime, shootOut, kick
         // Both
         case injury
+        // Basketball
+        case quarter, leadChange, closeFinish, overtime, bigScorer
         // Formula 1
         case lightsOut, newLeader, position, pole, lastLaps, chequered, titleRace
         /// Frequent events stay for a shorter time.
@@ -18,7 +20,7 @@ public struct Moment: Identifiable, Equatable, Sendable {
         /// How long one may wait for its turn. An old moment is worse than a missed one, but a goal is worth a longer wait.
         public var patience: TimeInterval {
             switch self {
-            case .goal, .noGoal, .wicket, .red, .penalty, .penaltyGiven, .penaltyMissed, .kick, .shootOut, .win, .finish, .pause, .start, .hundred, .injury, .lightsOut, .pole, .chequered: 30
+            case .goal, .noGoal, .wicket, .red, .penalty, .penaltyGiven, .penaltyMissed, .kick, .shootOut, .win, .finish, .pause, .start, .hundred, .injury, .lightsOut, .pole, .chequered, .closeFinish, .overtime, .bigScorer: 30
             case .reminder, .titleRace: 120
             default: 12
             }
@@ -95,7 +97,7 @@ public struct Moment: Identifiable, Equatable, Sendable {
 
     /// The one to show where there is room for only one. The rest are for the notch alone.
     public static func main(_ moments: [Moment]) -> Moment? {
-        let order: [Kind] = [.win, .hundred, .fifty, .goal, .penalty, .wicket, .six, .four]
+        let order: [Kind] = [.win, .hundred, .fifty, .bigScorer, .overtime, .goal, .penalty, .leadChange, .wicket, .six, .four]
         return order.lazy.compactMap { kind in moments.last { $0.kind == kind } }.first
     }
 

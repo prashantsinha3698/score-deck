@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CONFIG=${CONFIG:-release}
-VERSION=2.2.0
-BUILD=25
+VERSION=2.3.0
+BUILD=26
 PROCESSOR=$(xcrun --find appintentsmetadataprocessor 2>/dev/null) || { echo "Building needs Xcode from the App Store. If you have it, run: sudo xcode-select -s /Applications/Xcode.app" >&2; exit 1; }
 RELEASE=${RELEASE:-}
 APP=build/ScoreDeck.app

@@ -15,8 +15,9 @@ struct PageTabs<Value: Hashable>: View {
     }
     let items: [Item]
     @Binding var selection: Value
-    /// Share the whole width equally.
+    /// Share the whole width equally. With more than three there is only room for the titles under the symbols.
     var fills = false
+    private var isStacked: Bool { fills && items.count > 3 }
     @Namespace private var pill
     @Environment(\.accessibilityReduceMotion) private var still
     var body: some View {
@@ -24,24 +25,28 @@ struct PageTabs<Value: Hashable>: View {
             ForEach(items) { item in
                 let isOn = item.value == selection
                 Button { withAnimation(still ? nil : .spring(duration: 0.35, bounce: 0.25)) { selection = item.value } } label: {
-                    HStack(spacing: 6) {
-                        if let symbol = item.symbol { Image(systemName: symbol).symbolEffect(.bounce, value: still ? false : isOn).foregroundStyle(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(item.colour)) }
-                        Text(item.title).fontWeight(isOn ? .semibold : .regular).lineLimit(1)
-                        if item.count > 0 {
-                            Text("\(item.count)").font(.caption2.weight(.bold)).monospacedDigit().padding(.horizontal, 5).padding(.vertical, 1)
-                                .background(isOn ? AnyShapeStyle(.white.opacity(0.25)) : AnyShapeStyle(item.colour.opacity(0.16)), in: .capsule).contentTransition(.numericText())
-                        }
+                    let layout = isStacked ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 6))
+                    layout {
+                        if let symbol = item.symbol { Image(systemName: symbol).symbolEffect(.bounce, value: still ? false : isOn).foregroundStyle(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(item.colour)).frame(height: isStacked ? 18 : nil).overlay(alignment: .leading) { if isStacked { count(item, isOn).fixedSize().offset(x: 24) } } }
+                        Text(item.title).font(isStacked ? .callout : .body).fontWeight(isOn ? .semibold : .regular).lineLimit(1)
+                        if !isStacked { count(item, isOn) }
                     }
                     .foregroundStyle(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                    .padding(.horizontal, 14).padding(.vertical, 6).frame(maxWidth: fills ? .infinity : nil)
-                    .background { if isOn { Capsule().fill(item.colour.mix(with: .black, by: 0.18).gradient).matchedGeometryEffect(id: "pill", in: pill) } }
+                    .padding(.horizontal, isStacked ? 4 : 14).padding(.vertical, 6).frame(maxWidth: fills ? .infinity : nil)
+                    .background { if isOn { RoundedRectangle(cornerRadius: isStacked ? 14 : 30).fill(item.colour.mix(with: .black, by: 0.18).gradient).matchedGeometryEffect(id: "pill", in: pill) } }
                     .contentShape(.capsule)
                 }
                 .buttonStyle(.plain).pointerStyle(.link).accessibilityAddTraits(isOn ? [.isSelected, .isButton] : .isButton)
             }
         }
-        .padding(3).background(Theme.card, in: .capsule).overlay { Capsule().strokeBorder(Theme.line) }
+        .padding(3).background(Theme.card, in: .rect(cornerRadius: isStacked ? 17 : 30)).overlay { RoundedRectangle(cornerRadius: isStacked ? 17 : 30).strokeBorder(Theme.line) }
         .accessibilityElement(children: .contain)
+    }
+    @ViewBuilder private func count(_ item: Item, _ isOn: Bool) -> some View {
+        if item.count > 0 {
+            Text("\(item.count)").font(.caption2.weight(.bold)).monospacedDigit().padding(.horizontal, 5).padding(.vertical, 1)
+                .background(isOn ? AnyShapeStyle(.white.opacity(0.25)) : AnyShapeStyle(item.colour.opacity(0.16)), in: .capsule).contentTransition(.numericText())
+        }
     }
 }
 

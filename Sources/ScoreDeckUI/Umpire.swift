@@ -129,7 +129,7 @@ package struct Umpire: View {
     private struct Band: Shape { func path(in rect: CGRect) -> Path { fit(Path(CGRect(x: 386, y: 366, width: 252, height: 56)), rect) } }
 }
 
-/// Whoever runs a match in that sport: cricket's umpire, football's referee or Formula 1's marshal, on their own backdrop.
+/// Whoever runs a match in that sport: cricket's umpire, football's and basketball's referees or Formula 1's marshal, on their own backdrop.
 package struct Official: View {
     let sport: Sport
     var height: CGFloat = 60
@@ -141,12 +141,13 @@ package struct Official: View {
             switch sport {
             case .cricket: Umpire(signal: signal, height: height)
             case .football: Referee(height: height)
+            case .basketball: Starter(height: height)
             case .formula1: Marshal(height: height)
             }
         }
         .padding(.top, height * 0.13).background(backdrop.gradient, in: .rect(cornerRadius: height * 0.2)).clipShape(.rect(cornerRadius: height * 0.2)).accessibilityHidden(true)
     }
-    private var backdrop: Color { switch sport { case .cricket: Theme.pink; case .football: Color(hex: "2F9E6A"); case .formula1: Color(hex: "7C4DE0") } }
+    private var backdrop: Color { switch sport { case .cricket: Theme.pink; case .football: Color(hex: "2F9E6A"); case .basketball: Color(hex: "3B7DD8"); case .formula1: Color(hex: "7C4DE0") } }
 }
 
 /// Black kit, whistle in the mouth, one arm up for the kick-off. The arm goes up when the view appears.
@@ -169,6 +170,30 @@ private struct Referee: View {
         }
         .compositingGroup().shadow(color: .black.opacity(0.25), radius: height * 0.02, y: height * 0.01).frame(width: height * 1.5, height: height)
         .onAppear { withAnimation(.spring(duration: 0.6, bounce: 0.4).delay(0.25)) { isUp = true } }
+    }
+}
+
+/// Grey shirt, hair in a bun, and the ball held up for the tip-off. It is tossed when the view appears.
+private struct Starter: View {
+    let height: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var tosses = 0
+    var body: some View {
+        Group { if still { figure(0) } else { figure(0).phaseAnimator([0.0, 1, 0, 0.35, 0], trigger: tosses) { _, lift in figure(lift) } animation: { _ in .easeInOut(duration: 0.3) } } }
+            .frame(width: height * 1.5, height: height).onAppear { tosses += 1 }
+    }
+    private func figure(_ lift: Double) -> some View {
+        ZStack {
+            Drawn(.bun).fill(Theme.plum)
+            Umpire.Coat(left: 166, right: 34).fill(Color(hex: "C9C5D8"))
+            Drawn(.panel).fill(Theme.plum)
+            Umpire.Skin(left: 166, right: 34, finger: false).fill(Theme.marigold)
+            Drawn(.fringe).fill(Theme.plum)
+            Umpire.Features(smiles: true, hasTie: false).fill(Theme.plum)
+            Drawn(.ball(lift)).fill(Color(hex: "F2692B"))
+            Drawn(.seams(lift)).fill(Theme.plum)
+        }
+        .compositingGroup().shadow(color: .black.opacity(0.25), radius: height * 0.02, y: height * 0.01)
     }
 }
 
@@ -198,12 +223,12 @@ private struct Marshal: View {
 
 /// The parts only one official wears, on the umpire's 1024-point drawing.
 private struct Drawn: Shape {
-    enum Part { case hair, collar, pocket, whistle, pea, cap, stripes, cuff(Double), pole(Double), flag(Double), checks(Double) }
+    enum Part { case hair, collar, pocket, whistle, pea, cap, stripes, bun, fringe, panel, ball(Double), seams(Double), cuff(Double), pole(Double), flag(Double), checks(Double) }
     var part: Part
     init(_ part: Part) { self.part = part }
     var animatableData: Double {
-        get { switch part { case .cuff(let a), .pole(let a), .flag(let a), .checks(let a): a; default: 0 } }
-        set { switch part { case .cuff: part = .cuff(newValue); case .pole: part = .pole(newValue); case .flag: part = .flag(newValue); case .checks: part = .checks(newValue); default: break } }
+        get { switch part { case .cuff(let a), .ball(let a), .seams(let a), .pole(let a), .flag(let a), .checks(let a): a; default: 0 } }
+        set { switch part { case .cuff: part = .cuff(newValue); case .ball: part = .ball(newValue); case .seams: part = .seams(newValue); case .pole: part = .pole(newValue); case .flag: part = .flag(newValue); case .checks: part = .checks(newValue); default: break } }
     }
     func path(in rect: CGRect) -> Path { Umpire.fit(drawing, rect).intersection(Path(rect.insetBy(dx: -rect.width, dy: -rect.height).intersection(CGRect(x: rect.minX - rect.width, y: rect.minY - rect.height, width: rect.width * 3, height: rect.height * 2)))) }
     /// Turns a drawing made straight up from the right hand by the arm's angle.
@@ -211,6 +236,8 @@ private struct Drawn: Shape {
         let hand = Umpire.hand(arm, 1)
         return path.applying(CGAffineTransform(translationX: hand.x, y: hand.y).rotated(by: (arm - 24) * .pi / 180))
     }
+    /// The ball, resting on the hand or above it.
+    private static func tossed(_ lift: Double) -> CGRect { let hand = Umpire.hand(34, 1); return CGRect(x: hand.x - 108, y: hand.y - 250 - lift * 90, width: 236, height: 236) }
     private var drawing: Path {
         var path = Path()
         switch part {
@@ -230,6 +257,20 @@ private struct Drawn: Shape {
             path = Path(roundedRect: CGRect(x: 360, y: 322, width: 304, height: 300), cornerRadius: 140).subtracting(Path(CGRect(x: 300, y: 470, width: 424, height: 260))).union(Path(roundedRect: CGRect(x: 360, y: 432, width: 400, height: 52), cornerRadius: 26))
         case .stripes:
             for x in [366.0, 602] { path.addRect(CGRect(x: x, y: 716, width: 56, height: 400)) }
+        case .bun:
+            path = Path(ellipseIn: CGRect(x: 444, y: 250, width: 136, height: 130)).union(Path(roundedRect: CGRect(x: 352, y: 350, width: 320, height: 300), cornerRadius: 150))
+        case .fringe:
+            // Swept to one side, over the forehead.
+            path.move(to: CGPoint(x: 372, y: 530)); path.addQuadCurve(to: CGPoint(x: 512, y: 400), control: CGPoint(x: 372, y: 400)); path.addQuadCurve(to: CGPoint(x: 652, y: 530), control: CGPoint(x: 652, y: 400))
+            path.addQuadCurve(to: CGPoint(x: 560, y: 462), control: CGPoint(x: 630, y: 470)); path.addQuadCurve(to: CGPoint(x: 372, y: 530), control: CGPoint(x: 470, y: 505)); path.closeSubpath()
+        case .panel: path.move(to: CGPoint(x: 440, y: 704)); path.addLine(to: CGPoint(x: 584, y: 704)); path.addLine(to: CGPoint(x: 512, y: 800)); path.closeSubpath()
+        case .ball(let lift): path = Path(ellipseIn: Self.tossed(lift))
+        case .seams(let lift):
+            let box = Self.tossed(lift), centre = CGPoint(x: box.midX, y: box.midY), r = box.width / 2
+            var lines = Path()
+            lines.move(to: CGPoint(x: box.minX, y: centre.y)); lines.addLine(to: CGPoint(x: box.maxX, y: centre.y)); lines.move(to: CGPoint(x: centre.x, y: box.minY)); lines.addLine(to: CGPoint(x: centre.x, y: box.maxY))
+            for side in [-1.0, 1] { lines.addPath(Path { $0.addArc(center: CGPoint(x: centre.x + side * r * 1.25, y: centre.y), radius: r * 0.8, startAngle: .zero, endAngle: .degrees(360), clockwise: false) }) }
+            path = lines.applying(CGAffineTransform(translationX: centre.x, y: centre.y).rotated(by: 0.5 + lift).translatedBy(x: -centre.x, y: -centre.y)).strokedPath(.init(lineWidth: 16)).intersection(Path(ellipseIn: box))
         case .cuff(let arm):
             let a = Umpire.hand(arm, 1, reach: 0.78), b = Umpire.hand(arm, 1, reach: 0.86)
             path.move(to: a); path.addLine(to: b); path = path.strokedPath(.init(lineWidth: 126))

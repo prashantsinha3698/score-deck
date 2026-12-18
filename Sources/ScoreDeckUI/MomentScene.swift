@@ -37,10 +37,15 @@ package struct MomentScene: View {
             case .corner: stage.corner()
             case .win: stage.trophy()
             case .reminder: stage.bell()
-            case .countdown: if time < 10 { stage.countdown() } else { let after = Stage(context: context, time: time - 10); moment.sport == .formula1 ? after.setOff() : after.start(football: moment.isFootball) }
-            case .start: stage.start(football: moment.isFootball)
+            case .countdown: if time < 10 { stage.countdown() } else { let after = Stage(context: context, time: time - 10); switch moment.sport { case .formula1: after.setOff(); case .basketball: after.tipOff(); default: after.start(football: moment.isFootball) } }
+            case .start: if moment.sport == .basketball { stage.tipOff() } else { stage.start(football: moment.isFootball) }
             case .toss: stage.toss()
-            case .finish: stage.whistle(times: 3)
+            case .finish: if moment.sport == .basketball { stage.hoop("") } else { stage.whistle(times: 3) }
+            case .quarter: stage.clock(sweep: moment.figure == "HT" ? 0.5 : moment.figure == "Q1" ? 0.25 : 0.75, label: moment.figure)
+            case .leadChange: stage.leads(moment.figure)
+            case .closeFinish: stage.shotClock(moment.figure)
+            case .overtime: stage.clock(sweep: 0.42, label: moment.figure)
+            case .bigScorer: stage.hoop(moment.figure)
             case .resume: moment.isFootball ? stage.whistle(times: 1) : stage.start(football: false)
             case .pause:
                 switch moment.pause ?? .delay {
@@ -346,6 +351,78 @@ private struct Stage {
         football(at, turn: time < hit ? x * 9 : 9, radius: mix(8.5, 6, x))
         flash(centre, from: hit)
     }
+    // MARK: Basketball
+
+    private func basketball(_ at: CGPoint, turn: Double, radius: Double = 8) {
+        var context = context
+        context.translateBy(x: at.x, y: at.y); context.rotate(by: .radians(turn))
+        let circle = Path(ellipseIn: CGRect(x: -radius, y: -radius, width: radius * 2, height: radius * 2))
+        context.fill(circle, with: .color(Color(hex: "F2692B")))
+        context.clip(to: circle)
+        var seams = Path()
+        seams.move(to: CGPoint(x: -radius, y: 0)); seams.addLine(to: CGPoint(x: radius, y: 0)); seams.move(to: CGPoint(x: 0, y: -radius)); seams.addLine(to: CGPoint(x: 0, y: radius))
+        for side in [-1.0, 1] { seams.addEllipse(in: CGRect(x: side * radius * 1.25 - radius * 0.8, y: -radius * 0.8, width: radius * 1.6, height: radius * 1.6)) }
+        context.stroke(seams, with: .color(Theme.plum), lineWidth: radius * 0.14)
+    }
+    private static let wood = Color(hex: "C98B4B")
+
+    /// The ball goes up between two hands, and one gets there first.
+    func tipOff() {
+        turf(Self.wood)
+        let tap = 0.75, up = easeOut(run(0, tap)), away = easeOut(run(tap, 1.7))
+        for side in [-1.0, 1] {
+            let reach = easeOut(run(0.25, tap + (side < 0 ? 0 : 0.08))) * (side < 0 ? 1 : 0.84), down = run(1.2, 2) * 14
+            let foot = CGPoint(x: 60 + side * 30, y: ground), hand = CGPoint(x: 60 + side * mix(22, 9, reach), y: mix(58, 27, reach) + down)
+            let length = hypot(hand.x - foot.x, foot.y - hand.y)
+            stick(foot: foot, length: length, degrees: atan2(hand.x - foot.x, foot.y - hand.y) * 180 / .pi, width: 8, colour: side < 0 ? Theme.six : Theme.field)
+            context.fill(Path(ellipseIn: CGRect(x: hand.x - 5.5, y: hand.y - 5.5, width: 11, height: 11)), with: .color(Theme.marigold))
+        }
+        basketball(CGPoint(x: mix(60, 104, away), y: time < tap ? mix(60, 16, up) : mix(16, 58, away * away)), turn: time * 3, radius: 8.5)
+        flash(CGPoint(x: 56, y: 22), from: tap)
+    }
+    /// In off nothing: the net flicks up and the backboard lights.
+    func hoop(_ label: String) {
+        turf(Self.wood)
+        let drop = 0.85, rim = CGPoint(x: 78, y: 36), x = run(0, drop), through = run(drop, drop + 0.5)
+        context.fill(Path(roundedRect: CGRect(x: 103, y: 22, width: 4, height: 48), cornerRadius: 2), with: .color(white.opacity(0.5)))
+        let board = Path(roundedRect: CGRect(x: 96, y: 6, width: 5, height: 36), cornerRadius: 2)
+        context.fill(board, with: .color(time > drop ? Theme.pink : white))
+        if time > drop { context.stroke(board, with: .color(Theme.pink.opacity(0.5 * (1 - run(drop, drop + 1)))), lineWidth: 5) }
+        func at(_ x: Double) -> CGPoint { CGPoint(x: mix(6, rim.x, x), y: mix(62, rim.y, x) - sin(x * .pi * 0.94) * 40) }
+        for step in 1...6 where x > 0 && x < 1 { let dot = at(max(0, x - Double(step) * 0.06)), size = 2.8 - Double(step) * 0.3; context.fill(Path(ellipseIn: CGRect(x: dot.x - size, y: dot.y - size, width: size * 2, height: size * 2)), with: .color(Theme.hoop.opacity(0.45 - Double(step) * 0.06))) }
+        line([CGPoint(x: rim.x - 13, y: rim.y), CGPoint(x: 96, y: rim.y)], Color(hex: "F2692B"), width: 3)
+        basketball(x < 1 ? at(x) : CGPoint(x: rim.x - through * 2, y: mix(rim.y, 61, through * through) - abs(wobble(drop + 0.5, speed: 9)) * 10), turn: time * 4, radius: 8)
+        // The net hangs in front of the ball.
+        let flick = time < drop ? 0 : wobble(drop + 0.12, speed: 16) * 5, swell = sin(run(drop, drop + 0.4) * .pi) * 3
+        for index in 0...4 {
+            let top = rim.x - 12 + Double(index) * 6, low = rim.x - 7 + Double(index) * 3.5 + flick
+            line([CGPoint(x: top, y: rim.y + 1), CGPoint(x: (top + low) / 2 + (Double(index) - 2) * swell * 0.5, y: rim.y + 9), CGPoint(x: low, y: rim.y + 18 - abs(flick) * 0.8)], .white.opacity(0.75), width: 1.1)
+        }
+        for row in 1...2 { let y = rim.y + Double(row) * 6, half = 11 - Double(row) * 1.8 + swell * 0.5; line([CGPoint(x: rim.x - half + flick * 0.3, y: y), CGPoint(x: rim.x + half + flick * 0.3, y: y)], .white.opacity(0.55), width: 1) }
+        if !label.isEmpty { words(label, at: CGPoint(x: 34, y: 28), size: 34, colour: .white, scale: max(0.01, easeOut(run(drop, drop + 0.3)) + wobble(drop + 0.2, speed: 14) * 0.2)) }
+    }
+    /// Two columns of points, and the shorter one grows past the other.
+    func leads(_ label: String) {
+        turf(Self.wood)
+        let grow = easeOut(run(0.35, 1)), bounce = wobble(1, speed: 14) * 3
+        for (x, height, colour) in [(34.0, 38.0, Theme.six), (66, mix(30, 52, grow) + bounce, Theme.hoop)] {
+            context.fill(Path(roundedRect: CGRect(x: x, y: ground - height, width: 22, height: height), cornerRadii: .init(topLeading: 5, topTrailing: 5)), with: .color(colour))
+            for row in 1..<Int(height / 8) { context.fill(Path(CGRect(x: x + 4, y: ground - Double(row) * 8, width: 14, height: 1.2)), with: .color(.white.opacity(0.25))) }
+        }
+        basketball(CGPoint(x: 77, y: ground - mix(30, 52, grow) - bounce - 9 - sin(run(0.35, 1) * .pi) * 8), turn: grow * 5, radius: 7.5)
+        if time > 0.8 { words(label, at: CGPoint(x: 103, y: 28), size: 17, colour: Theme.marigold, scale: max(0.01, easeOut(run(0.8, 1.1)))) }
+        flash(CGPoint(x: 77, y: 12), from: 1)
+    }
+    /// The lit clock above the basket, with the seconds running out.
+    func shotClock(_ label: String) {
+        let pulse = 0.5 + 0.5 * cos(time * 7), box = CGRect(x: 18, y: 14, width: 84, height: 50)
+        context.fill(Path(roundedRect: box.insetBy(dx: -4, dy: -4), cornerRadius: 12), with: .color(Theme.pink.opacity(0.15 + 0.3 * pulse)))
+        context.fill(Path(roundedRect: box, cornerRadius: 9), with: .color(Color(hex: "160B22")))
+        context.stroke(Path(roundedRect: box, cornerRadius: 9), with: .color(Theme.pink), lineWidth: 2.4)
+        words(label, at: CGPoint(x: 60, y: 39), size: label.count > 4 ? 26 : 31, colour: Color(hex: "FF5A5A"), scale: 1 + 0.06 * exp(-time.truncatingRemainder(dividingBy: 1) * 8))
+        for (index, side) in [(0, -1.0), (1, 1.0)] { context.fill(Path(ellipseIn: CGRect(x: 60 + side * 50 - 3, y: 36, width: 6, height: 6)), with: .color(Theme.marigold.opacity(index == 0 ? pulse : 1 - pulse))) }
+    }
+
     func corner() {
         turf()
         var arc = Path(); arc.addArc(center: CGPoint(x: 30, y: ground), radius: 26, startAngle: .degrees(-90), endAngle: .degrees(0), clockwise: false)

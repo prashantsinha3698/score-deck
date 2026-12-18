@@ -110,21 +110,21 @@ private struct StepDots: View {
 
 private struct HelloStep: View {
     @State private var signal = Signal.six
-    @State private var plays = [Sport.football: 0, .formula1: 0]
+    @State private var plays = [Sport.football: 0, .basketball: 0, .formula1: 0]
     private static let signals: [Signal] = [.six, .four, .out, .wide, .noBall]
     var body: some View {
         VStack(spacing: 26) {
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
                 ForEach(Sport.allCases, id: \.self) { sport in
                     Button { play(sport) } label: {
-                        Official(sport, height: 100, signal: signal).id(plays[sport] ?? 0)
+                        Official(sport, height: 78, signal: signal).id(plays[sport] ?? 0)
                     }
                     .buttonStyle(.plain).pointerStyle(.link).help("Click me").accessibilityLabel(sport.rawValue)
                 }
             }
             VStack(spacing: 8) {
                 Text("Welcome to ScoreDeck").font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
-                Text("Live cricket, football and Formula 1 on your Mac.").font(.title3).foregroundStyle(.secondary)
+                Text("Live cricket, football, basketball and Formula 1 on your Mac.").font(.title3).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 12) {
                 line("star", "Follow only the teams and leagues you care about")
@@ -138,7 +138,7 @@ private struct HelloStep: View {
     private func line(_ symbol: String, _ text: String) -> some View {
         Label { Text(text) } icon: { Image(systemName: symbol).foregroundStyle(Theme.accent).frame(width: 24) }
     }
-    /// The umpire goes through the signals. The other two do their own again.
+    /// The umpire goes through the signals. The others do their own again.
     private func play(_ sport: Sport) {
         if sport == .cricket { signal = Self.signals[((Self.signals.firstIndex(of: signal) ?? 0) + 1) % Self.signals.count] } else { plays[sport, default: 0] += 1 }
     }
@@ -154,12 +154,13 @@ private struct LiveStep: View {
             choice("Free services only", isOn: !store.usesESPN, [
                 ("checkmark", "Fixtures, results, tables and news"),
                 ("checkmark", "Live football in the leagues and the Champions League"),
+                ("checkmark", "Basketball scores, checked once a minute"),
                 ("clock", "Cricket scores can run half an hour behind"),
-                ("minus", "No scorecards, and no live moments at the notch"),
+                ("minus", "No scorecards, and few live moments at the notch"),
             ]) { store.usesESPN = false }
             choice("Also use ESPN's unofficial feed", isOn: store.usesESPN, [
-                ("checkmark", "Cricket ball by ball, and cup football"),
-                ("checkmark", "Scorecards, line-ups and player figures"),
+                ("checkmark", "Cricket ball by ball, basketball and cup football"),
+                ("checkmark", "Scorecards, line-ups, box scores and player figures"),
                 ("checkmark", "Wickets, goals and more at the notch"),
                 ("exclamationmark.triangle", "ESPN's terms do not allow this, and it can stop at any time"),
             ]) { if !store.usesESPN { asks = true } }
@@ -238,7 +239,7 @@ private struct PlacesStep: View {
     /// Samples from the sports they follow.
     private var samples: [(name: String, moment: Moment)] {
         let sports = Set(store.follows.compactMap { Catalogue.entry($0.id)?.sport })
-        let wanted = (sports.contains(.cricket) ? ["Six", "Bowled"] : []) + (sports.contains(.football) ? ["Goal"] : []) + (sports.contains(.formula1) ? ["Race start"] : [])
+        let wanted = (sports.contains(.cricket) ? ["Six", "Bowled"] : []) + (sports.contains(.football) ? ["Goal"] : []) + (sports.contains(.basketball) ? ["Lead change"] : []) + (sports.contains(.formula1) ? ["Race start"] : [])
         let all = Moment.samples()
         return wanted.compactMap { name in all.first { $0.name == name } }
     }

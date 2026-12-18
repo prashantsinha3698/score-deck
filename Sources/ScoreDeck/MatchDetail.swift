@@ -11,6 +11,8 @@ struct MatchDetail: View {
             if let match = store.cricketMatches.first(where: { $0.id == id }) { CricketDetail(match: match) } else { missing }
         case .football(let id):
             if let score = store.footballScore(id) { FootballDetail(score: score) } else { missing }
+        case .game(let id):
+            if let score = store.gameScore(id) { GameDetail(score: score) } else { missing }
         }
     }
     private var missing: some View { ContentUnavailableView("This match is no longer listed", systemImage: "sportscourt") }
@@ -444,7 +446,7 @@ struct FootballDetail: View {
             Card { FootballScoreboard(score: score) }.celebrates(id, store)
             if let card {
                 let rest = card.events.filter { !$0.isGoal && !$0.isRed }
-                if card.state != .before, !card.home.figures.isEmpty { Section(title: "Match statistics") { MatchFigures(card: card) } }
+                if card.state != .before, !card.home.figures.isEmpty { Section(title: "Match statistics") { MatchFigures(home: card.home.figures, away: card.away.figures, shown: Self.shown) } }
                 if card.hasLineups {
                     Section(title: "Line-ups") {
                         HStack(alignment: .top, spacing: 16) { Lineup(side: card.home); Lineup(side: card.away) }
@@ -456,21 +458,25 @@ struct FootballDetail: View {
         .navigationTitle("\(score.match.home.name) v \(score.match.away.name)")
         .task(id: id) { await store.openCard(id) }
     }
+    private static let shown = [("possessionPct", "Possession"), ("totalShots", "Shots"), ("shotsOnTarget", "On target"), ("wonCorners", "Corners"), ("totalPasses", "Passes"), ("foulsCommitted", "Fouls"), ("offsides", "Offsides"), ("saves", "Saves")]
 }
 
+/// Both sides' figures, with a bar that shows each one's share.
 struct MatchFigures: View {
-    let card: FootballCard
-    private let shown = [("possessionPct", "Possession"), ("totalShots", "Shots"), ("shotsOnTarget", "On target"), ("wonCorners", "Corners"), ("totalPasses", "Passes"), ("foulsCommitted", "Fouls"), ("offsides", "Offsides"), ("saves", "Saves")]
+    let home: [String: String]
+    let away: [String: String]
+    /// The feed's name for each figure, and ours.
+    let shown: [(String, String)]
     var body: some View {
         Card {
             VStack(spacing: 12) {
                 ForEach(shown, id: \.0) { key, name in
-                    if let home = card.home.figures[key], let away = card.away.figures[key], let h = Double(home), let a = Double(away) {
+                    if let home = home[key], let away = away[key], let h = Double(home), let a = Double(away) {
                         VStack(spacing: 4) {
                             HStack {
-                                Text(home + (key == "possessionPct" ? "%" : "")).fontWeight(h >= a ? .semibold : .regular)
+                                Text(home + (key.hasSuffix("Pct") ? "%" : "")).fontWeight(h >= a ? .semibold : .regular)
                                 Spacer(); Text(name).foregroundStyle(.secondary); Spacer()
-                                Text(away + (key == "possessionPct" ? "%" : "")).fontWeight(a >= h ? .semibold : .regular)
+                                Text(away + (key.hasSuffix("Pct") ? "%" : "")).fontWeight(a >= h ? .semibold : .regular)
                             }
                             .font(.callout).monospacedDigit()
                             GeometryReader { space in

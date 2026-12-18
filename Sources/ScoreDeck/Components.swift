@@ -188,6 +188,7 @@ struct BoardCard: View {
         switch item {
         case .cricket(let match): CricketScoreboard(match: match, compact: compact)
         case .football(let score): FootballScoreboard(score: score, compact: compact)
+        case .game(let score): GameScoreboard(score: score, compact: compact)
         case .session(let session): SessionCard(session: session)
         }
     }
@@ -222,6 +223,7 @@ struct BoardRow: View {
         switch item {
         case .cricket(let m): m.teams.map { (store.badge($0), $0.short) }
         case .football(let f): [f.match.home, f.match.away].map { (store.badge($0), $0.short) }
+        case .game(let g): [g.game.home, g.game.away].map { (Badge($0), $0.short) }
         case .session(let s): [(Flags.url(s.country).map(Badge.flag) ?? .none, s.country)]
         }
     }
@@ -231,7 +233,7 @@ struct BoardRow: View {
                 .frame(width: 48)
                 .accessibilityElement().accessibilityLabel(item.sport.rawValue)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).lineLimit(1)
+                if case .game(let g) = item { ViewThatFits(in: .horizontal) { Text(title).lineLimit(1); Text("\(g.game.home.nick) v \(g.game.away.nick)").lineLimit(1) } } else { Text(title).lineLimit(1) }
                 Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 12)
@@ -241,12 +243,13 @@ struct BoardRow: View {
         .accessibilityElement(children: .combine)
     }
     private var isResult: Bool {
-        switch item { case .cricket(let m): m.ended; case .football(let f): f.isFinished; case .session: false }
+        switch item { case .cricket(let m): m.ended; case .football(let f): f.isFinished; case .game(let g): g.isFinished; case .session: false }
     }
     private var title: String {
         switch item {
         case .cricket(let m): "\(m.teams[0].name) v \(m.teams[1].name)"
         case .football(let f): "\(f.match.home.name) v \(f.match.away.name)"
+        case .game(let g): "\(g.game.home.name) v \(g.game.away.name)"
         case .session(let s): s.meetingName
         }
     }
@@ -254,6 +257,9 @@ struct BoardRow: View {
         switch item {
         case .cricket(let m): m.ended ? "\(m.title) · \(m.status)" : "\(m.title) · \(m.venue)"
         case .football(let f): f.isFinished ? f.match.competition + (showsDay ? " · \(When.day(f.match.kickoff, now: store.now))" : "") : [f.match.competition, f.note].compactMap { $0 }.joined(separator: " · ")
+        case .game(let g):
+            g.isFinished ? ([g.game.overtimes > 0 ? g.game.clockText : "", g.game.note, showsDay ? When.day(g.game.start, now: store.now) : ""].filter { !$0.isEmpty }.joined(separator: " · ").nonEmpty ?? Catalogue.entry(g.game.league)?.name ?? "")
+                : g.game.phase == .playing ? "\(Catalogue.entry(g.game.league)?.name ?? "") · \(g.game.clockText)" : [Catalogue.entry(g.game.league)?.name, g.note, g.game.venue.nonEmpty].compactMap { $0 }.joined(separator: " · ")
         case .session(let s): "\(s.name) · \(s.circuit)"
         }
     }
@@ -262,12 +268,15 @@ struct BoardRow: View {
         case .cricket(let m) where m.ended:
             return m.teams.indices.map { i in "\(m.teams[i].short) \(m.innings(of: i).map(\.score).joined(separator: " & "))" }.joined(separator: "\n")
         case .football(let f) where f.hasScore && (f.isFinished || f.isLive): return "\(f.home!) – \(f.away!)"
-        case .football(let f) where !f.match.timeConfirmed: return showsDay ? "\(When.day(f.match.kickoff, now: store.now))\nTime TBC" : "Time TBC"
+        case .game(let g) where g.game.hasScore: return "\(g.game.home.score!) – \(g.game.away.score!)"
+        case _ where !item.isTimeKnown: return showsDay ? "\(When.day(item.date, now: store.now))\nTime TBC" : "Time TBC"
         // On two lines, so that the teams keep the room.
         default: return showsDay ? "\(When.day(item.date, now: store.now))\n\(When.time(item.date))" : When.time(item.date)
         }
     }
 }
+
+extension String { fileprivate var nonEmpty: String? { isEmpty ? nil : self } }
 
 struct BoardList: View {
     let items: [BoardItem]

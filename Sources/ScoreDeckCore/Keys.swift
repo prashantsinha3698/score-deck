@@ -2,16 +2,17 @@ import Foundation
 import Security
 
 public enum Provider: String, CaseIterable, Codable, Sendable, Identifiable {
-    case cricketData, footballData, pitchAPI
+    case cricketData, footballData, pitchAPI, ballDontLie
     public var id: String { rawValue }
     public var name: String {
-        switch self { case .cricketData: "CricketData"; case .footballData: "football-data.org"; case .pitchAPI: "PitchAPI" }
+        switch self { case .cricketData: "CricketData"; case .footballData: "football-data.org"; case .pitchAPI: "PitchAPI"; case .ballDontLie: "BALLDONTLIE" }
     }
     public var purpose: String {
         switch self {
         case .cricketData: "cricket"
         case .footballData: "football fixtures and tables"
         case .pitchAPI: "live football scores"
+        case .ballDontLie: "basketball"
         }
     }
     public var signup: URL {
@@ -19,6 +20,7 @@ public enum Provider: String, CaseIterable, Codable, Sendable, Identifiable {
         case .cricketData: URL(string: "https://cricketdata.org/signup.aspx")!
         case .footballData: URL(string: "https://www.football-data.org/client/register")!
         case .pitchAPI: URL(string: "https://pitchapi.dev/get-api-key")!
+        case .ballDontLie: URL(string: "https://app.balldontlie.io/signup")!
         }
     }
 }
@@ -30,14 +32,16 @@ extension Provider {
         case .cricketData: "Cricket fixtures, results and tables. Free, 100 requests a day."
         case .footballData: "Football fixtures, results and tables. Free, 10 requests a minute."
         case .pitchAPI: "Live football scores. Free, 15,000 requests a day."
+        case .ballDontLie: "Basketball fixtures, results and scores. Free, 5 requests a minute."
         }
     }
-    public var site: String { signup.host()!.replacing("www.", with: "") }
+    public var site: String { signup.host()!.replacing("www.", with: "").replacing("app.", with: "") }
     public var whereToCopy: String {
         switch self {
         case .cricketData: "Copy the API key from your member page"
         case .footballData: "Copy the API token from the email they send you"
         case .pitchAPI: "Copy the API key they show you"
+        case .ballDontLie: "Copy the API key from your account page"
         }
     }
     public var without: String {
@@ -45,9 +49,10 @@ extension Provider {
         case .cricketData: "Without it: no cricket."
         case .footballData: "Without it: no football fixtures or tables, only your clubs' cup matches."
         case .pitchAPI: "Without it: no live football scores while ESPN is off."
+        case .ballDontLie: "Without it: no basketball while ESPN is off."
         }
     }
-    public var lane: Job.Lane { switch self { case .cricketData: .cricket; case .footballData: .footballData; case .pitchAPI: .pitch } }
+    public var lane: Job.Lane { switch self { case .cricketData: .cricket; case .footballData: .footballData; case .pitchAPI: .pitch; case .ballDontLie: .ballDontLie } }
 
     /// Makes one request with the key and says how it went.
     public func check(_ key: String, http: any HTTPFetching) async -> KeyCheck {
@@ -59,6 +64,7 @@ extension Provider {
                 return .working(CricketQuota(used: used, limit: limit, at: .now))
             case .footballData: try await FootballDataProvider(http: http, key: key).test()
             case .pitchAPI: try await PitchProvider(http: http, key: key).test()
+            case .ballDontLie: try await BallDontLieProvider(http: http, key: key).test()
             }
             return .working(nil)
         } catch {
@@ -103,6 +109,7 @@ public enum EnvFile {
             guard !value.isEmpty else { continue }
             if name.contains("cric") { keys[.cricketData] = value }
             else if name.contains("pitch") { keys[.pitchAPI] = value }
+            else if name.contains("balldontlie") { keys[.ballDontLie] = value }
             else if name.contains("footballdata") { keys[.footballData] = value }
         }
         return keys

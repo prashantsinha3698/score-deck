@@ -15,6 +15,7 @@ package enum Theme {
     package static let sun = dynamic("B86A00", "FFB73B")
     package static let field = dynamic("1F7A52", "4FCB94")
     package static let sky = dynamic("2D6BD0", "6CA6FF")
+    package static let hoop = dynamic("C2410C", "FF8650")
     package static let six = dynamic("6A3FC8", "8357E0")
 
     // The umpire looks the same day and night.
@@ -36,7 +37,7 @@ package enum Appearance: String, CaseIterable, Identifiable {
 }
 
 extension Sport {
-    package var colour: Color { switch self { case .cricket: Theme.field; case .football: Theme.sky; case .formula1: Theme.sun } }
+    package var colour: Color { switch self { case .cricket: Theme.field; case .football: Theme.sky; case .basketball: Theme.hoop; case .formula1: Theme.sun } }
 }
 
 extension Color {

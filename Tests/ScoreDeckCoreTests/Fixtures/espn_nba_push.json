@@ -1,0 +1,122 @@
+{
+ "sports": [
+  {
+   "slug": "basketball",
+   "leagues": [
+    {
+     "slug": "nba",
+     "events": [
+      {
+       "id": "401910133",
+       "date": "2026-12-19T00:00:00Z",
+       "timeValid": true,
+       "location": "Spectrum Center",
+       "seasonType": "2",
+       "status": "pre",
+       "period": 0,
+       "fullStatus": {
+        "displayClock": "0.0",
+        "period": 0,
+        "type": {
+         "name": "STATUS_SCHEDULED",
+         "state": "pre",
+         "completed": false
+        }
+       },
+       "competitors": [
+        {
+         "id": "25",
+         "homeAway": "away",
+         "displayName": "Oklahoma City Thunder",
+         "abbreviation": "OKC",
+         "score": "",
+         "record": "14-12"
+        },
+        {
+         "id": "30",
+         "homeAway": "home",
+         "displayName": "Charlotte Hornets",
+         "abbreviation": "CHA",
+         "score": "",
+         "record": "8-17"
+        }
+       ]
+      },
+      {
+       "id": "401910135",
+       "date": "2026-12-19T00:00:00Z",
+       "timeValid": true,
+       "location": "Capital One Arena",
+       "seasonType": "2",
+       "status": "pre",
+       "period": 0,
+       "fullStatus": {
+        "displayClock": "0.0",
+        "period": 0,
+        "type": {
+         "name": "STATUS_SCHEDULED",
+         "state": "pre",
+         "completed": false
+        }
+       },
+       "competitors": [
+        {
+         "id": "18",
+         "homeAway": "away",
+         "displayName": "New York Knicks",
+         "abbreviation": "NY",
+         "score": "",
+         "record": "15-12"
+        },
+        {
+         "id": "27",
+         "homeAway": "home",
+         "displayName": "Washington Wizards",
+         "abbreviation": "WSH",
+         "score": "",
+         "record": "9-18"
+        }
+       ]
+      },
+      {
+       "id": "401910139",
+       "date": "2026-12-19T00:00:00Z",
+       "timeValid": true,
+       "location": "Scotiabank Arena",
+       "seasonType": "2",
+       "status": "pre",
+       "period": 0,
+       "fullStatus": {
+        "displayClock": "0.0",
+        "period": 0,
+        "type": {
+         "name": "STATUS_SCHEDULED",
+         "state": "pre",
+         "completed": false
+        }
+       },
+       "competitors": [
+        {
+         "id": "9",
+         "homeAway": "away",
+         "displayName": "Golden State Warriors",
+         "abbreviation": "GS",
+         "score": "",
+         "record": "14-12"
+        },
+        {
+         "id": "28",
+         "homeAway": "home",
+         "displayName": "Toronto Raptors",
+         "abbreviation": "TOR",
+         "score": "",
+         "record": "10-16"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -8,6 +8,7 @@ extension AppData {
         data.cricketCards = cricketCards?.filter { $0.value.value.state == .over }
         data.footballCards = footballCards?.filter { $0.value.value.state == .over }
         data.f1Live = nil
+        data.forgetESPNGameScores()
         return data
     }
 }
@@ -48,7 +49,7 @@ public struct WidgetTable: Sendable {
         public var isMine: Bool
         public var picture: Picture
     }
-    public enum Picture: Sendable { case cricket(CricketTeam), football(FootballTeam), driver(team: String) }
+    public enum Picture: Sendable { case cricket(CricketTeam), football(FootballTeam), team(String), driver(team: String) }
     public var title: String
     public var rows: [Row]
 
@@ -59,6 +60,13 @@ public struct WidgetTable: Sendable {
             if entry.sport == .formula1, let standings = data.f1Season?.value.drivers, !standings.rows.isEmpty {
                 title = "\(standings.season) drivers"
                 rows = standings.rows.map { Row(position: $0.position, name: $0.name, short: $0.name.split(separator: " ").last.map(String.init) ?? $0.name, points: $0.points, isMine: false, picture: .driver(team: $0.detail)) }
+                return
+            }
+            if let league, let table = data.gameTables?[league.id]?.value, !table.isEmpty {
+                // Each half of the league has its own order, so show the half the team is in.
+                let group = entry.group ?? table[0].group
+                title = "\(league.name) \(group.replacing("ern", with: ""))"
+                rows = table.filter { $0.group == group }.map { row in Row(position: row.seed, name: row.name, short: row.short, points: "\(row.won)-\(row.lost)", isMine: data.follows.contains { $0.id == row.team }, picture: .team(row.team)) }
                 return
             }
             if let league, let code = league.code, let table = data.footballTables[code]?.value, !table.isEmpty {
@@ -128,7 +136,7 @@ public struct WidgetBoard: Sendable {
 
     /// When the score on show was fetched.
     public func updated(_ item: BoardItem) -> Date? {
-        switch item { case .cricket(let match): board.data.cricketUpdated(match); case .football(let score): score.updated; case .session(let session): positions(session)?.fetchedAt }
+        switch item { case .cricket(let match): board.data.cricketUpdated(match); case .football(let score): score.updated; case .game(let score): score.game.hasScore ? score.updated : nil; case .session(let session): positions(session)?.fetchedAt }
     }
     /// Who is where in a Formula 1 session, from ESPN.
     public func positions(_ session: F1Session) -> Cached<F1Card>? {
@@ -143,6 +151,7 @@ public struct WidgetBoard: Sendable {
         case .football(let score):
             if score.isFromSlowSource { return .delayed }
             return score.isLive && score.updated.map { now.timeIntervalSince($0) < 5 * 60 } == true ? .live : .old
+        case .game(let score): return score.isFromSlowSource ? .delayed : score.isLive ? .live : .old
         case .session(let session): return positions(session).map { now.timeIntervalSince($0.fetchedAt) < 5 * 60 } == true ? .live : .old
         }
     }
@@ -191,13 +200,14 @@ extension BoardItem {
         case .football(let score):
             if let minute = score.clock.flatMap({ Int($0.prefix { $0.isNumber }) }) { return min(1, Double(minute) / 95) }
             return score.clock == "Half-time" ? 0.5 : min(1, elapsed / (115 * 60))
+        case .game(let score): return score.game.progress
         case .session(let session): return min(1, elapsed / max(1, session.end.timeIntervalSince(session.start)))
         }
     }
 }
 
-/// Decides when the app asks macOS to redraw the widgets. Goals, wickets, starts and finishes go at once.
-/// Runs and the clock go once a minute while a score is live, and a slow source's scores every ten minutes.
+/// Decides when the app asks macOS to redraw the widgets. Goals, wickets, quarters, starts and finishes go at once.
+/// Runs, baskets and the clock go once a minute while a score is live, and a slow source's scores every ten minutes.
 public struct WidgetWatch: Sendable {
     private var shown: [String] = []
     private var asked = Date.distantPast
@@ -209,6 +219,7 @@ public struct WidgetWatch: Sendable {
             switch item {
             case .cricket(let match): "\(match.id) \(match.start) \(match.atStumps) \(match.ended) \(match.innings.map(\.wickets))"
             case .football(let score): "\(score.match.id) \(score.match.kickoff) \(score.home ?? -1) \(score.away ?? -1) \(score.isFinished) \(score.clock == "Half-time")"
+            case .game(let score): "\(score.id) \(score.game.start) \(score.game.phase) \(score.game.period) \(score.game.isBreak)"
             case .session(let session): "\(session.id) \(session.start) \(board.positions(session)?.value.order.prefix(3).joined() ?? "")"
             }
         }

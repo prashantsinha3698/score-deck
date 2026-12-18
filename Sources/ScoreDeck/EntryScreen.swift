@@ -12,7 +12,7 @@ struct EntryScreen: View {
         let stories = store.showsNews ? store.data.stories(store.now).filter { $0.about.contains(entry.id) } : []
         Page {
             EntryHeader(entry: entry, results: done)
-            SourceNotice(lanes: [], providers: store.neededKeys.filter { entry.sport == .cricket ? $0 == .cricketData : $0 != .cricketData })
+            SourceNotice(lanes: [], providers: store.neededKeys.filter { $0.sport == entry.sport })
             if !on.isEmpty { LiveCards(items: on) } else if let first = next.first { NextUp(item: first) }
             VStack(alignment: .leading, spacing: 14) {
                 PageTabs(items: [.init(value: .fixtures, title: "Fixtures", symbol: "calendar", colour: entry.sport.colour), .init(value: .results, title: "Results", symbol: "checkmark.seal", colour: entry.sport.colour)]
@@ -30,10 +30,16 @@ struct EntryScreen: View {
     private var league: CatalogueEntry? { entry.kind == .league ? entry : entry.league.flatMap(Catalogue.entry) }
     private var hasTable: Bool {
         guard let league else { return false }
+        if entry.sport == .basketball { return store.data.gameTables?[league.id]?.value.isEmpty == false }
         return league.code.map { store.data.footballTables[$0] != nil } ?? (store.data.cricketTables[league.id]?.value.rows.isEmpty == false)
     }
     @ViewBuilder private var table: some View {
-        if let league, let code = league.code, let rows = store.data.footballTables[code] {
+        if let league, let table = store.data.gameTables?[league.id] {
+            // A team's own conference, or both on the league's page.
+            let groups = Dictionary(grouping: table.value, by: \.group).sorted { $0.key < $1.key }.filter { entry.group == nil || entry.group == $0.key }
+            ForEach(groups, id: \.key) { group, rows in Section(title: "\(group) Conference") { Card { GameTable(rows: rows, open: entry) } } }
+            Text(When.ago(table.fetchedAt, now: store.now)).font(.caption).foregroundStyle(.secondary)
+        } else if let league, let code = league.code, let rows = store.data.footballTables[code] {
             Card { LeagueTable(rows: rows.value, open: entry) }
             Text(When.ago(rows.fetchedAt, now: store.now)).font(.caption).foregroundStyle(.secondary)
         } else if let league, let table = store.data.cricketTables[league.id] {
@@ -104,6 +110,7 @@ private struct FormDots: View {
         switch item {
         case .cricket(let match): "\(match.teams.map(\.name).joined(separator: " v ")), \(match.status)"
         case .football(let score): "\(score.match.home.name) \(score.home ?? 0) – \(score.away ?? 0) \(score.match.away.name)"
+        case .game(let score): "\(score.game.home.name) \(score.game.home.score ?? 0) – \(score.game.away.score ?? 0) \(score.game.away.name)"
         case .session: ""
         }
     }
@@ -137,16 +144,16 @@ struct NextUp: View {
                     Text(side.name).font(.title3.weight(.semibold)).lineLimit(1)
                 }
             }
-            Text("\(detail) · \(isTimeKnown ? When.full(item.date, now: store.now) : "\(When.day(item.date, now: store.now)), time TBC")").font(.callout).foregroundStyle(.secondary).lineLimit(1)
+            Text("\(detail) · \(item.isTimeKnown ? When.full(item.date, now: store.now) : "\(When.day(item.date, now: store.now)), time TBC")").font(.callout).foregroundStyle(.secondary).lineLimit(1)
         }
         .accessibilityElement(children: .combine)
     }
-    private var isTimeKnown: Bool { if case .football(let score) = item { score.match.timeConfirmed } else { true } }
-    private var detail: String { switch item { case .cricket(let match): match.title; case .football(let score): score.match.competition; case .session(let session): session.name } }
+    private var detail: String { switch item { case .cricket(let match): match.title; case .football(let score): score.match.competition; case .game(let score): score.game.note.isEmpty ? Catalogue.entry(score.game.league)?.name ?? "" : score.game.note; case .session(let session): session.name } }
     private var sides: [(name: String, short: String, badge: Badge)] {
         switch item {
         case .cricket(let match): match.teams.map { ($0.name, $0.short, store.badge($0)) }
         case .football(let score): [score.match.home, score.match.away].map { ($0.name, $0.short, store.badge($0)) }
+        case .game(let score): [score.game.home, score.game.away].map { ($0.nick, $0.short, Badge($0)) }
         case .session(let session): [(session.meetingName, session.country, Badge(country: session.country))]
         }
     }

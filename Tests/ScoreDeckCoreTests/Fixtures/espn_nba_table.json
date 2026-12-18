@@ -1,0 +1,1338 @@
+{
+"children": [
+{
+"name": "Eastern Conference",
+"standings": {
+"entries": [
+{
+"team": {
+"id": "15",
+"displayName": "Milwaukee Bucks",
+"abbreviation": "MIL"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "14.5",
+"value": 14.5
+},
+{
+"name": "losses",
+"displayValue": "23",
+"value": 23.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "15",
+"value": 15.0
+},
+{
+"name": "streak",
+"displayValue": "L5",
+"value": -5.0
+},
+{
+"name": "winPercent",
+"displayValue": ".179",
+"value": 0.17857143
+},
+{
+"name": "wins",
+"displayValue": "5",
+"value": 5.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "3-7",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "27",
+"displayName": "Washington Wizards",
+"abbreviation": "WSH"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "10",
+"value": 10.0
+},
+{
+"name": "losses",
+"displayValue": "18",
+"value": 18.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "13",
+"value": 13.0
+},
+{
+"name": "streak",
+"displayValue": "L3",
+"value": -3.0
+},
+{
+"name": "winPercent",
+"displayValue": ".333",
+"value": 0.33333334
+},
+{
+"name": "wins",
+"displayValue": "9",
+"value": 9.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "3-7",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "30",
+"displayName": "Charlotte Hornets",
+"abbreviation": "CHA"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "10",
+"value": 10.0
+},
+{
+"name": "losses",
+"displayValue": "17",
+"value": 17.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "14",
+"value": 14.0
+},
+{
+"name": "streak",
+"displayValue": "W3",
+"value": 3.0
+},
+{
+"name": "winPercent",
+"displayValue": ".320",
+"value": 0.32
+},
+{
+"name": "wins",
+"displayValue": "8",
+"value": 8.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "4-6",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "17",
+"displayName": "Brooklyn Nets",
+"abbreviation": "BKN"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "9.5",
+"value": 9.5
+},
+{
+"name": "losses",
+"displayValue": "17",
+"value": 17.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "12",
+"value": 12.0
+},
+{
+"name": "streak",
+"displayValue": "L1",
+"value": -1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".346",
+"value": 0.34615386
+},
+{
+"name": "wins",
+"displayValue": "9",
+"value": 9.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "6-4",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "28",
+"displayName": "Toronto Raptors",
+"abbreviation": "TOR"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "8.5",
+"value": 8.5
+},
+{
+"name": "losses",
+"displayValue": "16",
+"value": 16.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "11",
+"value": 11.0
+},
+{
+"name": "streak",
+"displayValue": "L3",
+"value": -3.0
+},
+{
+"name": "winPercent",
+"displayValue": ".385",
+"value": 0.3846154
+},
+{
+"name": "wins",
+"displayValue": "10",
+"value": 10.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "4-6",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "5",
+"displayName": "Cleveland Cavaliers",
+"abbreviation": "CLE"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "8",
+"value": 8.0
+},
+{
+"name": "losses",
+"displayValue": "16",
+"value": 16.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "9",
+"value": 9.0
+},
+{
+"name": "streak",
+"displayValue": "W1",
+"value": 1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".407",
+"value": 0.4074074
+},
+{
+"name": "wins",
+"displayValue": "11",
+"value": 11.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "2-8",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "11",
+"displayName": "Indiana Pacers",
+"abbreviation": "IND"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "8",
+"value": 8.0
+},
+{
+"name": "losses",
+"displayValue": "16",
+"value": 16.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "10",
+"value": 10.0
+},
+{
+"name": "streak",
+"displayValue": "L1",
+"value": -1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".407",
+"value": 0.4074074
+},
+{
+"name": "wins",
+"displayValue": "11",
+"value": 11.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "6-4",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "4",
+"displayName": "Chicago Bulls",
+"abbreviation": "CHI"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "7.5",
+"value": 7.5
+},
+{
+"name": "losses",
+"displayValue": "15",
+"value": 15.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "8",
+"value": 8.0
+},
+{
+"name": "streak",
+"displayValue": "W1",
+"value": 1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".423",
+"value": 0.42307693
+},
+{
+"name": "wins",
+"displayValue": "11",
+"value": 11.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "7-3",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "19",
+"displayName": "Orlando Magic",
+"abbreviation": "ORL"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "5",
+"value": 5.0
+},
+{
+"name": "losses",
+"displayValue": "12",
+"value": 12.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "7",
+"value": 7.0
+},
+{
+"name": "streak",
+"displayValue": "L1",
+"value": -1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".520",
+"value": 0.52
+},
+{
+"name": "wins",
+"displayValue": "13",
+"value": 13.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "6-4",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "18",
+"displayName": "New York Knicks",
+"abbreviation": "NY"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "4",
+"value": 4.0
+},
+{
+"name": "losses",
+"displayValue": "12",
+"value": 12.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "6",
+"value": 6.0
+},
+{
+"name": "streak",
+"displayValue": "W2",
+"value": 2.0
+},
+{
+"name": "winPercent",
+"displayValue": ".556",
+"value": 0.5555556
+},
+{
+"name": "wins",
+"displayValue": "15",
+"value": 15.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "4-6",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "8",
+"displayName": "Detroit Pistons",
+"abbreviation": "DET"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "3.5",
+"value": 3.5
+},
+{
+"name": "losses",
+"displayValue": "11",
+"value": 11.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "5",
+"value": 5.0
+},
+{
+"name": "streak",
+"displayValue": "L3",
+"value": -3.0
+},
+{
+"name": "winPercent",
+"displayValue": ".577",
+"value": 0.5769231
+},
+{
+"name": "wins",
+"displayValue": "15",
+"value": 15.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "5-5",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "1",
+"displayName": "Atlanta Hawks",
+"abbreviation": "ATL"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "2.5",
+"value": 2.5
+},
+{
+"name": "losses",
+"displayValue": "10",
+"value": 10.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "4",
+"value": 4.0
+},
+{
+"name": "streak",
+"displayValue": "W1",
+"value": 1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".615",
+"value": 0.61538464
+},
+{
+"name": "wins",
+"displayValue": "16",
+"value": 16.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "6-4",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "14",
+"displayName": "Miami Heat",
+"abbreviation": "MIA"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "1.5",
+"value": 1.5
+},
+{
+"name": "losses",
+"displayValue": "9",
+"value": 9.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "3",
+"value": 3.0
+},
+{
+"name": "streak",
+"displayValue": "L1",
+"value": -1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".654",
+"value": 0.65384614
+},
+{
+"name": "wins",
+"displayValue": "17",
+"value": 17.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "7-3",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "20",
+"displayName": "Philadelphia 76ers",
+"abbreviation": "PHI"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "0.5",
+"value": 0.5
+},
+{
+"name": "losses",
+"displayValue": "9",
+"value": 9.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "2",
+"value": 2.0
+},
+{
+"name": "streak",
+"displayValue": "W1",
+"value": 1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".679",
+"value": 0.6785714
+},
+{
+"name": "wins",
+"displayValue": "19",
+"value": 19.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "5-5",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "2",
+"displayName": "Boston Celtics",
+"abbreviation": "BOS"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "-",
+"value": 0.0
+},
+{
+"name": "losses",
+"displayValue": "8",
+"value": 8.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "1",
+"value": 1.0
+},
+{
+"name": "streak",
+"displayValue": "W7",
+"value": 7.0
+},
+{
+"name": "winPercent",
+"displayValue": ".704",
+"value": 0.7037037
+},
+{
+"name": "wins",
+"displayValue": "19",
+"value": 19.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "8-2",
+"value": null
+}
+]
+}
+]
+}
+},
+{
+"name": "Western Conference",
+"standings": {
+"entries": [
+{
+"team": {
+"id": "23",
+"displayName": "Sacramento Kings",
+"abbreviation": "SAC"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "18.5",
+"value": 18.5
+},
+{
+"name": "losses",
+"displayValue": "22",
+"value": 22.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "15",
+"value": 15.0
+},
+{
+"name": "streak",
+"displayValue": "L2",
+"value": -2.0
+},
+{
+"name": "winPercent",
+"displayValue": ".120",
+"value": 0.12
+},
+{
+"name": "wins",
+"displayValue": "3",
+"value": 3.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "2-8",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "12",
+"displayName": "LA Clippers",
+"abbreviation": "LAC"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "16.5",
+"value": 16.5
+},
+{
+"name": "losses",
+"displayValue": "20",
+"value": 20.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "14",
+"value": 14.0
+},
+{
+"name": "streak",
+"displayValue": "L5",
+"value": -5.0
+},
+{
+"name": "winPercent",
+"displayValue": ".200",
+"value": 0.2
+},
+{
+"name": "wins",
+"displayValue": "5",
+"value": 5.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "1-9",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "26",
+"displayName": "Utah Jazz",
+"abbreviation": "UTAH"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "16",
+"value": 16.0
+},
+{
+"name": "losses",
+"displayValue": "21",
+"value": 21.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "13",
+"value": 13.0
+},
+{
+"name": "streak",
+"displayValue": "L3",
+"value": -3.0
+},
+{
+"name": "winPercent",
+"displayValue": ".250",
+"value": 0.25
+},
+{
+"name": "wins",
+"displayValue": "7",
+"value": 7.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "4-6",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "3",
+"displayName": "New Orleans Pelicans",
+"abbreviation": "NO"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "15",
+"value": 15.0
+},
+{
+"name": "losses",
+"displayValue": "20",
+"value": 20.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "12",
+"value": 12.0
+},
+{
+"name": "streak",
+"displayValue": "L2",
+"value": -2.0
+},
+{
+"name": "winPercent",
+"displayValue": ".286",
+"value": 0.2857143
+},
+{
+"name": "wins",
+"displayValue": "8",
+"value": 8.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "3-7",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "21",
+"displayName": "Phoenix Suns",
+"abbreviation": "PHX"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "10",
+"value": 10.0
+},
+{
+"name": "losses",
+"displayValue": "14",
+"value": 14.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "11",
+"value": 11.0
+},
+{
+"name": "streak",
+"displayValue": "W2",
+"value": 2.0
+},
+{
+"name": "winPercent",
+"displayValue": ".462",
+"value": 0.46153846
+},
+{
+"name": "wins",
+"displayValue": "12",
+"value": 12.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "3-7",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "25",
+"displayName": "Oklahoma City Thunder",
+"abbreviation": "OKC"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "8",
+"value": 8.0
+},
+{
+"name": "losses",
+"displayValue": "12",
+"value": 12.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "9",
+"value": 9.0
+},
+{
+"name": "streak",
+"displayValue": "W3",
+"value": 3.0
+},
+{
+"name": "winPercent",
+"displayValue": ".538",
+"value": 0.53846157
+},
+{
+"name": "wins",
+"displayValue": "14",
+"value": 14.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "4-6",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "9",
+"displayName": "Golden State Warriors",
+"abbreviation": "GS"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "8",
+"value": 8.0
+},
+{
+"name": "losses",
+"displayValue": "12",
+"value": 12.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "10",
+"value": 10.0
+},
+{
+"name": "streak",
+"displayValue": "L2",
+"value": -2.0
+},
+{
+"name": "winPercent",
+"displayValue": ".538",
+"value": 0.53846157
+},
+{
+"name": "wins",
+"displayValue": "14",
+"value": 14.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "6-4",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "7",
+"displayName": "Denver Nuggets",
+"abbreviation": "DEN"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "7.5",
+"value": 7.5
+},
+{
+"name": "losses",
+"displayValue": "11",
+"value": 11.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "8",
+"value": 8.0
+},
+{
+"name": "streak",
+"displayValue": "L1",
+"value": -1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".560",
+"value": 0.56
+},
+{
+"name": "wins",
+"displayValue": "14",
+"value": 14.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "4-6",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "6",
+"displayName": "Dallas Mavericks",
+"abbreviation": "DAL"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "7",
+"value": 7.0
+},
+{
+"name": "losses",
+"displayValue": "11",
+"value": 11.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "7",
+"value": 7.0
+},
+{
+"name": "streak",
+"displayValue": "L1",
+"value": -1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".577",
+"value": 0.5769231
+},
+{
+"name": "wins",
+"displayValue": "15",
+"value": 15.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "6-4",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "22",
+"displayName": "Portland Trail Blazers",
+"abbreviation": "POR"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "6.5",
+"value": 6.5
+},
+{
+"name": "losses",
+"displayValue": "11",
+"value": 11.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "6",
+"value": 6.0
+},
+{
+"name": "streak",
+"displayValue": "W1",
+"value": 1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".593",
+"value": 0.5925926
+},
+{
+"name": "wins",
+"displayValue": "16",
+"value": 16.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "5-5",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "29",
+"displayName": "Memphis Grizzlies",
+"abbreviation": "MEM"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "4",
+"value": 4.0
+},
+{
+"name": "losses",
+"displayValue": "9",
+"value": 9.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "5",
+"value": 5.0
+},
+{
+"name": "streak",
+"displayValue": "W3",
+"value": 3.0
+},
+{
+"name": "winPercent",
+"displayValue": ".679",
+"value": 0.6785714
+},
+{
+"name": "wins",
+"displayValue": "19",
+"value": 19.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "6-4",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "16",
+"displayName": "Minnesota Timberwolves",
+"abbreviation": "MIN"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "3",
+"value": 3.0
+},
+{
+"name": "losses",
+"displayValue": "8",
+"value": 8.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "4",
+"value": 4.0
+},
+{
+"name": "streak",
+"displayValue": "L1",
+"value": -1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".714",
+"value": 0.71428573
+},
+{
+"name": "wins",
+"displayValue": "20",
+"value": 20.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "7-3",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "10",
+"displayName": "Houston Rockets",
+"abbreviation": "HOU"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "2.5",
+"value": 2.5
+},
+{
+"name": "losses",
+"displayValue": "7",
+"value": 7.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "3",
+"value": 3.0
+},
+{
+"name": "streak",
+"displayValue": "W1",
+"value": 1.0
+},
+{
+"name": "winPercent",
+"displayValue": ".741",
+"value": 0.7407407
+},
+{
+"name": "wins",
+"displayValue": "20",
+"value": 20.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "8-2",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "13",
+"displayName": "Los Angeles Lakers",
+"abbreviation": "LAL"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "2",
+"value": 2.0
+},
+{
+"name": "losses",
+"displayValue": "6",
+"value": 6.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "2",
+"value": 2.0
+},
+{
+"name": "streak",
+"displayValue": "W2",
+"value": 2.0
+},
+{
+"name": "winPercent",
+"displayValue": ".769",
+"value": 0.7692308
+},
+{
+"name": "wins",
+"displayValue": "20",
+"value": 20.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "7-3",
+"value": null
+}
+]
+},
+{
+"team": {
+"id": "24",
+"displayName": "San Antonio Spurs",
+"abbreviation": "SA"
+},
+"stats": [
+{
+"name": "gamesBehind",
+"displayValue": "-",
+"value": 0.0
+},
+{
+"name": "losses",
+"displayValue": "5",
+"value": 5.0
+},
+{
+"name": "playoffSeed",
+"displayValue": "1",
+"value": 1.0
+},
+{
+"name": "streak",
+"displayValue": "W6",
+"value": 6.0
+},
+{
+"name": "winPercent",
+"displayValue": ".821",
+"value": 0.8214286
+},
+{
+"name": "wins",
+"displayValue": "23",
+"value": 23.0
+},
+{
+"name": "Last Ten Games",
+"displayValue": "8-2",
+"value": null
+}
+]
+}
+]
+}
+}
+]
+}

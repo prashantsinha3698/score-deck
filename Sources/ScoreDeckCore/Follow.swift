@@ -33,6 +33,7 @@ extension CatalogueEntry {
         guard sport == .football else { return false }
         return kind == .league ? match.source == .footballData && match.competition == name : [match.home, match.away].contains { Catalogue.club($0)?.id == id }
     }
+    func plays(_ game: Game) -> Bool { kind == .league ? game.league == id : game.has(id) }
     /// ESPN adds "(Men)" to teams that share a name with a women's side.
     public func isTeam(_ name: String) -> Bool { kind == .team && (name == self.name || Catalogue.plain(name.replacing(" (Men)", with: "")) == Catalogue.plain(self.name)) }
 }
@@ -44,10 +45,12 @@ extension AppData {
 
     public func covering(_ match: CricketMatch) -> [Following] { following.filter { $0.entry.plays(match) } }
     public func covering(_ match: FootballMatch) -> [Following] { following.filter { $0.entry.plays(match) } }
+    public func covering(_ game: Game) -> [Following] { following.filter { $0.entry.plays(game) } }
     /// For news from a match, which carries only the match's id.
     public func covering(match id: String, _ now: Date) -> [Following] {
         if id.hasPrefix("f1-") { return following.filter { $0.entry.sport == .formula1 } }
         if let match = cricket(now).first(where: { $0.id == id }) { return covering(match) }
+        if let game = game(id) { return covering(game.value) }
         return footballMatch(id).map(covering) ?? []
     }
     public func isMine(_ team: FootballTeam) -> Bool { Catalogue.club(team).map { club in follows.contains { $0.id == club.id } } ?? false }
@@ -67,7 +70,9 @@ extension AppData {
         return codes.filter { seen.insert($0).inserted }
     }
     /// The services that have nothing to do without these follows need no key.
-    public func needs(_ provider: Provider) -> Bool { provider == .cricketData ? follows(.cricket) : follows(.football) }
+    public func needs(_ provider: Provider) -> Bool {
+        switch provider { case .cricketData: follows(.cricket); case .footballData, .pitchAPI: follows(.football); case .ballDontLie: follows(.basketball) }
+    }
 
     /// Forgets scores that only an unfollowed team or league needed.
     public mutating func forgetUnfollowed() {
@@ -77,6 +82,7 @@ extension AppData {
         footballTables = footballTables.filter { codes.contains($0.key) }
         cricketTables = cricketTables.filter { leagues.contains($0.key) }
         leagueMatches?.value.removeAll { match in !codes.contains { Catalogue.league(code: $0)?.name == match.competition } }
+        forgetGames(.now)
         let searches = Set(following.compactMap(\.entry.search))
         cricketSearches = cricketSearches.filter { searches.contains($0.key) }
         let feeds = Set(NewsFeed.wanted(following.map(\.entry), espn: usesESPN ?? true).map(\.id))
@@ -90,4 +96,5 @@ public struct Mine: Sendable {
     public init(_ follows: [Follow]) { teams = follows.compactMap { Catalogue.entry($0.id) }.filter { $0.kind == .team } }
     func has(_ team: String) -> Bool { teams.contains { $0.sport == .cricket && $0.isTeam(team) } }
     func has(_ side: FootballCard.Side) -> Bool { teams.contains { $0.sport == .football && $0.espn == side.id } }
+    func has(_ side: Game.Side) -> Bool { teams.contains { $0.id == side.team } }
 }

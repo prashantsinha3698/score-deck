@@ -189,7 +189,7 @@ struct KeySettings: View {
                 ForEach(results, id: \.self) { Text($0).foregroundStyle(.secondary) }
             } footer: { Text("Keys are stored in your Mac's Keychain and sent only to their own service.") }
             SwiftUI.Section {
-                LabeledContent("ESPN", value: store.usesESPN ? "Live scores, scorecards, cups and cricket tables" : "Off. You can turn it on in Sources")
+                LabeledContent("ESPN", value: store.usesESPN ? "Live scores, scorecards, cups, and cricket and NBA tables" : "Off. You can turn it on in Sources")
                 LabeledContent("TheSportsDB", value: "IPL badges, and cups while ESPN is off")
                 LabeledContent("OpenF1", value: "Formula 1 schedule and drivers")
                 LabeledContent("Jolpica", value: "Formula 1 results and standings")
@@ -287,7 +287,7 @@ private struct StatusLabel: LabelStyle {
 
 /// ESPN's switch. Turning it on says first what that means, because nobody else can decide it for them.
 struct ESPNToggle: View {
-    static let note = "Close to live, but unofficial. Without it, cricket scores come from CricketData and can run half an hour behind, live football comes from PitchAPI, and there are no scorecards or live moments at the notch."
+    static let note = "Close to live, but unofficial. Without it, cricket scores come from CricketData and can run half an hour behind, live football comes from PitchAPI, basketball from BALLDONTLIE, and there are no scorecards and few live moments at the notch."
     @Environment(Store.self) private var store
     @State private var asks = false
     var body: some View {
@@ -330,14 +330,15 @@ struct SourceSettings: View {
             SwiftUI.Section {
                 Toggle("Show news", isOn: $store.showsNews)
                 if store.showsNews {
-                    row("The Guardian", "Cricket, football, Formula 1 and transfers.", .news, newest { $0.hasPrefix("The Guardian") })
+                    row("The Guardian", "Cricket, football, basketball, Formula 1 and transfers.", .news, newest { $0.hasPrefix("The Guardian") })
                     if store.usesESPN { row("ESPNcricinfo and ESPN", "Cricket, your clubs and transfer rumours.", .news, newest { $0.hasPrefix("ESPN") }) }
                 }
             } footer: { Text("Only headlines are saved. A click opens the story in your browser. They are read again every 30 minutes while this app's window is open.") }
             row("CricketData", "Cricket fixtures, results and career figures. 100 requests a day.", .cricket, (store.data.matchDetails.values.map(\.fetchedAt) + store.data.cricketSearches.values.map(\.fetchedAt)).max())
             row("football-data.org", "Football fixtures, results and tables. Scores are delayed.", .footballData, (store.data.clubMatches.values.map(\.fetchedAt) + [store.data.leagueMatches?.fetchedAt].compactMap { $0 }).max())
             row("PitchAPI", store.usesESPN ? "Live football scores, as a reserve for ESPN." : "Live football scores.", .pitch, store.data.pitchLive?.values.map(\.fetchedAt).max() ?? store.data.pitchRefs?.fetchedAt)
-            row("TheSportsDB", "Cricket badges, and cup fixtures while ESPN is off.", .sportsDB, store.data.cupMatches.values.map(\.fetchedAt).max())
+            row("BALLDONTLIE", store.usesESPN ? "Basketball scores, as a reserve for ESPN. Five requests a minute." : "Basketball fixtures and scores, five requests a minute. Tables are worked out from them.", .ballDontLie, store.data.gameLists?.filter { $0.key.hasSuffix("keyed") }.values.max())
+            row("TheSportsDB", "Cricket and basketball badges, and cup fixtures while ESPN is off.", .sportsDB, store.data.cupMatches.values.map(\.fetchedAt).max())
             row("OpenF1", "Race weekend schedule and driver photos.", .openF1, store.data.f1Sessions?.fetchedAt)
             row("Jolpica", "F1 results and standings.", .jolpica, store.data.f1Season?.fetchedAt)
             Text("Football data provided by the Football-Data.org API. ScoreDeck is not affiliated with any league, team or Formula 1.").font(.caption).foregroundStyle(.secondary)

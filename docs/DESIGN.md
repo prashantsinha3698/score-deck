@@ -238,3 +238,18 @@ A test copy now never reads the saved keys when its key file is missing. One did
 **2.2.0, macOS 15 Sequoia.** Only one thing needed macOS 26: the glass behind the moment banners. On Sequoia they use the frosted material instead. The icon is now compiled for macOS 15. It already held ready-made pictures beside the layered icon, and `AppIcon.icns` covers Sequoia as well. Built and tested on macOS 26 only: it has not yet been tried on a Sequoia Mac.
 
 **The README.** It was plain and its pictures were from 2.0. It now has a banner, icons in the style of the app icon, a film for each sport and one of the welcome, and every page by day and by night. Details are folded, so the first screen says what the app is and how to get it. `--render-readme` also draws the films for each sport. Club badges in the pictures stay drawn shields.
+
+# Version 2.3 (19 December 2026): basketball
+
+**Asked for:** more sports, quick, live and free. Basketball is the first, then the NFL and MLB.
+
+- **One kind of game.** `Game` holds a fixture, a live score or a result from either source. Its id is the US date and the two teams, so ESPN and BALLDONTLIE mean the same game. The NFL and MLB can use it too.
+- **Live scores.** ESPN pushes two documents: one with every score in the league, and one for each followed game with its score, quarters, box score and plays. The second is often ahead, so the score is read from both, and the league's cannot undo it.
+- **Without ESPN.** BALLDONTLIE's free plan has games only, at 5 requests a minute. Scores are read once a minute, and the table is worked out from the season's results.
+- **The lead.** A bar chart shows who was ahead and by how much through the game, with one colour above the line and one below.
+- **At the notch:** tip-off, quarters, half-time, overtime, 40, 50 or 60 points, the result, lead changes in the last five minutes, and a close last minute. Baskets are left out, because there are about 80 in a game.
+- **Widgets.** A basket waits for the redraw each minute. A start, the end of a quarter and a result go at once.
+- **Names.** Nicknames, such as Lakers, are used where room is short.
+- With four sports, the picker's tabs have the symbol above the name.
+
+**How it was checked.** 199 tests with real answers from both sources. Every page, widget and notch drawing was looked at by day or by night. No NBA game was on, so a scratch copy followed a live college game, which comes through the same ESPN feed: its scores arrived by push about every 10 seconds, and the end of a quarter reached the notch code. That game also showed that pushed plays are only keys, with the plays stored apart, which the finished games used for testing could not show. BALLDONTLIE's reading follows its documentation and has not been tried with a real key.

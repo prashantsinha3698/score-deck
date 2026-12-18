@@ -57,6 +57,13 @@ public struct NewsFeed: Hashable, Sendable {
                     if entry.kind == .team { if let id = entry.espn { add(.espn, .football, "soccer/\(slug)/news?limit=30&team=\(id)") } }
                     else { add(.espn, .football, "soccer/\(slug)/news?limit=30", owner: entry.id) }
                 }
+            case .basketball:
+                let league = entry.league ?? entry.id
+                let own = entry.kind == .team ? Publishers.guardian[entry.id] : nil
+                add(.guardian, .basketball, own ?? Publishers.guardian[league], owner: own == nil ? league : entry.id)
+                if entry.kind == .team {
+                    if let id = entry.espn { add(.espn, .basketball, "\(league)/news?limit=30&team=\(id)", owner: entry.id) }
+                } else { add(.espn, .basketball, "\(league)/news?limit=30", owner: league) }
             case .formula1:
                 add(.guardian, .formula1, "sport/formulaone", owner: entry.id)
                 add(.espn, .formula1, "racing/f1/news?limit=30", owner: entry.id)
@@ -82,7 +89,10 @@ enum Publishers {
         "cricket/ipl": "sport/ipl", "cricket/bbl": "sport/big-bash-league", "cricket/wbbl": "sport/womens-big-bash-league", "cricket/hundred": "sport/the-hundred", "cricket/hundred-women": "sport/the-hundred",
         "football/PL": "football/premierleague", "football/PD": "football/laligafootball", "football/BL1": "football/bundesligafootball", "football/SA": "football/serieafootball", "football/FL1": "football/ligue1football",
         "football/CL": "football/championsleague", "football/ELC": "football/championship",
-    ].merging(guardianClubs.map { ("football/\($0.key)", "football/\($0.value)") }) { $1 }
+        "basketball/nba": "sport/nba",
+    ].merging(nbaTags) { $1 }.merging(guardianClubs.map { ("football/\($0.key)", "football/\($0.value)") }) { $1 }
+    /// Two teams have no page of their own.
+    private static let nbaTags = Dictionary(uniqueKeysWithValues: Catalogue.nbaTeams.filter { !["CHA", "NOP"].contains($0.short) }.map { ($0.id, "sport/\($0.short == "LAC" ? "los-angeles-clippers" : $0.id.split(separator: "/").last!)") })
     private static let guardianClubs: [Int: String] = [
         98: "acmilan", 678: "ajax", 263: "alaves", 532: "angers-sco", 57: "arsenal", 58: "aston-villa", 102: "atalanta", 77: "athleticbilbao", 78: "atleticomadrid", 16: "augsburg", 519: "auxerre", 682:
         "azalkmaar", 81: "barcelona", 3: "bayerleverkusen", 5: "bayernmunich", 1903: "benfica", 332: "birminghamcityfc", 59: "blackburn", 103: "bologna", 60: "boltonwanderers", 4: "borussiadortmund", 18:
@@ -158,6 +168,7 @@ public struct NewsProvider: Sendable {
         // The Guardian labels its stories, and its summaries can hold a whole live blog.
         case .cricket: cricket(title, feed.source == .cricinfo ? summary : "", tags, owner: feed.owner)
         case .football: football(title, tags, owner: feed.owner)
+        case .basketball: basketball(tags, owner: feed.owner)
         case .formula1: [Catalogue.formula1.id]
         }
         return Story(title: title, link: link, published: published, source: feed.source, sport: feed.sport, kind: kind(title, tags, feed), about: about)
@@ -169,6 +180,7 @@ public struct NewsProvider: Sendable {
             if feed.path == rumours || title.contains(/\b(rumou?rs?|gossip|linked with)\b/.ignoresCase()) { return .rumour }
             return feed.path == transfers || tags.contains(transfers) || title.contains(/\b(transfers?|signings?|on loan|loan (deal|move)|signs? for)\b/.ignoresCase()) ? .transfer : .news
         case .cricket: return title.contains(/\b(auction|auctioned|retentions?|trades?|traded|released by)\b/.ignoresCase()) ? .transfer : .news
+        case .basketball: return title.contains(/\b(trades?|traded|signs?|signing|re-sign|waives?|waived|free agen(t|cy)|contract|extension|buyout)\b/.ignoresCase()) ? .transfer : .news
         case .formula1: return .news
         }
     }
@@ -185,6 +197,15 @@ public struct NewsProvider: Sendable {
                 return !([club.name] + club.aliases).contains { $0.count > 3 && words.contains(" \(Catalogue.plain($0)) ") }
             })
         }
+        return found.sorted()
+    }
+
+    private static func basketball(_ tags: Set<String>, owner: String?) -> [String] {
+        var found = Set(tags.flatMap { tag in Publishers.guardianTags[tag] ?? (tag.hasPrefix("espn-") ? Catalogue.team(espn: String(tag.dropFirst(5)), league: Catalogue.nba.id).map { [$0.id] } ?? [] : []) })
+        // ESPN tags every team a round-up mentions, and the Guardian every team a player has been at.
+        if found.count > 5 { found = [] }
+        found.insert(Catalogue.nba.id)
+        if let owner { found.insert(owner) }
         return found.sorted()
     }
 

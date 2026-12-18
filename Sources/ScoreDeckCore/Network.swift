@@ -91,7 +91,7 @@ enum Dates {
     }
     /// For "2026-12-16T08:30:00", which the source means as UTC.
     static func utc(_ text: String?) -> Date? { text.flatMap { iso($0.hasSuffix("Z") ? $0 : $0 + "Z") } }
-    static func day(_ text: String) -> Date? { iso(text + "T00:00:00Z") }
+    public static func day(_ text: String) -> Date? { iso(text + "T00:00:00Z") }
     /// CricketData mixes "2026-12-13" and "Dec 27".
     static func loose(_ text: String, year: Int) -> Date? {
         if let date = day(text) { return date }

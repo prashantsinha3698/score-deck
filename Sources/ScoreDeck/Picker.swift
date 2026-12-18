@@ -30,7 +30,7 @@ struct FollowPicker: View {
                     if !words.isEmpty { results } else {
                         switch sport {
                         case .cricket: nations; ForEach(leagues) { league($0) }
-                        case .football: ForEach(leagues) { league($0) }
+                        case .football, .basketball: ForEach(leagues) { league($0) }
                         case .formula1: formula1
                         }
                     }
@@ -40,7 +40,8 @@ struct FollowPicker: View {
             .scrollIndicators(.automatic)
         }
         .padding([.top, .horizontal], 16).background(Theme.background).tint(Theme.accent)
-        .onChange(of: sport) { open = nil }
+        // One league needs no list to choose from.
+        .onChange(of: sport) { open = sport == .basketball ? "basketball/nba" : nil }
     }
 
     // MARK: Parts
@@ -141,7 +142,7 @@ struct FollowPicker: View {
     @ViewBuilder private var results: some View {
         let found = Catalogue.search(words)
         if found.isEmpty {
-            ContentUnavailableView("No team called “\(words)”", systemImage: "magnifyingglass", description: Text("ScoreDeck covers 15 cricket nations, 12 T20 leagues, 10 football leagues and their clubs, and Formula 1."))
+            ContentUnavailableView("No team called “\(words)”", systemImage: "magnifyingglass", description: Text("ScoreDeck covers 15 cricket nations, 12 T20 leagues, 10 football leagues and their clubs, the NBA, and Formula 1."))
         } else {
             VStack(spacing: 0) {
                 ForEach(Array(found.prefix(60).enumerated()), id: \.element.id) { index, entry in

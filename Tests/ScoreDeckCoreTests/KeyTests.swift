@@ -16,7 +16,7 @@ import Testing
     }
 
     @Test func eachServiceIsAskedOnce() async throws {
-        for (provider, host) in [(Provider.cricketData, "api.cricapi.com"), (.footballData, "api.football-data.org"), (.pitchAPI, "api.pitchapi.dev")] {
+        for (provider, host) in [(Provider.cricketData, "api.cricapi.com"), (.footballData, "api.football-data.org"), (.pitchAPI, "api.pitchapi.dev"), (.ballDontLie, "api.balldontlie.io")] {
             let (_, service) = await test(provider, .failure(.offline))
             #expect(service.asked.count == 1 && service.asked[0].url.host() == host)
             // The key goes to its own service only, in the place that service reads.

@@ -3,7 +3,7 @@ import ScoreDeckUI
 import SwiftUI
 
 extension Moment {
-    var hasConfetti: Bool { [.six, .hundred, .goal, .win].contains(kind) }
+    var hasConfetti: Bool { [.six, .hundred, .goal, .bigScorer, .win].contains(kind) }
 }
 
 struct MomentBanner: View {

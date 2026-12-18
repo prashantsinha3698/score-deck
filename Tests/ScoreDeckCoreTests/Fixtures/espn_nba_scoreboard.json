@@ -1,0 +1,322 @@
+{
+ "events": [
+  {
+   "id": "401910130",
+   "date": "2026-12-18T00:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "venue": {
+      "fullName": "Gainbridge Fieldhouse"
+     },
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "11",
+        "location": "Indiana",
+        "name": "Pacers",
+        "abbreviation": "IND",
+        "displayName": "Indiana Pacers"
+       },
+       "score": "100",
+       "linescores": [
+        {
+         "value": 16.0,
+         "period": 1
+        },
+        {
+         "value": 31.0,
+         "period": 2
+        },
+        {
+         "value": 25.0,
+         "period": 3
+        },
+        {
+         "value": 28.0,
+         "period": 4
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "11-16"
+        }
+       ]
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "22",
+        "location": "Portland",
+        "name": "Trail Blazers",
+        "abbreviation": "POR",
+        "displayName": "Portland Trail Blazers"
+       },
+       "score": "108",
+       "linescores": [
+        {
+         "value": 27.0,
+         "period": 1
+        },
+        {
+         "value": 35.0,
+         "period": 2
+        },
+        {
+         "value": 21.0,
+         "period": 3
+        },
+        {
+         "value": 25.0,
+         "period": 4
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "16-11"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "status": {
+    "displayClock": "0.0",
+    "period": 4,
+    "type": {
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true
+    }
+   }
+  },
+  {
+   "id": "401910133",
+   "date": "2026-12-19T00:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "venue": {
+      "fullName": "Spectrum Center"
+     },
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "30",
+        "location": "Charlotte",
+        "name": "Hornets",
+        "abbreviation": "CHA",
+        "displayName": "Charlotte Hornets"
+       },
+       "score": "0",
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-17"
+        }
+       ]
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "25",
+        "location": "Oklahoma City",
+        "name": "Thunder",
+        "abbreviation": "OKC",
+        "displayName": "Oklahoma City Thunder"
+       },
+       "score": "0",
+       "records": [
+        {
+         "type": "total",
+         "summary": "14-12"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "status": {
+    "displayClock": "0.0",
+    "period": 0,
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false
+    }
+   }
+  },
+  {
+   "id": "401910135",
+   "date": "2026-12-19T00:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "venue": {
+      "fullName": "Capital One Arena"
+     },
+     "notes": [],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "27",
+        "location": "Washington",
+        "name": "Wizards",
+        "abbreviation": "WSH",
+        "displayName": "Washington Wizards"
+       },
+       "score": "0",
+       "records": [
+        {
+         "type": "total",
+         "summary": "9-18"
+        }
+       ]
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "18",
+        "location": "New York",
+        "name": "Knicks",
+        "abbreviation": "NY",
+        "displayName": "New York Knicks"
+       },
+       "score": "0",
+       "records": [
+        {
+         "type": "total",
+         "summary": "15-12"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "status": {
+    "displayClock": "0.0",
+    "period": 0,
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false
+    }
+   }
+  },
+  {
+   "id": "401909456",
+   "date": "2026-12-12T01:00Z",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "venue": {
+      "fullName": "Hinkle Fieldhouse"
+     },
+     "notes": [
+      {
+       "headline": "NBA Cup Championship"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "2",
+        "location": "Boston",
+        "name": "Celtics",
+        "abbreviation": "BOS",
+        "displayName": "Boston Celtics"
+       },
+       "score": "94",
+       "linescores": [
+        {
+         "value": 28.0,
+         "period": 1
+        },
+        {
+         "value": 25.0,
+         "period": 2
+        },
+        {
+         "value": 18.0,
+         "period": 3
+        },
+        {
+         "value": 23.0,
+         "period": 4
+        }
+       ],
+       "records": []
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "24",
+        "location": "San Antonio",
+        "name": "Spurs",
+        "abbreviation": "SA",
+        "displayName": "San Antonio Spurs"
+       },
+       "score": "84",
+       "linescores": [
+        {
+         "value": 21.0,
+         "period": 1
+        },
+        {
+         "value": 19.0,
+         "period": 2
+        },
+        {
+         "value": 19.0,
+         "period": 3
+        },
+        {
+         "value": 25.0,
+         "period": 4
+        }
+       ],
+       "records": []
+      }
+     ]
+    }
+   ],
+   "status": {
+    "displayClock": "0.0",
+    "period": 4,
+    "type": {
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true
+    }
+   }
+  }
+ ]
+}

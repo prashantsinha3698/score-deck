@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Headlines about what is followed. A click opens the publisher's page in the browser.
 struct NewsScreen: View {
-    enum Tab: String { case mine = "Your teams", cricket = "Cricket", football = "Football", formula1 = "Formula 1", transfers = "Transfers" }
+    enum Tab: String { case mine = "Your teams", cricket = "Cricket", football = "Football", basketball = "Basketball", formula1 = "Formula 1", transfers = "Transfers" }
     @Environment(Store.self) private var store
     @AppStorage("newsTab") private var chosen = Tab.mine
     var body: some View {
@@ -14,7 +14,7 @@ struct NewsScreen: View {
             SourceNotice(lanes: [.news], providers: [])
             VStack(alignment: .leading, spacing: 18) {
                 PageTabs(items: tabs.map { .init(value: $0, title: $0.rawValue, symbol: symbol($0), colour: colour($0)) }, selection: Binding { tab } set: { chosen = $0 })
-                if tab == .transfers { Text("Stories about moves, auctions and loans. Rumours are marked, and nothing here is a list of confirmed deals.").font(.callout).foregroundStyle(.secondary) }
+                if tab == .transfers { Text("Stories about moves, trades, auctions and loans. Rumours are marked, and nothing here is a list of confirmed deals.").font(.callout).foregroundStyle(.secondary) }
                 if let first = stories.first {
                     LeadStory(story: first)
                     StoryDays(stories: Array(stories.dropFirst()))
@@ -24,24 +24,25 @@ struct NewsScreen: View {
         }
     }
     private var tabs: [Tab] {
-        let sports: [(Sport, Tab)] = [(.cricket, .cricket), (.football, .football), (.formula1, .formula1)]
+        let sports: [(Sport, Tab)] = [(.cricket, .cricket), (.football, .football), (.basketball, .basketball), (.formula1, .formula1)]
         let followed = sports.filter { store.data.follows($0.0) }.map(\.1)
-        return [.mine] + followed + (followed.contains(.football) || followed.contains(.cricket) ? [.transfers] : [])
+        return [.mine] + followed + (followed.contains { $0 != .formula1 } ? [.transfers] : [])
     }
     private func shows(_ story: Story, on tab: Tab) -> Bool {
         switch tab {
         case .mine: !store.data.followed(in: story).isEmpty
         case .cricket: story.sport == .cricket
         case .football: story.sport == .football
+        case .basketball: story.sport == .basketball
         case .formula1: story.sport == .formula1
         case .transfers: story.kind != .news && store.data.follows(story.sport)
         }
     }
     private func symbol(_ tab: Tab) -> String {
-        switch tab { case .mine: "star"; case .cricket: Sport.cricket.symbol; case .football: Sport.football.symbol; case .formula1: Sport.formula1.symbol; case .transfers: "arrow.left.arrow.right" }
+        switch tab { case .mine: "star"; case .cricket: Sport.cricket.symbol; case .football: Sport.football.symbol; case .basketball: Sport.basketball.symbol; case .formula1: Sport.formula1.symbol; case .transfers: "arrow.left.arrow.right" }
     }
     private func colour(_ tab: Tab) -> Color {
-        switch tab { case .mine: Theme.accent; case .cricket: Theme.field; case .football: Theme.sky; case .formula1: Theme.sun; case .transfers: Theme.ball }
+        switch tab { case .mine: Theme.accent; case .cricket: Theme.field; case .football: Theme.sky; case .basketball: Theme.hoop; case .formula1: Theme.sun; case .transfers: Theme.ball }
     }
 }
 

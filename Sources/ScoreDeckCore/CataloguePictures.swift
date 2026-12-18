@@ -73,7 +73,7 @@ extension Catalogue {
     West Indies|1x0a681646775209
     """
     private static let leaguePictures = ["ipl": "gaiti11741709844", "bbl": "yko7ny1546635346", "wbbl": "i3wqnk1796373716", "psl": "4xo0kt1709121687", "sa20": "aakvuk1734183412", "hundred": "abbrjk1754387948",
-                                         "cpl": "5mjjnj1645179844", "ilt20": "omdaqg1721481629", "mlc": "mbbos01689159510", "bpl": "o1xh521767355615"]
+                                         "cpl": "5mjjnj1645179844", "ilt20": "omdaqg1721481629", "mlc": "mbbos01689159510", "bpl": "o1xh521767355615", "nba": "frdjqy1536585083"]
     /// football-data.org does not name every emblem after its code.
     private static let emblems = ["PD": "laliga", "SA": "c111", "DED": "ED", "BSA": "bsa"]
 

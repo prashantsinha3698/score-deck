@@ -30,6 +30,10 @@ public struct Fixture: Identifiable, Hashable, Sendable {
             let match = score.match
             guard match.phase == .scheduled, match.timeConfirmed else { return nil }
             id = match.id; title = "\(match.home.name) v \(match.away.name)"; event = match.competition; place = ""; start = match.kickoff; end = match.kickoff.addingTimeInterval(2 * 3600); sport = .football
+        case .game(let score):
+            let game = score.game
+            guard game.phase == .scheduled, game.timeConfirmed else { return nil }
+            id = game.id; title = "\(game.home.nick) v \(game.away.nick)"; event = Catalogue.entry(game.league)?.name ?? ""; place = game.venue; start = game.start; end = game.start.addingTimeInterval(2.5 * 3600); sport = .basketball; begins = "Tip\noff!"
         case .session(let session):
             id = session.match; sport = .formula1; begins = session.hasLaps ? Self.formation : "Under\nway!"; title = session.meetingName; event = session.name; place = session.circuit; start = session.start; end = session.end
         }
@@ -41,7 +45,8 @@ extension Board {
     public var fixtures: [Fixture] {
         let cricket = cricketMatches.filter { data.covering($0).contains(where: \.follow.reminders) }.map(BoardItem.cricket)
         let football = data.allFootball.filter { $0.match.kickoff > now && data.covering($0.match).contains(where: \.follow.reminders) }.map { BoardItem.football(score($0.match, fetched: $0.fetched)) }
-        return (cricket + football).compactMap(Fixture.init).filter { $0.start > now }.sorted { $0.start < $1.start }
+        let games = allGames.filter { $0.game.start > now && data.covering($0.game).contains(where: \.follow.reminders) }.map(BoardItem.game)
+        return (cricket + football + games).compactMap(Fixture.init).filter { $0.start > now }.sorted { $0.start < $1.start }
     }
 
     /// Everything to remind about: matches, and the Formula 1 sessions that count.
@@ -57,6 +62,7 @@ extension Board {
             return card.state != .before || Moment.Pause(card.phase) != nil || card.phase.localizedCaseInsensitiveContains("postponed") || (card.notes ?? []).contains { $0.text.localizedCaseInsensitiveContains("delayed") }
         }
         if let card = data.footballCards?[id]?.value { return card.state != .before || ["postponed", "delay", "abandoned"].contains(where: card.phase.lowercased().contains) }
+        if let game = data.game(id)?.value { return game.phase != .scheduled }
         if let card = data.f1Live?.value, card.session.match == id { return card.state != .before }
         return false
     }

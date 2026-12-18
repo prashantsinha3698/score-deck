@@ -6,10 +6,10 @@
 The live score in your menu bar, big moments at the notch, and widgets on your desktop.
 
 <p><a href="../../releases/latest"><img src="docs/images/download.svg" width="220" alt="Download for Mac"></a></p>
-<p><sub>For macOS 26. On macOS 15 Sequoia, <a href="../../releases/tag/v2.02.0">download 2.2.0</a>.</sub></p>
+<p><sub>For macOS 15 Sequoia or later.</sub></p>
 
 <p>
-<img src="https://img.shields.io/badge/version-2.2.0-6A3FC8?style=for-the-badge" alt="Version 2.2.0">
+<img src="https://img.shields.io/badge/version-2.3.0-6A3FC8?style=for-the-badge" alt="Version 2.3.0">
 <img src="https://img.shields.io/badge/macOS-15%2B-2A1745?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 15 or later">
 <img src="https://img.shields.io/badge/Swift-6.2-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6.2">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-1F7A52?style=for-the-badge&logo=gnu&logoColor=white" alt="Licence: GPL-3.0"></a>
@@ -24,7 +24,7 @@ The live score in your menu bar, big moments at the notch, and widgets on your d
 <table>
 <tr>
 <td width="33%" valign="top"><img src="docs/images/icons/menubar.svg" width="44" alt=""><br><br><b>Menu bar</b><br>The live score is always in sight. Click it for every match that is on and what comes next.</td>
-<td width="33%" valign="top"><img src="docs/images/icons/notch.svg" width="44" alt=""><br><br><b>Notch moments</b><br>Wickets, goals and race starts open from the notch, each with its own animation.</td>
+<td width="33%" valign="top"><img src="docs/images/icons/notch.svg" width="44" alt=""><br><br><b>Notch moments</b><br>Wickets, goals, lead changes and race starts open from the notch, each with its own animation.</td>
 <td width="33%" valign="top"><img src="docs/images/icons/widgets.svg" width="44" alt=""><br><br><b>Desktop widgets</b><br>Three sizes. Each copy can follow its own sport, team or league.</td>
 </tr>
 <tr>
@@ -37,15 +37,13 @@ The live score in your menu bar, big moments at the notch, and widgets on your d
 ScoreDeck is a hobby project that makes no money. It is not connected with any league, team, broadcaster or Formula 1.
 
 > [!IMPORTANT]
-> **Ball-by-ball cricket, scorecards and most notch moments need ESPN's unofficial feed, which is off until you turn it on.** ESPN's terms do not allow it, so [read this first](#espn). [This table](#what-works-without-espn) shows what works without it.
+> **Ball-by-ball cricket, scorecards, box scores and most notch moments need ESPN's unofficial feed, which is off until you turn it on.** ESPN's terms do not allow it, so [read this first](#espn). [This table](#what-works-without-espn) shows what works without it.
 
 ## Install
 
 You need **macOS 15 Sequoia or later** on a Mac with **Apple silicon**. Notch moments look their best on macOS 26, where they are made of glass.
 
-1. Download the `.dmg` for your macOS:
-   - **macOS 26:** the [latest release](../../releases/latest).
-   - **macOS 15 Sequoia:** [ScoreDeck 2.2.0](../../releases/tag/v2.02.0).
+1. Download the `.dmg` from the [latest release](../../releases/latest).
 2. Open it and drag **ScoreDeck** to **Applications**.
 3. Open ScoreDeck. The first time, macOS says it cannot check the app. Click **Done**.
 4. Open **System Settings**, **Privacy & Security**, scroll down and click **Open Anyway**. You need to do this once for each version.
@@ -68,7 +66,7 @@ shasum -a 256 ~/Downloads/ScoreDeck-*.dmg
 
 The welcome takes you through it one step at a time:
 
-1. **Choose what you follow**: national sides, clubs, leagues or Formula 1.
+1. **Choose what you follow**: national sides, clubs, NBA teams, leagues or Formula 1.
 2. **Choose how live it should be.** ESPN is off.
 3. **Add your free keys**, only the ones your choices need. Formula 1 needs none.
 4. **Try where scores appear** by clicking a small picture of a Mac.
@@ -84,6 +82,7 @@ If you quit halfway, it carries on from the same step. You can skip the keys and
 |---|---|---|---|
 | CricketData | Cricket fixtures, results, career figures | 100 requests a day | [cricketdata.org](https://cricketdata.org/signup.aspx) |
 | football-data.org | Football fixtures, results, tables | 10 requests a minute | [football-data.org](https://www.football-data.org/client/register) |
+| BALLDONTLIE | Basketball fixtures and scores when ESPN is off or fails | 5 requests a minute | [balldontlie.io](https://app.balldontlie.io/signup) |
 | PitchAPI | Live football scores when ESPN is off or fails | 15,000 requests a day | [pitchapi.dev](https://pitchapi.dev/get-api-key) |
 
 Sign up for your own: the services do not allow sharing a key. Add or change them in Settings (Command-comma), **Keys**. **Save and test** says whether a key works, and a refused key never replaces a good one. You can also fill in a copy of [.env.example](.env.example) and import it there.
@@ -111,6 +110,16 @@ Live scores, line-ups, statistics, tables, recent form and a countdown to the ne
 | | |
 |---|---|
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/team-dark.png"><img src="docs/images/team-light.png" alt="The Real Madrid page"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/table-dark.png"><img src="docs/images/table-light.png" alt="The La Liga table"></picture> |
+
+### <img src="docs/images/icons/basketball.svg" width="26" alt=""> Basketball
+
+<p><img src="docs/images/notch-basketball.gif" width="100%" alt="A lead change, 50 points, a close finish and a final score at the notch"></p>
+
+All 30 NBA teams, or the whole league: live scores, who led and when, box scores, team statistics and both conference tables.
+
+| | |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/game-dark.png"><img src="docs/images/game-light.png" alt="A finished game, with the points in each quarter and a chart of the lead"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nba-dark.png"><img src="docs/images/nba-light.png" alt="The NBA's Eastern Conference table"></picture> |
 
 ### <img src="docs/images/icons/formula1.svg" width="26" alt=""> Formula 1
 
@@ -141,11 +150,12 @@ Moments open for 4 to 6 seconds: a drawing on one side of the camera, what happe
 - **Any match:** a reminder, the last 10 seconds before the start, the toss, play starting, stopping and starting again (rain, wet ground, bad light, drinks, lunch, tea, innings break, stumps, half-time), injuries, and the result.
 - **Cricket:** fours, sixes, wickets by type, no-balls, fifties, hundreds, five-wicket hauls, partnerships, team hundreds and umpire reviews.
 - **Football:** goals and goals ruled out, penalties given, scored, saved and missed, yellow and red cards, substitutions with shirt numbers, corners, added time, extra time, and every kick of a shoot-out with the score so far.
+- **Basketball:** tip-off, the end of each quarter, half-time, overtime, a player reaching 40, 50 or 60 points, a lead change in the last five minutes, and a finish within three points in the last minute.
 - **Formula 1:** the start of races, sprints and qualifying, a new race leader, your driver gaining or losing places, pole position, the last five laps, the winner and podium, and a new championship leader.
 
 Settings, **Notch** lets you choose which appear, and preview each animation.
 
-- They need ESPN's feed and appear when it reports them, which is after the real event. With ESPN off you still get reminders and countdowns.
+- They need ESPN's feed and appear when it reports them, which is after the real event. With ESPN off you still get reminders, countdowns, and the start, quarters and result of basketball games.
 - A new race leader or place shows only once it has lasted about 10 seconds, so pit stops do not set off a string of cards. Safety cars, red flags and pit stops are not shown, because no free source has them live.
 - Added time in minutes and penalties being given need the feed's commentary, which smaller competitions do not have.
 - Confetti is only for good news for teams you follow, or big hits in a match without one.
@@ -199,6 +209,7 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 |---|---|---|
 | Cricket | 15 national sides, men and women, and T20 franchises | IPL, WPL, Big Bash (men and women), PSL, SA20, The Hundred (men and women), CPL, ILT20, Major League Cricket, BPL |
 | Football | The 176 clubs in the leagues beside, except the Champions League | Premier League, Championship, La Liga, Bundesliga, Serie A, Ligue 1, Eredivisie, Primeira Liga, Brasileirão, Champions League |
+| Basketball | The 30 NBA teams | NBA |
 | Formula 1 | | All races |
 
 </details>
@@ -211,16 +222,18 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 | Formula 1 calendar, results, standings | ✅ | ✅ |
 | Reminders, countdowns, calendar | ✅ | ✅ |
 | Live football | ✅&nbsp;Leagues and Champions League | ✅&nbsp;Cups too |
+| Live basketball | Checked once a minute | ✅&nbsp;As it happens |
 | Live cricket | Up to half an hour behind | ✅&nbsp;Ball by ball |
-| Scorecards, line-ups, player figures | Only those already saved | ✅ |
-| Moments at the notch | Reminders and countdowns | ✅&nbsp;Everything |
+| Scorecards, box scores, line-ups, player figures | Only those already saved | ✅ |
+| Moments at the notch | Reminders, countdowns and basketball quarters | ✅&nbsp;Everything |
 | News | The Guardian | ✅&nbsp;ESPN and ESPNcricinfo too |
 
 ## What's new
 
 | Version | What changed |
 |---|---|
-| <img src="https://img.shields.io/badge/2.2.0-latest-6A3FC8?style=flat-square" alt="2.2.0, latest"> | Runs on macOS 15 Sequoia as well as macOS 26 |
+| <img src="https://img.shields.io/badge/2.3.0-latest-6A3FC8?style=flat-square" alt="2.3.0, latest"> | Basketball: every NBA team, with live scores, box scores, tables, notch moments and widgets |
+| <img src="https://img.shields.io/badge/2.2.0-Sequoia-2D6BD0?style=flat-square" alt="2.2.0"> | Runs on macOS 15 Sequoia as well as macOS 26 |
 | <img src="https://img.shields.io/badge/2.1.4-fix-1F7A52?style=flat-square" alt="2.1.4"> | Widgets keep updating after the app is updated, and follow live matches once a minute instead of every ten. Formula 1 widgets show the top three and the lap |
 | <img src="https://img.shields.io/badge/2.1.3-icon-2D6BD0?style=flat-square" alt="2.1.3"> | A new icon: a scoreboard with all three sports |
 | <img src="https://img.shields.io/badge/2.1.1-fix-1F7A52?style=flat-square" alt="2.1.1"> | A button that asks macOS for notifications, with a green tick when it is allowed |
@@ -238,9 +251,10 @@ The reasons behind each one are in [docs/DESIGN.md](docs/DESIGN.md).
 | [CricketData](https://cricketdata.org/terms-of-use/) | Cricket fixtures, results, careers | Your own | Personal and non-commercial. Never use another person's key or several accounts |
 | [football-data.org](https://www.football-data.org/coverage) | Football fixtures, results, tables, crests | Your own | Free for the leagues used here |
 | [PitchAPI](https://pitchapi.dev/terms) | Live football scores | Your own | Any use |
+| [BALLDONTLIE](https://www.balldontlie.io/) | Basketball fixtures and scores | Your own | Free for teams and games, 5 requests a minute |
 | [OpenF1](https://openf1.org/) | F1 calendar and drivers | None | Personal, educational and non-commercial fan projects |
 | [Jolpica](https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md) | F1 results and standings | None | Non-commercial, licensed CC BY-NC-SA 4.0 |
-| [TheSportsDB](https://www.thesportsdb.com/documentation) | Cricket badges, cup fixtures | Its public free key | 30 requests a minute |
+| [TheSportsDB](https://www.thesportsdb.com/documentation) | Cricket and basketball badges, cup fixtures | Its public free key | 30 requests a minute |
 | [The Guardian](https://www.theguardian.com/help/terms-of-service) | Headlines, from its RSS feeds | None | Personal and non-commercial. Its terms also limit automated tools, so ScoreDeck reads only the public RSS feeds, every 30 minutes, and keeps no articles |
 | [ESPN and ESPNcricinfo](https://disneytermsofuse.com/english/) | Live scores, scorecards, more news | None | **Automated access is not allowed.** Off until you turn it on |
 
@@ -268,6 +282,7 @@ If you represent one of these services and want something changed, please open a
 - football-data.org allows 10 requests a minute, so after adding many clubs the last ones take a minute or two to fill in.
 - On a busy day the first four live matches are followed play by play. The others are read every five minutes.
 - Footballers have no photos, so their shirt numbers are shown. Some cricketers have none either, so their initials are shown.
+- BALLDONTLIE allows 5 requests a minute and has no tables, so with ESPN off the NBA table is worked out from the season's results. It takes some minutes to fill in the first time.
 - F1 has no live timing, only positions and laps, from ESPN.
 - All times are shown in India Standard Time (IST) for now, wherever your Mac is.
 

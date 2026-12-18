@@ -23,10 +23,10 @@ struct ChooseScores: WidgetConfigurationIntent {
 }
 
 enum Shown: String, AppEnum {
-    case everything, cricket, football, formula1, chosen
+    case everything, cricket, football, basketball, formula1, chosen
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Show"
-    static let caseDisplayRepresentations: [Shown: DisplayRepresentation] = [.everything: "Everything I follow", .cricket: "Only cricket", .football: "Only football", .formula1: "Only Formula 1", .chosen: "Only these teams or leagues"]
-    var sport: Sport? { switch self { case .cricket: .cricket; case .football: .football; case .formula1: .formula1; default: nil } }
+    static let caseDisplayRepresentations: [Shown: DisplayRepresentation] = [.everything: "Everything I follow", .cricket: "Only cricket", .football: "Only football", .basketball: "Only basketball", .formula1: "Only Formula 1", .chosen: "Only these teams or leagues"]
+    var sport: Sport? { switch self { case .cricket: .cricket; case .football: .football; case .basketball: .basketball; case .formula1: .formula1; default: nil } }
 }
 
 enum LiveOrder: String, AppEnum {

@@ -32,13 +32,15 @@ import UniformTypeIdentifiers
             if let live { await page("scorecard-\(look).png", "Cricket", dark: dark, route: .cricket(live.id)) }
             await page("team-\(look).png", "football/86", dark: dark)
             await page("table-\(look).png", "Football", dark: dark, keys: ["footballTab": PageTab.tables.rawValue])
+            if let game = store.allGames.last(where: { $0.isFinished && store.data.gameCards?[$0.id] != nil }) { await page("game-\(look).png", "Basketball", dark: dark, route: .game(game.id)) }
+            if store.data.follows(.basketball) { await page("nba-\(look).png", "Basketball", dark: dark, keys: ["basketballTab": PageTab.tables.rawValue]) }
             await page("f1-\(look).png", "Formula 1", dark: dark, keys: ["f1Tab": "Drivers"])
             await page("news-\(look).png", "News", dark: dark, keys: ["newsTab": "Your teams"])
             let panel = OffScreenWindow(MenuBarPanel().environment(store).fixedSize().background(Color(nsColor: .windowBackgroundColor)).clipShape(.rect(cornerRadius: 14)), size: nil)
             try? await Task.sleep(for: .seconds(1))
             panel.save(folder.appending(path: "menubar-\(look).png"))
         }
-        for key in ["screen", "footballTab", "f1Tab", "newsTab"] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in ["screen", "footballTab", "basketballTab", "f1Tab", "newsTab"] { UserDefaults.standard.removeObject(forKey: key) }
         NSApp.appearance = NSAppearance(named: .aqua)
         store.usesESPN = false // as everyone finds it
         for (name, height, view) in [("following.png", 620.0, AnyView(FollowPicker(chosen: .constant(store.follows), sport: .football, open: "football/PL"))), ("sources.png", 900, AnyView(SourceSettings())), ("keys.png", 900, AnyView(KeySettings()))] {
@@ -47,7 +49,7 @@ import UniformTypeIdentifiers
             other.save(folder.appending(path: name))
         }
         tourFilm(folder.appending(path: "tour.gif"), ["overview-light", "scorecard-light", "team-light", "table-light", "f1-light", "news-light", "overview-dark"].map { folder.appending(path: $0 + ".png") })
-        for (name, moments) in [("notch", ["Six", "Bowled", "Goal", "Red card", "Race start", "Hundred"]), ("notch-cricket", ["Four", "Hundred", "Five wickets", "Win"]), ("notch-football", ["Goal", "Penalty saved", "Yellow card", "Substitution"]), ("notch-f1", ["Race start", "New leader", "Pole position", "Race winner"])] {
+        for (name, moments) in [("notch", ["Six", "Bowled", "Goal", "Red card", "Race start", "Hundred"]), ("notch-cricket", ["Four", "Hundred", "Five wickets", "Win"]), ("notch-football", ["Goal", "Penalty saved", "Yellow card", "Substitution"]), ("notch-basketball", ["Lead change", "50 points", "Close finish", "Final score"]), ("notch-f1", ["Race start", "New leader", "Pole position", "Race winner"])] {
             notchFilm(folder.appending(path: name + ".gif"), moments)
         }
         exit(0)

@@ -25,6 +25,12 @@ public struct CatalogueEntry: Identifiable, Hashable, Sendable {
     /// ESPN's id for a club, or for a cricket league.
     var espn: String? = nil
     var pitch: String? = nil
+    /// "Lakers"
+    public var nick: String? = nil
+    /// Half of the league: "Eastern".
+    public var group: String? = nil
+    /// TheSportsDB's picture.
+    var badge: String? = nil
 
     /// football-data.org's number for a club.
     public var clubNumber: Int? { footballData }
@@ -34,6 +40,7 @@ public struct CatalogueEntry: Identifiable, Hashable, Sendable {
     /// A club's or league's badge. Nil for most national teams, which have a flag, and for the few with no picture anywhere.
     public var crest: URL? {
         if kind == .league { return Catalogue.picture(league: id) }
+        if let badge { return URL(string: "https://r2.thesportsdb.com/images/media/team/badge/\(badge).png/small") }
         return sport == .cricket ? Catalogue.picture(cricketer: name) : footballData.flatMap { URL(string: "https://crests.football-data.org/\($0).png") }
     }
     /// For narrow places, where two long names could be cut to the same words: "RCB Women".
@@ -50,7 +57,7 @@ public struct CatalogueEntry: Identifiable, Hashable, Sendable {
 }
 
 public enum Catalogue {
-    public static let all: [CatalogueEntry] = cricketTeams + cricketLeagues + franchises + footballLeagues + footballClubs + [formula1]
+    public static let all: [CatalogueEntry] = cricketTeams + cricketLeagues + franchises + footballLeagues + footballClubs + [nba] + nbaTeams + [formula1]
     private static let byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
     public static func entry(_ id: String) -> CatalogueEntry? { byID[id] }
 

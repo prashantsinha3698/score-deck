@@ -3,14 +3,14 @@ import ScoreDeckUI
 import SwiftUI
 
 enum Screen: String, CaseIterable, Identifiable {
-    case overview = "Overview", cricket = "Cricket", football = "Football", formula1 = "Formula 1", news = "News"
+    case overview = "Overview", cricket = "Cricket", football = "Football", basketball = "Basketball", formula1 = "Formula 1", news = "News"
     // The sidebar selection is a Screen, so the row identity must be one too.
     var id: Self { self }
-    var symbol: String { switch self { case .overview: "square.grid.2x2"; case .cricket: Sport.cricket.symbol; case .football: Sport.football.symbol; case .formula1: Sport.formula1.symbol; case .news: "newspaper" } }
-    var sport: Sport? { switch self { case .overview, .news: nil; case .cricket: .cricket; case .football: .football; case .formula1: .formula1 } }
+    var symbol: String { switch self { case .overview: "square.grid.2x2"; case .cricket: Sport.cricket.symbol; case .football: Sport.football.symbol; case .basketball: Sport.basketball.symbol; case .formula1: Sport.formula1.symbol; case .news: "newspaper" } }
+    var sport: Sport? { switch self { case .overview, .news: nil; case .cricket: .cricket; case .football: .football; case .basketball: .basketball; case .formula1: .formula1 } }
     /// Overview, the sports that something is followed in, and News.
     @MainActor static func shown(_ store: Store) -> [Screen] { allCases.filter { $0 == .news ? store.showsNews && !store.follows.isEmpty : $0.sport.map(store.data.follows) ?? true } }
-    var colour: Color { switch self { case .overview: Theme.accent; case .cricket: Sport.cricket.colour; case .football: Sport.football.colour; case .formula1: Sport.formula1.colour; case .news: Theme.ball } }
+    var colour: Color { switch self { case .overview: Theme.accent; case .cricket: Sport.cricket.colour; case .football: Sport.football.colour; case .basketball: Sport.basketball.colour; case .formula1: Sport.formula1.colour; case .news: Theme.ball } }
 }
 
 /// What the sidebar can select: a main page, or one team or league by its catalogue id.
@@ -28,6 +28,7 @@ struct MainWindow: View {
     @AppStorage("screen") private var place = Place.screen(.overview)
     @AppStorage("cricketOpen") private var cricketOpen = true
     @AppStorage("footballOpen") private var footballOpen = true
+    @AppStorage("basketballOpen") private var basketballOpen = true
     @State private var columns = NavigationSplitViewVisibility.automatic
     var body: some View {
         @Bindable var store = store
@@ -35,7 +36,7 @@ struct MainWindow: View {
             List(selection: Binding(get: { Optional(place) }, set: { open($0 ?? .screen(.overview)) })) {
                 ForEach(Screen.shown(store)) { screen in
                     let entries = entries(screen)
-                    let isOpen = screen == .cricket ? $cricketOpen : $footballOpen
+                    let isOpen = screen == .cricket ? $cricketOpen : screen == .basketball ? $basketballOpen : $footballOpen
                     label(screen, isOpen: entries.isEmpty ? nil : isOpen)
                     if isOpen.wrappedValue { ForEach(entries) { label($0) } }
                 }
@@ -47,6 +48,7 @@ struct MainWindow: View {
                     switch place {
                     case .screen(.cricket): CricketScreen()
                     case .screen(.football): FootballScreen()
+                    case .screen(.basketball): BasketballScreen()
                     case .screen(.formula1): FormulaOneScreen()
                     case .screen(.news): NewsScreen()
                     case .screen(.overview): OverviewScreen()
@@ -66,7 +68,7 @@ struct MainWindow: View {
             // Each stop needs what it points at to be on screen.
             switch stop {
             case .overview: columns = .all; open(.screen(.overview)); store.path = []
-            case .team: if let team = TourStop.team(store) { withAnimation(.snappy) { cricketOpen = true; footballOpen = true }; open(team) }
+            case .team: if let team = TourStop.team(store) { withAnimation(.snappy) { cricketOpen = true; footballOpen = true; basketballOpen = true }; open(team) }
             default: break
             }
         }
@@ -85,6 +87,7 @@ struct MainWindow: View {
         withAnimation(.snappy) {
             if new == .screen(.cricket) { cricketOpen = true }
             if new == .screen(.football) { footballOpen = true }
+            if new == .screen(.basketball) { basketballOpen = true }
         }
     }
     // Plain rows, not a DisclosureGroup: clicking the name of one folds it and never opens the page.
@@ -116,6 +119,7 @@ struct MainWindow: View {
         switch item {
         case .cricket: store.cricketOn.contains(where: store.isLive)
         case .football: store.footballOn.contains(where: \.isLive)
+        case .basketball: store.gamesOn.contains(where: \.isLive)
         default: false
         }
     }
@@ -149,7 +153,7 @@ struct LiveCard: View {
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
                         BoardCard(item: item)
-                        Label(item.sport == .cricket ? "Full scorecard" : "Line-ups and statistics", systemImage: "chevron.right").labelStyle(TrailingIcon()).font(.callout).foregroundStyle(Theme.accent)
+                        Label(item.sport == .cricket ? "Full scorecard" : item.sport == .basketball ? "Box score and statistics" : "Line-ups and statistics", systemImage: "chevron.right").labelStyle(TrailingIcon()).font(.callout).foregroundStyle(Theme.accent)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                     }
                 }
@@ -321,8 +325,8 @@ private struct MarkedRow: PreferenceKey {
     static func reduce(value: inout [Anchor<CGRect>], nextValue: () -> [Anchor<CGRect>]) { value += nextValue() }
 }
 extension View {
-    fileprivate func marksRow(_ isOn: Bool) -> some View { anchorPreference(key: MarkedRow.self, value: .bounds) { isOn ? [$0] : [] } }
-    fileprivate func showsMarkedRow(_ colour: Color) -> some View {
+    func marksRow(_ isOn: Bool) -> some View { anchorPreference(key: MarkedRow.self, value: .bounds) { isOn ? [$0] : [] } }
+    func showsMarkedRow(_ colour: Color) -> some View {
         backgroundPreferenceValue(MarkedRow.self) { cells in
             GeometryReader { space in
                 let row = cells.map { space[$0] }.reduce(CGRect.null) { $0.union($1) }
@@ -355,7 +359,7 @@ struct FootballScreen: View {
     @State private var others: String?
     var body: some View {
         Page {
-            SourceNotice(lanes: store.usesESPN ? [.footballData] : [.footballData, .pitch], providers: store.neededKeys.filter { $0 != .cricketData })
+            SourceNotice(lanes: store.usesESPN ? [.footballData] : [.footballData, .pitch], providers: store.neededKeys.filter { $0.sport == .football })
             LiveCards(items: store.footballOn.map(BoardItem.football))
             VStack(alignment: .leading, spacing: 14) {
                 PageTabs(items: [.init(value: .fixtures, title: "Fixtures", symbol: "calendar", colour: Theme.sky), .init(value: .results, title: "Results", symbol: "checkmark.seal", colour: Theme.sky), .init(value: .tables, title: "Tables", symbol: "list.number", colour: Theme.sky)], selection: $tab)

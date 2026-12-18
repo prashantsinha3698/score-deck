@@ -1,9 +1,9 @@
 import Foundation
 
 public enum Sport: String, CaseIterable, Codable, Identifiable, Sendable {
-    case cricket = "Cricket", football = "Football", formula1 = "Formula 1"
+    case cricket = "Cricket", football = "Football", basketball = "Basketball", formula1 = "Formula 1"
     public var id: String { rawValue }
-    public var symbol: String { switch self { case .cricket: "cricket.ball"; case .football: "soccerball"; case .formula1: "flag.checkered" } }
+    public var symbol: String { switch self { case .cricket: "cricket.ball"; case .football: "soccerball"; case .basketball: "basketball"; case .formula1: "flag.checkered" } }
 }
 
 /// A football match with the best score available from any source.
@@ -27,14 +27,14 @@ public struct FootballScore: Sendable, Identifiable {
 }
 
 /// A match that can be opened for its scorecard or line-ups.
-public enum MatchRoute: Hashable, Sendable { case cricket(String), football(String) }
+public enum MatchRoute: Hashable, Sendable { case cricket(String), football(String), game(String) }
 
 public enum BoardItem: Identifiable, Sendable {
-    case cricket(CricketMatch), football(FootballScore), session(F1Session)
-    public var id: String { switch self { case .cricket(let m): m.id; case .football(let f): f.match.id; case .session(let s): "f1-\(s.id)" } }
-    public var date: Date { switch self { case .cricket(let m): m.start; case .football(let f): f.match.kickoff; case .session(let s): s.start } }
-    public var route: MatchRoute? { switch self { case .cricket(let m): .cricket(m.id); case .football(let f): .football(f.match.id); case .session: nil } }
-    public var sport: Sport { switch self { case .cricket: .cricket; case .football: .football; case .session: .formula1 } }
+    case cricket(CricketMatch), football(FootballScore), game(GameScore), session(F1Session)
+    public var id: String { switch self { case .cricket(let m): m.id; case .football(let f): f.match.id; case .game(let g): g.id; case .session(let s): "f1-\(s.id)" } }
+    public var date: Date { switch self { case .cricket(let m): m.start; case .football(let f): f.match.kickoff; case .game(let g): g.game.start; case .session(let s): s.start } }
+    public var route: MatchRoute? { switch self { case .cricket(let m): .cricket(m.id); case .football(let f): .football(f.match.id); case .game(let g): .game(g.id); case .session: nil } }
+    public var sport: Sport { switch self { case .cricket: .cricket; case .football: .football; case .game: .basketball; case .session: .formula1 } }
 }
 
 /// What is on, what is next and what has finished. The app and the widgets both ask here, so they always agree.
@@ -122,6 +122,23 @@ public struct Board: Sendable {
         return (data.leagueMatches?.value ?? []).filter { !shown.contains($0.id) && names.contains($0.competition) && $0.kickoff > now - 86400 }.map { score($0, fetched: data.leagueMatches?.fetchedAt) }
     }
 
+    // MARK: Basketball
+
+    public func score(_ game: Cached<Game>) -> GameScore {
+        let value = game.value, isSlow = value.source != .espn && value.phase == .playing
+        let note: String? = value.phase == .postponed ? "Postponed" : value.phase == .scheduled && value.inWindow(now) ? "Waiting for the score" : isSlow ? "Score may be delayed" : value.note.isEmpty ? nil : value.note
+        return GameScore(game: value, updated: game.fetchedAt, homeIsMine: data.follows.contains { $0.id == value.home.team }, awayIsMine: data.follows.contains { $0.id == value.away.team },
+                         isLive: value.phase == .playing && !isSlow && now.timeIntervalSince(game.fetchedAt) < 5 * 60, isFromSlowSource: isSlow, note: note)
+    }
+    /// Every known game, earliest first.
+    public var allGames: [GameScore] { (data.games ?? [:]).values.map(score).sorted { ($0.game.start, $0.id) < ($1.game.start, $1.id) } }
+    public func gameScore(_ id: String) -> GameScore? { data.game(id).map(score) }
+    /// Games of followed teams, and of followed leagues that are on Overview.
+    public var games: [GameScore] { allGames.filter { data.covering($0.game).contains { $0.entry.kind == .team || $0.follow.overview } } }
+    public var gamesOn: [GameScore] { games.filter { $0.game.inWindow(now) }.map { ($0, rank(data.covering($0.game))) }.sorted { ($0.1, $0.0.game.start, $0.0.id) < ($1.1, $1.0.game.start, $1.0.id) }.map(\.0) }
+    private var gamesNext: [GameScore] { games.filter { $0.game.phase == .scheduled && $0.game.start > now } }
+    private var gameResults: [GameScore] { games.filter { $0.isFinished && $0.game.hasScore }.reversed() }
+
     // MARK: Formula 1
 
     public var weekends: [F1Weekend] { OpenF1Provider.weekends(data.f1Sessions?.value ?? []) }
@@ -138,6 +155,7 @@ public struct Board: Sendable {
         switch entry.sport {
         case .cricket: cricketMatches.filter(entry.plays).map(BoardItem.cricket).sorted { $0.date < $1.date }
         case .football: data.allFootball.filter { entry.plays($0.match) }.map { .football(score($0.match, fetched: $0.fetched)) }.sorted { $0.date < $1.date }
+        case .basketball: allGames.filter { entry.plays($0.game) }.map(BoardItem.game)
         case .formula1: []
         }
     }
@@ -145,6 +163,7 @@ public struct Board: Sendable {
         switch item {
         case .cricket(let match): match.inProgress(now)
         case .football(let score): score.match.inWindow(now) && !score.isFinished
+        case .game(let score): score.game.inWindow(now)
         case .session(let session): session.start <= now && session.end > now
         }
     }
@@ -152,6 +171,7 @@ public struct Board: Sendable {
         switch item {
         case .cricket(let match): !match.ended && !match.inProgress(now) && match.start > now.addingTimeInterval(-3600)
         case .football(let score): score.match.kickoff > now && score.match.phase == .scheduled
+        case .game(let score): score.game.start > now && score.game.phase == .scheduled
         case .session(let session): session.start > now
         }
     }
@@ -159,11 +179,11 @@ public struct Board: Sendable {
     // MARK: Combined
 
     public var onNow: [BoardItem] {
-        var items = cricketOn.map { (BoardItem.cricket($0), rank(data.covering($0))) } + footballOn.map { (BoardItem.football($0), rank(data.covering($0.match))) }
+        var items = cricketOn.map { (BoardItem.cricket($0), rank(data.covering($0))) } + footballOn.map { (BoardItem.football($0), rank(data.covering($0.match))) } + gamesOn.map { (BoardItem.game($0), rank(data.covering($0.game))) }
         if let sessionOn { items.append((.session(sessionOn), rank([f1].compactMap { $0 }))) }
         return items.filter { $0.1 < 1000 }.sorted { ($0.1, $0.0.date) < ($1.1, $1.0.date) }.map(\.0)
     }
-    private func covering(_ item: BoardItem) -> [Following] { switch item { case .cricket(let match): data.covering(match); case .football(let score): data.covering(score.match); case .session: [] } }
+    private func covering(_ item: BoardItem) -> [Following] { switch item { case .cricket(let match): data.covering(match); case .football(let score): data.covering(score.match); case .game(let score): data.covering(score.game); case .session: [] } }
     /// Leaves out what is kept off Overview, and all but the nearest few of a league's matches, so a full weekend cannot crowd out the rest.
     private func balanced(_ items: [BoardItem]) -> [BoardItem] {
         // One league with nothing beside it has nobody to crowd out.
@@ -185,11 +205,11 @@ public struct Board: Sendable {
     }
     public var upcomingMatches: [BoardItem] {
         let cricket = cricketMatches.filter { !$0.ended && !$0.inProgress(now) && $0.start > now.addingTimeInterval(-3600) }.map(BoardItem.cricket)
-        return balanced((cricket + footballNext.map(BoardItem.football)).sorted { $0.date < $1.date })
+        return balanced((cricket + footballNext.map(BoardItem.football) + gamesNext.map(BoardItem.game)).sorted { $0.date < $1.date })
     }
     public func results(_ limit: Int) -> [BoardItem] {
         let cricket = cricketMatches.filter { $0.ended && !$0.innings.isEmpty }.map(BoardItem.cricket)
-        return Array(balanced((cricket + footballResults.map(BoardItem.football)).sorted { $0.date > $1.date }).prefix(limit))
+        return Array(balanced((cricket + footballResults.map(BoardItem.football) + gameResults.map(BoardItem.game)).sorted { $0.date > $1.date }).prefix(limit))
     }
 }
 
@@ -198,6 +218,7 @@ extension BoardItem {
         switch self {
         case .cricket(let match): match.ended && !match.innings.isEmpty
         case .football(let score): score.isFinished && score.hasScore
+        case .game(let score): score.isFinished && score.game.hasScore
         case .session: false
         }
     }
@@ -218,6 +239,9 @@ extension BoardItem {
             let winner = key(String(status[..<won.lowerBound]))
             guard let side = match.teams.first(where: { key($0.name) == winner || key($0.short) == winner || ($0.name.hasSuffix(" Women") && key($0.short) == winner + "w") }) else { return nil }
             return team.isTeam(side.name) ? .win : .loss
+        case .game(let score):
+            guard let home = score.game.home.score, let away = score.game.away.score, score.game.has(team.id) else { return nil }
+            return (score.game.home.team == team.id) == (home > away) ? .win : .loss
         case .session: return nil
         }
     }

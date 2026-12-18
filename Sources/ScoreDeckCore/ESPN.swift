@@ -40,7 +40,7 @@ public struct ESPNProvider: Sendable {
         [start, start.addingTimeInterval(Calendar.utc.component(.hour, from: start) >= 12 ? 43200 : -43200)].map { day($0, in: "UTC") }
     }
     /// ESPN groups football by the date in New York.
-    static func day(_ date: Date, in zone: String = "America/New_York") -> String {
+    public static func day(_ date: Date, in zone: String = "America/New_York") -> String {
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: zone)!
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d%02d%02d", c.year!, c.month!, c.day!)

@@ -28,6 +28,13 @@ public struct AppData: Codable, Sendable {
     /// PitchAPI's live scores by match.
     public var pitchLive: [String: Cached<LiveFootball>]?
 
+    /// Basketball. Games by their id, and tables by the league's. All missing from data saved before version 2.3.
+    public var games: [String: Cached<Game>]?
+    public var gameTables: [String: Cached<[GameRow]>]?
+    public var gameCards: [String: Cached<GameCard>]?
+    /// When each month of fixtures was last read: "basketball/nba/202612".
+    public var gameLists: [String: Date]?
+
     public var f1Sessions: Cached<[F1Session]>?
     public var f1Season: Cached<JolpicaProvider.Season>?
     public var f1Drivers: Cached<[F1Driver]>?
@@ -131,6 +138,10 @@ public enum Job: Hashable, Sendable {
     case clubMatches(String), footballTable(String), leagueMatches, pitchRefs, pitchLive(String)
     /// A club's cup ties: from TheSportsDB, or from ESPN, which has them all.
     case cups(String), espnCups(String)
+    /// A league's games from ESPN, by month and, while some are on, by day. Then its table.
+    case gameMonth(String, String), gameDay(String, String), gameTable(String)
+    /// The same from BALLDONTLIE.
+    case keyedGames(String), keyedDay(String, String), keyedTable(String)
     case f1Sessions, f1Season, f1Drivers, f1Laps
     /// Scorecard or line-ups for one match, from ESPN.
     case card(String)
@@ -142,7 +153,7 @@ public enum Job: Hashable, Sendable {
     case news(NewsFeed)
 
     /// Jobs in the same lane run one after another, so no source gets a burst of requests.
-    public enum Lane: CaseIterable, Sendable { case espn, cricket, footballData, sportsDB, pitch, openF1, jolpica, news }
+    public enum Lane: CaseIterable, Sendable { case espn, cricket, footballData, sportsDB, pitch, ballDontLie, openF1, jolpica, news }
     public var lane: Lane {
         switch self {
         case .cricketSeries, .cricketTournaments, .seriesMatches, .cricketMatch, .cricketTable: .cricket
@@ -151,12 +162,13 @@ public enum Job: Hashable, Sendable {
         case .pitchRefs, .pitchLive: .pitch
         case .f1Sessions, .f1Drivers: .openF1
         case .f1Season, .f1Laps: .jolpica
-        case .card, .f1Live, .espnCups, .leagueTable: .espn
+        case .card, .f1Live, .espnCups, .leagueTable, .gameMonth, .gameDay, .gameTable: .espn
+        case .keyedGames, .keyedDay, .keyedTable: .ballDontLie
         case .news: .news
         }
     }
     public var provider: Provider? {
-        switch lane { case .cricket: .cricketData; case .footballData: .footballData; case .pitch: .pitchAPI; default: nil }
+        switch lane { case .cricket: .cricketData; case .footballData: .footballData; case .pitch: .pitchAPI; case .ballDontLie: .ballDontLie; default: nil }
     }
     /// The most hits this job can spend from CricketData's daily allowance.
     public var cricketCost: Int {
@@ -194,7 +206,14 @@ public enum RefreshRules {
         func place(_ covering: [Following]) -> Int? { covering.first(where: \.isClose).flatMap { first in data.follows.firstIndex { $0.id == first.id } } }
         let cricket = data.cricket(now).filter { $0.inWindow(now.addingTimeInterval(1800)) && !$0.atStumps }.compactMap { match in place(data.covering(match)).map { (match.id, $0, match.start) } }
         let football = data.allFootball.map(\.match).filter { $0.inWindow(now.addingTimeInterval(3600)) || $0.inWindow(now) }.compactMap { match in place(data.covering(match)).map { (match.id, $0, match.kickoff) } }
-        return (cricket + football).sorted { ($0.1, $0.2, $0.0) < ($1.1, $1.2, $1.0) }.map(\.0).filter { data.cricketCards?[$0]?.value.state != .over && data.footballCards?[$0]?.value.state != .over }
+        // The scores of a whole league come together, so only a followed team's game needs its own page.
+        let games = (data.games ?? [:]).values.map(\.value).filter { $0.source == .espn && ($0.inWindow(now.addingTimeInterval(900)) || $0.inWindow(now)) }.compactMap { game in place(data.covering(game).filter { $0.entry.kind == .team }).map { (game.id, $0, game.start) } }
+        return (cricket + football + games).sorted { ($0.1, $0.2, $0.0) < ($1.1, $1.2, $1.0) }.map(\.0).filter { data.cricketCards?[$0]?.value.state != .over && data.footballCards?[$0]?.value.state != .over }
+    }
+
+    /// Leagues with a game on, or starting within a quarter of an hour. ESPN's push connection has one topic for each.
+    public static func gameLeagues(_ data: AppData, now: Date) -> [String] {
+        data.gameLeagues.filter { league in (data.games ?? [:]).values.contains { $0.value.league == league && ($0.value.inWindow(now) || $0.value.inWindow(now.addingTimeInterval(900))) } }
     }
 
     /// The Formula 1 session worth following live. It can run well past its planned end.
@@ -206,7 +225,7 @@ public enum RefreshRules {
     /// - Parameters:
     ///   - espn: whether the user allows ESPN's feed.
     ///   - news: whether someone could be reading the headlines now.
-    ///   - failing: matches ESPN could not supply, so the slower source must cover them.
+    ///   - failing: matches and leagues ESPN could not supply, so the slower source must cover them.
     public static func due(_ data: AppData, now: Date, espn: Bool = false, news: Bool = false, failing: Set<String> = []) -> [Job] {
         var jobs: [Job] = []
         func stale(_ fetched: Date?, _ interval: TimeInterval) -> Bool { fetched.map { now.timeIntervalSince($0) >= interval } ?? true }
@@ -215,8 +234,8 @@ public enum RefreshRules {
         // ESPN. The push connection keeps these fresh, so this only runs at the start and when it drops.
         if espn {
             for (place, id) in followed(data, now: now).enumerated() {
-                let state = data.cricketCards?[id]?.value.state ?? data.footballCards?[id]?.value.state
-                if stale(data.cricketCards?[id]?.fetchedAt ?? data.footballCards?[id]?.fetchedAt, state == .before || place >= closely ? 300 : 30) { jobs.append(.card(id)) }
+                let state = data.cricketCards?[id]?.value.state ?? data.footballCards?[id]?.value.state ?? data.gameCards?[id]?.value.state
+                if stale(data.cricketCards?[id]?.fetchedAt ?? data.footballCards?[id]?.fetchedAt ?? data.gameCards?[id]?.fetchedAt, state == .before || place >= closely ? 300 : 30) { jobs.append(.card(id)) }
             }
         }
         if espn, f1On(data, now: now) != nil, stale(data.f1Live?.fetchedAt, 14) { jobs.append(.f1Live) }
@@ -273,6 +292,25 @@ public enum RefreshRules {
             guard let match = football.first(where: { $0.id == id }), match.inWindow(now), data.pitchRef(for: match) != nil else { continue }
             let live = data.pitchLive?[id]
             if live?.value.status != "finished", stale(live?.fetchedAt, 30) { jobs.append(.pitchLive(id)) }
+        }
+
+        // Basketball
+        for league in data.gameLeagues {
+            let games = (data.games ?? [:]).values.filter { $0.value.league == league }
+            /// Days with a game on, and how long ago the scores on them were read.
+            let on = Dictionary(grouping: games.filter { $0.value.inWindow(now) }) { $0.value.day }.mapValues { $0.map(\.fetchedAt).min() }
+            let table = data.gameTables?[league]?.fetchedAt
+            if espn {
+                for month in Set([-7, 0, 21].map { ESPNProvider.day(now.addingTimeInterval($0 * day)).prefix(6) }).sorted() where stale(data.gameLists?["\(league)/\(month)"], 6 * hour) { jobs.append(.gameMonth(league, String(month))) }
+                for (date, fetched) in on.sorted(by: { $0.key < $1.key }) where stale(fetched, 25) { jobs.append(.gameDay(league, date)) }
+                if stale(table, on.isEmpty ? 3 * hour : hour) { jobs.append(.gameTable(league)) }
+            }
+            if !espn || failing.contains(league) {
+                if stale(data.gameLists?["\(league)/keyed"], 6 * hour) { jobs.append(.keyedGames(league)) }
+                for (date, fetched) in on.sorted(by: { $0.key < $1.key }) where stale(fetched, 60) { jobs.append(.keyedDay(league, date)) }
+                // Five pages or more, so only now and then.
+                if stale(table, 12 * hour) { jobs.append(.keyedTable(league)) }
+            }
         }
 
         // News
