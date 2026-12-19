@@ -3,7 +3,16 @@
 `scripts/release.sh` makes the files. You check them and upload them. Nothing is sent anywhere by the script.
 
 ## 1. Set the version
-In `scripts/build-app.sh`, change `VERSION` (for example `2.1.0`) and raise `BUILD` by one. In `README.md`, update the version badge at the top and add a row to **What's new**. Commit, with the message starting `v2.01.0:`.
+In `scripts/build-app.sh`, change `VERSION` (for example `2.1.0`) and raise `BUILD` by one. In `README.md`, update the version badge at the top and add a row to **What's new**.
+
+Check these as well, because they are easy to forget:
+
+- A new service: its key in `.env.example`, and a row in **Free keys**, **Data sources** and [NOTICE.md](../NOTICE.md).
+- A new sport: the first line and banner of the README, and the description and topics of the GitHub repository.
+- A changed page: its pictures in `docs/images`. `--render-readme folder` draws most of them.
+- The reasons, in [DESIGN.md](DESIGN.md).
+
+Commit, with the message starting `v2.01.0:`.
 
 ## 2. Make the files
 ```bash

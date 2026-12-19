@@ -39,7 +39,7 @@ Names of teams, leagues, players, broadcasters and events are used only to say w
 Apple, Mac, macOS, SwiftUI and Xcode are trademarks of Apple Inc.
 
 ## Using the services
-Each person uses the services directly, with their own keys, and is responsible for following their terms. Most allow only personal, non-commercial use, so the right to use this code commercially does not give a right to use their data that way. ESPN's terms do not allow automated access at all, so ScoreDeck contacts ESPN only if the person using it turns that on. See [Data sources](README.md#data-sources-and-their-rules).
+Each person uses the services directly, with their own keys, and is responsible for following their terms. Most allow only personal, non-commercial use, so the right to use this code commercially does not give a right to use their data that way. ESPN's terms do not allow automated access at all, so ScoreDeck contacts ESPN only if the person using it turns that on. See [Data sources](README.md#data-sources).
 
 ## Asking for a change
 If something here belongs to you and you want it changed or removed, please open an issue.

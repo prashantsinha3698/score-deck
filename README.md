@@ -2,14 +2,14 @@
 
 <p><img src="docs/images/hero.png" alt="ScoreDeck on a Mac: the live score in the menu bar, a goal opening from the notch, the main window and a desktop widget"></p>
 
-**A free, open source Mac scoreboard for the teams you follow.**<br>
+**A free, open source Mac scoreboard for cricket, football, basketball and Formula 1.**<br>
 The live score in your menu bar, big moments at the notch, and widgets on your desktop.
 
 <p><a href="../../releases/latest"><img src="docs/images/download.svg" width="220" alt="Download for Mac"></a></p>
 <p><sub>For macOS 15 Sequoia or later.</sub></p>
 
 <p>
-<img src="https://img.shields.io/badge/version-2.3.0-6A3FC8?style=for-the-badge" alt="Version 2.3.0">
+<img src="https://img.shields.io/badge/version-2.3.1-6A3FC8?style=for-the-badge" alt="Version 2.3.1">
 <img src="https://img.shields.io/badge/macOS-15%2B-2A1745?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 15 or later">
 <img src="https://img.shields.io/badge/Swift-6.2-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6.2">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-1F7A52?style=for-the-badge&logo=gnu&logoColor=white" alt="Licence: GPL-3.0"></a>
@@ -87,6 +87,8 @@ If you quit halfway, it carries on from the same step. You can skip the keys and
 
 Sign up for your own: the services do not allow sharing a key. Add or change them in Settings (Command-comma), **Keys**. **Save and test** says whether a key works, and a refused key never replaces a good one. You can also fill in a copy of [.env.example](.env.example) and import it there.
 
+Everything else works without a key: Formula 1, news, badges, and the photos and managers in line-ups.
+
 ## Features
 
 <p><img src="docs/images/tour.gif" width="100%" alt="A tour of the pages: Overview, a scorecard, a team, tables, Formula 1 and news, by day and by night"></p>
@@ -97,7 +99,7 @@ Sign up for your own: the services do not allow sharing a key. Add or change the
 
 <p><img src="docs/images/notch-cricket.gif" width="100%" alt="A four, a hundred, five wickets and a win at the notch"></p>
 
-Every ball of the over, both batters and the bowler, full scorecards, player figures and tables, for 15 national sides and leagues from the IPL to The Hundred.
+Every ball of the over, both batters and the bowler, full scorecards, player figures and tables, for 15 national sides and leagues from the IPL to The Hundred. An umpire signals each four, six, wide and wicket.
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scorecard-dark.png"><img src="docs/images/scorecard-light.png" alt="A scorecard during a one-day match"></picture></p>
 
@@ -105,7 +107,11 @@ Every ball of the over, both batters and the bowler, full scorecards, player fig
 
 <p><img src="docs/images/notch-football.gif" width="100%" alt="A goal, a saved penalty, a yellow card and a substitution at the notch"></p>
 
-Live scores, line-ups, statistics, tables, recent form and a countdown to the next match, for 176 clubs and 10 competitions.
+Live scores, statistics, tables, recent form and a countdown to the next match, for 176 clubs and 10 competitions.
+
+**Line-ups** show each player's photo, shirt number and position, the goals and substitutions, the bench, and who was in charge. Click a player for their figures. Anyone without a free photo gets a shirt in their club's colour.
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/lineups-dark.png"><img src="docs/images/lineups-light.png" alt="Both line-ups with shirt numbers, positions, goals and managers. The app also shows photos"></picture></p>
 
 | | |
 |---|---|
@@ -132,12 +138,12 @@ The lights go out and the cars race around the next circuit, the last race ends 
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/race-dark.png"><img src="docs/images/race-light.png" alt="The next race weekend, with cars racing around a map of the circuit"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/f1-dark.png"><img src="docs/images/f1-light.png" alt="The drivers' standings, drawn as a race between their cars"></picture> |
 
 > [!NOTE]
-> The Formula 1 moments have not been tried during a real race yet. The first chance is the opening weekend in March 2027.
+> The notch moments for Formula 1 and the NBA have not been tried during a real race or NBA game yet. If one looks wrong, please open an issue.
 
 ### <img src="docs/images/icons/menubar.svg" width="26" alt=""> Menu bar
 
 <table><tr>
-<td width="46%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/menubar-dark.png"><img src="docs/images/menubar-light.png" alt="The panel under the menu bar item, with a cricket and a football match being played"></picture></td>
+<td width="46%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/menubar-dark.png"><img src="docs/images/menubar-light.png" alt="The panel under the menu bar item, with a live cricket match and what comes next"></picture></td>
 <td valign="top"><b>One click shows everything that is on.</b><br><br>The panel has each live match with its batters or scorers, then what is next in every sport.<br><br>Quit closes the window and the Dock icon, but ScoreDeck stays here and keeps following matches. To stop it fully, click the power button in the panel.<br><br>To change that, turn off <b>Keep running in the background after Quit</b> in Settings, <b>General</b>. <b>Open at login</b> is there too.</td>
 </tr></table>
 
@@ -167,7 +173,7 @@ Settings, **Notch** lets you choose which appear, and preview each animation.
 
 ### <img src="docs/images/icons/widgets.svg" width="26" alt=""> Desktop widgets
 
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widgets-dark.png"><img src="docs/images/widgets-light.png" alt="Small, medium and large widgets with a cricket and a football match being played"></picture></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widgets-dark.png"><img src="docs/images/widgets-light.png" alt="Small, medium and large widgets with a live cricket match, the next fixtures and the latest result"></picture></p>
 
 Open ScoreDeck once. Then Control-click the desktop, choose **Edit Widgets**, and search for ScoreDeck. To change a widget, Control-click it and choose **Edit**:
 
@@ -234,10 +240,11 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 
 | Version | What changed |
 |---|---|
-| <img src="https://img.shields.io/badge/2.3.0-latest-6A3FC8?style=flat-square" alt="2.3.0, latest"> | Basketball: every NBA team, with live scores, box scores, tables, notch moments and widgets. Formula 1 circuits with racing cars and a podium. Photos and managers in football line-ups, and an umpire who moves |
+| <img src="https://img.shields.io/badge/2.3.1-latest-6A3FC8?style=flat-square" alt="2.3.1, latest"> | The racing Formula 1 cars take less work to draw. A new banner and pictures here, and an `.env.example` with every key |
+| <img src="https://img.shields.io/badge/2.3.0-basketball-DB2158?style=flat-square" alt="2.3.0"> | **Basketball:** every NBA team, with live scores, box scores, tables, notch moments and widgets.<br>**Formula 1:** cars race around the real circuit, the last race has a podium, and the standings are a race.<br>**Football:** photos, shirt numbers and managers in line-ups.<br>**Cricket:** the umpire moves |
 | <img src="https://img.shields.io/badge/2.2.0-Sequoia-2D6BD0?style=flat-square" alt="2.2.0"> | Runs on macOS 15 Sequoia as well as macOS 26 |
 | <img src="https://img.shields.io/badge/2.1.4-fix-1F7A52?style=flat-square" alt="2.1.4"> | Widgets keep updating after the app is updated, and follow live matches once a minute instead of every ten. Formula 1 widgets show the top three and the lap |
-| <img src="https://img.shields.io/badge/2.1.3-icon-2D6BD0?style=flat-square" alt="2.1.3"> | A new icon: a scoreboard with all three sports |
+| <img src="https://img.shields.io/badge/2.1.3-icon-2D6BD0?style=flat-square" alt="2.1.3"> | A new icon: a scoreboard |
 | <img src="https://img.shields.io/badge/2.1.1-fix-1F7A52?style=flat-square" alt="2.1.1"> | A button that asks macOS for notifications, with a green tick when it is allowed |
 | <img src="https://img.shields.io/badge/2.1.0-feature-DB2158?style=flat-square" alt="2.1.0"> | A step-by-step welcome and a tour of the window |
 | <img src="https://img.shields.io/badge/2.0.0-first-B86A00?style=flat-square" alt="2.0.0, the first release"> | Open source, with news and transfer stories |
@@ -296,6 +303,7 @@ If you represent one of these services and want something changed, please open a
 - No accounts, analytics, ads or tracking. The people who made ScoreDeck receive nothing.
 - Your keys are stored in your Mac's Keychain. Each is sent only to the service it belongs to.
 - Scores are saved in `~/Library/Application Support/ScoreDeck`, and pictures in `~/Library/Caches/ScoreDeck`.
+- Photos of players are asked for only when you open a match. Your Mac finds the face in each one by itself.
 - The services you use, and the host of the flags (jsDelivr), can see your Mac's internet address, as with any website.
 - Widgets never use the internet.
 
@@ -392,7 +400,7 @@ In debug builds, `--demo-moments`, `--render-cards folder`, `--render-notch fold
 
 The widgets need no Apple developer team. `scripts/build-app.sh` puts them inside the app and signs them with `Resources/ScoreDeckWidget.entitlements`. To preview them, open `/System/Library/CoreServices/WidgetKit Simulator.app` and choose ScoreDeck.
 
-Every club's numbers in each service are in `Sources/ScoreDeckCore/CatalogueClubs.swift`. Run `scripts/catalogue.py` each August, when clubs go up and down, and check the pairs it prints. Cricket teams and leagues are in `Catalogue.swift`.
+Every club's numbers in each service are in `Sources/ScoreDeckCore/CatalogueClubs.swift`. Run `scripts/catalogue.py` each August, when clubs go up and down, and check the pairs it prints. Then run `scripts/managers.py`, which matches the clubs to Wikidata for their managers. Cricket teams and leagues are in `Catalogue.swift`.
 
 `--env-file path` loads keys for one run without touching the Keychain. `--import-env path` saves them to it. See `docs/DESIGN.md` for the design.
 

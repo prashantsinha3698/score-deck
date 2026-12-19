@@ -40,6 +40,13 @@ import UniformTypeIdentifiers
             let panel = OffScreenWindow(MenuBarPanel().environment(store).fixedSize().background(Color(nsColor: .windowBackgroundColor)).clipShape(.rect(cornerRadius: 14)), size: nil)
             try? await Task.sleep(for: .seconds(1))
             panel.save(folder.appending(path: "menubar-\(look).png"))
+            if let (id, card) = store.data.footballCards?.first(where: { $0.value.value.home.id == "86" && !$0.value.value.home.players.isEmpty }), let match = store.data.footballMatch(id) {
+                // Both teams up to the manager. The bench is left out.
+                let sides = HStack(alignment: .top, spacing: 16) { Lineup(side: card.value.home, kickoff: match.kickoff); Lineup(side: card.value.away, kickoff: match.kickoff) }
+                let lineups = OffScreenWindow(sides.environment(store).frame(width: 820, height: 606, alignment: .top).clipped().padding([.horizontal, .top], 20).background(Theme.background).clipShape(.rect(cornerRadius: 14)), size: nil)
+                try? await Task.sleep(for: .seconds(2))
+                lineups.save(folder.appending(path: "lineups-\(look).png"))
+            }
         }
         for key in ["screen", "footballTab", "basketballTab", "f1Tab", "newsTab"] { UserDefaults.standard.removeObject(forKey: key) }
         NSApp.appearance = NSAppearance(named: .aqua)
@@ -49,7 +56,7 @@ import UniformTypeIdentifiers
             try? await Task.sleep(for: .seconds(1.5))
             other.save(folder.appending(path: name))
         }
-        tourFilm(folder.appending(path: "tour.gif"), ["overview-light", "scorecard-light", "team-light", "table-light", "f1-light", "news-light", "overview-dark"].map { folder.appending(path: $0 + ".png") })
+        tourFilm(folder.appending(path: "tour.gif"), ["overview-light", "scorecard-light", "team-light", "table-light", "game-light", "race-light", "news-light", "overview-dark"].map { folder.appending(path: $0 + ".png") })
         for (name, moments) in [("notch", ["Six", "Bowled", "Goal", "Red card", "Race start", "Hundred"]), ("notch-cricket", ["Four", "Hundred", "Five wickets", "Win"]), ("notch-football", ["Goal", "Penalty saved", "Yellow card", "Substitution"]), ("notch-basketball", ["Lead change", "50 points", "Close finish", "Final score"]), ("notch-f1", ["Race start", "New leader", "Pole position", "Race winner"])] {
             notchFilm(folder.appending(path: name + ".gif"), moments)
         }

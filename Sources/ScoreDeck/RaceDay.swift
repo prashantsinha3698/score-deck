@@ -20,7 +20,7 @@ struct TrackView: View {
     }
     var body: some View {
         Button { go() } label: {
-            TimelineView(.animation(paused: started == nil || isOver)) { context in
+            TimelineView(.animation(minimumInterval: 1 / 40, paused: started == nil || isOver)) { context in
                 let time = started.map { isOver ? Self.wait + Self.race : context.date.timeIntervalSince($0) } ?? 0
                 VStack(spacing: 14) {
                     Lights(lit: time < 2.7 ? min(5, Int(time / 0.5)) : time < Self.wait ? 5 : 0)
@@ -158,7 +158,7 @@ private struct Streamers: View {
     let since: Date
     let colours: [String]
     var body: some View {
-        TimelineView(.animation) { context in
+        TimelineView(.animation(minimumInterval: 1 / 40)) { context in
             Canvas { canvas, size in
                 let time = context.date.timeIntervalSince(since)
                 for piece in 0..<70 {

@@ -264,3 +264,5 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - **Asked rarely.** Only when a match is opened. Photos are kept for a month and managers for a day. No key is needed.
 - **Formula 1.** The real outline of 40 circuits is built in. Five lights go out, six cars in the colours of the championship leaders race two laps, slower in corners, and then everything stops, so the page costs nothing while it is left open. A click starts it again. The last race has a podium, and the standings are cars on their way to the title. With Reduce Motion on, nothing moves.
 - **The umpire** signals four and then six when a page opens, and again when the pointer is over them. Each signal has its own movement.
+
+**2.3.1, tidying up.** The README, its pictures and the `.env.example` had fallen behind 2.3: the banner named three sports, and nothing showed the line-ups. The circuit is now drawn 40 times a second, not as often as the screen can, which looks the same and takes less work.
