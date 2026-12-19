@@ -460,9 +460,9 @@ struct FormulaOneScreen: View {
             switch tab {
             case .race:
                 if let weekend = store.nextWeekend { Card { WeekendView(weekend: weekend) } } else { EmptyNote(text: "The next race weekend has not been announced yet.") }
-                if let race = season?.lastRace { Section(title: "Last race: \(race.name)", note: When.day(race.date, now: store.now)) { RaceTable(race: race) } }
+                if let race = season?.lastRace { Section(title: "Last race: \(race.name)", note: When.day(race.date, now: store.now)) { Podium(race: race); RaceTable(race: race) } }
             case .drivers, .teams:
-                if let season { Section(title: "\(season.drivers.season) \(tab == .drivers ? "drivers" : "constructors")", note: "After round \(season.drivers.round)") { StandingsTable(rows: tab == .drivers ? season.drivers.rows : season.constructors.rows) } }
+                if let season { Section(title: "\(season.drivers.season) \(tab == .drivers ? "drivers" : "constructors")", note: "After round \(season.drivers.round)") { TitleRace(rows: tab == .drivers ? season.drivers.rows : season.constructors.rows, isTeams: tab == .teams).id(tab); StandingsTable(rows: tab == .drivers ? season.drivers.rows : season.constructors.rows) } }
                 else { EmptyNote(text: "The standings have not loaded yet.") }
             case .calendar: calendar
             }
@@ -479,7 +479,8 @@ struct FormulaOneScreen: View {
                     TeamBadge(badge: Badge(country: weekend.country), short: weekend.country, size: 30)
                     VStack(alignment: .leading, spacing: 1) { Text(weekend.name).fontWeight(.medium); Text(weekend.circuit).font(.caption).foregroundStyle(.secondary) }
                     Spacer()
-                    Text(When.day(weekend.sessions.last(where: \.isRace)?.start ?? weekend.start, now: store.now)).foregroundStyle(.secondary).monospacedDigit()
+                    if let circuit = Circuit.named(weekend.circuit) { TrackOutline(circuit: circuit).frame(width: 46, height: 30) }
+                    Text(When.day(weekend.sessions.last(where: \.isRace)?.start ?? weekend.start, now: store.now)).foregroundStyle(.secondary).monospacedDigit().frame(minWidth: 84, alignment: .trailing)
                 } content: { SessionList(weekend: weekend) }
             }
         }
@@ -499,31 +500,6 @@ struct SessionList: View {
                 }
                 .opacity(session.end < store.now ? 0.5 : 1)
             }
-        }
-    }
-}
-
-struct WeekendView: View {
-    @Environment(Store.self) private var store
-    let weekend: F1Weekend
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 14) {
-                TeamBadge(badge: Flags.url(weekend.country).map(Badge.flag) ?? .none, short: weekend.country, size: 46)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(weekend.name).font(.title2.weight(.semibold))
-                    Text([weekend.circuit, weekend.country].filter { !$0.isEmpty }.joined(separator: ", ")).foregroundStyle(.secondary)
-                }
-                Spacer()
-                if let next = weekend.sessions.first(where: { $0.start > store.now }) {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(When.until(next.start, now: store.now)).font(.title2.weight(.semibold)).monospacedDigit()
-                        Text("to \(next.name)").foregroundStyle(.secondary)
-                    }
-                }
-            }
-            Divider()
-            SessionList(weekend: weekend)
         }
     }
 }

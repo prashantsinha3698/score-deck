@@ -26,8 +26,20 @@ package enum Signal: Hashable {
         case .legBye: (166, 97)
         }
     }
-    var waves: Bool { self == .four }
     var smiles: Bool { self == .six || self == .four }
+    /// How far both arms move, in turn, while the signal is given. Every list ends where it began.
+    var moves: [(left: Double, right: Double)] {
+        switch self {
+        case .ready: [(0, 0)]
+        case .four: [(0, 0), (0, -34), (0, 14), (0, -34), (0, 14), (0, 0)]
+        case .six: [(0, 0), (20, 20), (0, 0), (20, 20), (0, 0)]
+        case .out: [(0, 0), (0, 70), (0, 0), (0, 14), (0, 0)]
+        case .wide: [(0, 0), (52, 52), (-8, -8), (0, 0)]
+        case .noBall: [(0, 0), (0, 52), (0, -8), (0, 0)]
+        case .bye: [(0, 0), (0, -14), (0, 14), (0, -14), (0, 0)]
+        case .legBye: [(0, 0), (0, -22), (0, 4), (0, -22), (0, 0)]
+        }
+    }
 }
 
 /// The cricket umpire, giving the signal for the last ball.
@@ -36,16 +48,30 @@ package struct Umpire: View {
     /// Changes with each ball, so two fours in a row are both signalled.
     var trigger: Int = 0
     var height: CGFloat = 56
+    /// Says hello with a four and then a six. Only where there is no ball to signal.
+    var greets = false
+    @State private var shown = 0
     @Environment(\.accessibilityReduceMotion) private var still
-    package init(signal: Signal, trigger: Int = 0, height: CGFloat = 56) { self.signal = signal; self.trigger = trigger; self.height = height }
+    package init(signal: Signal, trigger: Int = 0, height: CGFloat = 56, greets: Bool = false) { self.signal = signal; self.trigger = trigger; self.height = height; self.greets = greets }
+    /// Where the arms go, in turn.
+    private var routine: [(left: Double, right: Double)] {
+        if greets && signal == .ready {
+            let four = Signal.four.arms, six = Signal.six.arms, rest = Signal.ready.arms
+            return [rest, four] + Signal.four.moves.dropFirst().map { (four.left + $0.left, four.right + $0.right) } + [six] + Signal.six.moves.dropFirst().map { (six.left + $0.left, six.right + $0.right) } + [rest]
+        }
+        return signal.moves.map { (signal.arms.left + $0.left, signal.arms.right + $0.right) }
+    }
     package var body: some View {
+        let routine = routine
         Group {
-            if signal.waves && !still {
-                figure(signal.arms).phaseAnimator([0.0, -34, 14, -34, 0], trigger: trigger) { _, sway in
-                    figure((signal.arms.left, signal.arms.right + sway))
-                } animation: { _ in .easeInOut(duration: 0.22) }
+            if routine.count > 1 && !still {
+                figure(signal.arms).phaseAnimator(routine.indices, trigger: [trigger, shown, signal.hashValue]) { _, step in
+                    // The list is shorter when the signal has just changed.
+                    figure(routine[min(step, routine.count - 1)])
+                } animation: { _ in .easeInOut(duration: 0.24) }
             } else { figure(signal.arms) }
         }
+        .onAppear { shown += 1 }
         .animation(still ? nil : .spring(duration: 0.5, bounce: 0.4), value: signal)
         .frame(width: height * 1.5, height: height)
         .accessibilityHidden(true)
@@ -55,7 +81,7 @@ package struct Umpire: View {
             if signal == .legBye { Knee().fill(Theme.plum).transition(.move(edge: .bottom)) }
             Coat(left: arms.left, right: arms.right).fill(Theme.cream)
             Skin(left: arms.left, right: arms.right, finger: signal == .out).fill(Theme.marigold)
-            Features(smiles: signal.smiles).fill(Theme.plum)
+            Features(smiles: signal.smiles || greets).fill(Theme.plum)
             Hat().fill(Theme.cream)
             Band().fill(Theme.plum)
         }
@@ -135,17 +161,21 @@ package struct Official: View {
     var height: CGFloat = 60
     /// Only the umpire gives signals.
     var signal = Signal.ready
+    /// Goes up when the pointer arrives, which plays the official's movement again.
+    @State private var plays = 0
     package init(_ sport: Sport, height: CGFloat = 60, signal: Signal = .ready) { self.sport = sport; self.height = height; self.signal = signal }
     package var body: some View {
         Group {
             switch sport {
-            case .cricket: Umpire(signal: signal, height: height)
+            case .cricket: Umpire(signal: signal, height: height, greets: true)
             case .football: Referee(height: height)
             case .basketball: Starter(height: height)
             case .formula1: Marshal(height: height)
             }
         }
+        .id(plays)
         .padding(.top, height * 0.13).background(backdrop.gradient, in: .rect(cornerRadius: height * 0.2)).clipShape(.rect(cornerRadius: height * 0.2)).accessibilityHidden(true)
+            .onHover { if $0 { plays += 1 } }
     }
     private var backdrop: Color { switch sport { case .cricket: Theme.pink; case .football: Color(hex: "2F9E6A"); case .basketball: Color(hex: "3B7DD8"); case .formula1: Color(hex: "7C4DE0") } }
 }

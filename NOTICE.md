@@ -15,8 +15,23 @@ ScoreDeck downloads these to your Mac when they are needed. None of them is part
 | Scores, fixtures, tables and figures | The services they come from, under their own terms |
 | Jolpica's Formula 1 data | Jolpica and its contributors, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | Headlines and links | The Guardian, ESPN and ESPNcricinfo |
-| Club crests, team and league logos, player and driver photos | Their owners |
+| Photos of footballers, cricketers and managers from Wikimedia Commons | Their photographers, under free licences. Click a person to see both |
+| Managers and links between sources | [Wikidata](https://www.wikidata.org), public domain (CC0) |
+| Club crests, team and league logos, other player and driver photos | Their owners |
 | Flags | [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) and [flag-icons](https://github.com/lipis/flag-icons), MIT licence |
+
+## What is included from others
+The outlines of the Formula 1 circuits come from [f1-circuits](https://github.com/bacinger/f1-circuits), under the MIT licence:
+
+> Copyright (c) 2019-2025 Tomislav Bacinger
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The names of football clubs are matched to Wikidata with a list made from Wikidata, which is in the public domain.
 
 ## Names
 Names of teams, leagues, players, broadcasters and events are used only to say what a score or story is about. They may be trademarks of their owners. ScoreDeck is not affiliated with, endorsed by or sponsored by any of them, including Formula 1, the FIA, the BCCI, the ICC, the IPL, UEFA, FIFA, any club, The Guardian, ESPN or Disney.

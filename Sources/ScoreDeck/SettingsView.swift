@@ -193,6 +193,7 @@ struct KeySettings: View {
                 LabeledContent("TheSportsDB", value: "IPL badges, and cups while ESPN is off")
                 LabeledContent("OpenF1", value: "Formula 1 schedule and drivers")
                 LabeledContent("Jolpica", value: "Formula 1 results and standings")
+                LabeledContent("Wikidata and Wikimedia Commons", value: "Photos of players, and managers")
             } header: { Text("No key needed") }
         }
         .formStyle(.grouped)
@@ -341,6 +342,9 @@ struct SourceSettings: View {
             row("TheSportsDB", "Cricket and basketball badges, and cup fixtures while ESPN is off.", .sportsDB, store.data.cupMatches.values.map(\.fetchedAt).max())
             row("OpenF1", "Race weekend schedule and driver photos.", .openF1, store.data.f1Sessions?.fetchedAt)
             row("Jolpica", "F1 results and standings.", .jolpica, store.data.f1Season?.fetchedAt)
+            LabeledContent {
+                Text(([store.data.faces?.values.map(\.fetchedAt).max(), store.data.managers?.values.map(\.fetchedAt).max()].compactMap { $0 }.max()).map { When.ago($0, now: store.now) } ?? "No data yet")
+            } label: { Text("Wikidata and Wikimedia Commons"); Text("Managers, and photos of players that people have shared freely. Asked when you open a match.") }
             Text("Football data provided by the Football-Data.org API. ScoreDeck is not affiliated with any league, team or Formula 1.").font(.caption).foregroundStyle(.secondary)
         }
         .formStyle(.grouped)

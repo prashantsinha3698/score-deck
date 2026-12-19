@@ -45,6 +45,9 @@ public struct AppData: Codable, Sendable {
     public var espnRefs: [String: ESPNRef]?
     public var cricketCards: [String: Cached<CricketCard>]?
     public var footballCards: [String: Cached<FootballCard>]?
+    /// Photos ESPN does not have, by sport and player: "football/231388". Then managers, by ESPN's number for the club.
+    public var faces: [String: Cached<Face>]?
+    public var managers: [String: Cached<[Manager]>]?
     /// Headlines by feed. Nil when news is off.
     public var news: [String: Cached<[Story]>]?
     /// A copy of the ESPN switch. Nil means on.

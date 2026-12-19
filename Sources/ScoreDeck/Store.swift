@@ -110,6 +110,7 @@ final class Store {
         didSet { UserDefaults.standard.set(favouriteDriver, forKey: "favouriteDriver") }
     }
     @ObservationIgnored private var f1Watch = F1Watch()
+    @ObservationIgnored private var findingFaces: Set<String> = []
     /// Also remind with a macOS notification, which works when ScoreDeck is closed.
     var notifies = UserDefaults.standard.bool(forKey: "notifies") {
         didSet { UserDefaults.standard.set(notifies, forKey: "notifies"); planNotifications() }
@@ -569,6 +570,45 @@ final class Store {
         } catch {
             cardProblems[id] = error as? FetchError ?? .badData
             throw error
+        }
+    }
+    func face(_ key: String) -> Face? { data.faces?[key]?.value }
+    func manager(_ club: String, on date: Date) -> Manager? { data.managers?[club].flatMap { Manager.inCharge($0.value, on: date) } }
+    /// Looks up photos and managers for a match that someone has opened. They are kept for a month, and a photo nobody has shared yet is looked for again after a week.
+    func findFaces(_ id: String) async {
+        guard findingFaces.insert(id).inserted else { return }
+        defer { findingFaces.remove(id) }
+        let provider = FaceProvider(http: http)
+        func due(_ sport: String, _ ids: [String]) -> [String] {
+            ids.filter { id in data.faces?["\(sport)/\(id)"].map { $0.age(.now) > ($0.value.photo == nil ? 7 : 30) * 86400 } ?? true }
+        }
+        func keep(_ sport: String, _ found: [String: Face]) {
+            let fresh = Dictionary(uniqueKeysWithValues: found.map { ("\(sport)/\($0.key)", Cached($0.value, at: .now)) })
+            data.faces = (data.faces ?? [:]).filter { $0.value.age(.now) < 60 * 86400 }.merging(fresh) { $1 }
+            unsaved = true
+        }
+        if let card = data.cricketCards?[id]?.value {
+            let ids = due("cricket", card.squad.filter { $0.photo == nil }.map(\.id))
+            guard !ids.isEmpty, let found = try? await provider.faces(ids, in: .cricket) else { return }
+            keep("cricket", found.merging(ids.filter { found[$0] == nil }.map { ($0, Face()) }) { $1 })
+        } else if let card = data.footballCards?[id]?.value {
+            let clubs = [card.home.id, card.away.id].filter { data.managers?[$0].map { $0.age(.now) > 86400 } ?? true }
+            if !clubs.isEmpty, let found = try? await provider.managers(clubs) {
+                data.managers = (data.managers ?? [:]).merging(clubs.map { ($0, Cached(found[$0] ?? [], at: .now)) }) { $1 }
+                unsaved = true
+            }
+            let players = card.home.players + card.away.players, ids = due("football", players.filter { $0.photo == nil }.map(\.id))
+            guard !ids.isEmpty, let found = try? await provider.faces(ids, in: .football) else { return }
+            keep("football", found)
+            // Wikidata does not have every player's ESPN number, but it has their birthday, and so does ESPN.
+            let rest = players.filter { ids.contains($0.id) && found[$0.id] == nil }
+            guard !rest.isEmpty, let ref = data.espnRefs?[id] else { return }
+            var born: [String: String] = [:]
+            for side in [card.home, card.away] where rest.contains(where: side.players.contains) {
+                guard let days = try? await ESPNProvider(http: http).birthdays(team: side.id, in: ref) else { return }
+                born.merge(days) { $1 }
+            }
+            if let found = try? await provider.footballers(rest.map { .init(id: $0.id, name: $0.name, born: born[$0.id] ?? "") }) { keep("football", found) }
         }
     }
     /// Career figures use CricketData's daily allowance, so they load only when asked for and are kept.

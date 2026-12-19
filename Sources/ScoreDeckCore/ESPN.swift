@@ -30,6 +30,15 @@ public struct ESPNProvider: Sendable {
         guard id.allSatisfy(\.isNumber), let url = URL(string: "https://site.web.api.espn.com/apis/common/v3/sports/cricket/athletes/\(id)") else { return nil }
         return Self.parseBirthday(try JSON(await http.get(url, headers: [:])))
     }
+    /// Every squad member's birthday as "2003-03-23", by player. A club is listed only under its own league.
+    public func birthdays(team id: String, in ref: ESPNRef) async throws -> [String: String] {
+        let league = Catalogue.club(espn: id)?.league.flatMap { Publishers.espn[$0] } ?? ref.league
+        guard league != "all", let url = URL(string: "\(Self.site)soccer/\(league)/teams/\(id)/roster") else { return [:] }
+        return Self.parseBirthdays(try JSON(await http.get(url, headers: [:])))
+    }
+    static func parseBirthdays(_ root: JSON) -> [String: String] {
+        Dictionary(root["athletes"].array.compactMap { row in row["id"].string.flatMap { id in row["dateOfBirth"].string.map { (id, String($0.prefix(10))) } } }, uniquingKeysWith: { $1 })
+    }
     /// Written as day/month/year.
     static func parseBirthday(_ root: JSON) -> DateComponents? {
         let parts = (root["athlete"]["displayDOB"].string ?? "").split(separator: "/").compactMap { Int($0) }
@@ -254,7 +263,7 @@ public struct ESPNProvider: Sendable {
             }
             let players = roster["roster"].array.compactMap { row -> FootballCard.Player? in
                 guard let id = row["athlete"]["id"].string, let name = row["athlete"]["displayName"].string else { return nil }
-                return .init(id: id, name: name, number: row["jersey"].string ?? "", position: row["position"]["abbreviation"].string ?? "", starter: row["starter"].bool, cameOn: row["subbedIn"].bool, wentOff: row["subbedOut"].bool, figures: table(row["stats"]))
+                return .init(id: id, name: name, photo: photo(row["athlete"]), number: row["jersey"].string ?? "", position: row["position"]["abbreviation"].string ?? "", starter: row["starter"].bool, cameOn: row["subbedIn"].bool, wentOff: row["subbedOut"].bool, figures: table(row["stats"]))
             }
             return .init(id: id, name: team["team"]["displayName"].string ?? "", colour: team["team"]["color"].string ?? box["team"]["color"].string ?? "", score: state == .before ? nil : team["score"].int,
                          formation: roster["formation"].string, players: players, figures: table(box["statistics"]))

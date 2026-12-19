@@ -17,13 +17,13 @@ import UniformTypeIdentifiers
         try? await Task.sleep(for: .seconds(3))
         let live = store.data.cricket(store.now).first { $0.inProgress(store.now) }
         let window = OffScreenWindow(MainWindow().environment(store), size: CGSize(width: 1040, height: 700))
-        @MainActor func page(_ name: String, _ place: String, dark: Bool = false, keys: [String: String] = [:], route: MatchRoute? = nil) async {
+        @MainActor func page(_ name: String, _ place: String, dark: Bool = false, keys: [String: String] = [:], route: MatchRoute? = nil, wait: Double = 2) async {
             NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
             for (key, value) in keys { UserDefaults.standard.set(value, forKey: key) }
             UserDefaults.standard.set(place, forKey: "screen")
             try? await Task.sleep(for: .seconds(0.5))
             store.path = route.map { [$0] } ?? []
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(wait))
             window.save(folder.appending(path: name))
         }
         for dark in [false, true] {
@@ -35,6 +35,7 @@ import UniformTypeIdentifiers
             if let game = store.allGames.last(where: { $0.isFinished && store.data.gameCards?[$0.id] != nil }) { await page("game-\(look).png", "Basketball", dark: dark, route: .game(game.id)) }
             if store.data.follows(.basketball) { await page("nba-\(look).png", "Basketball", dark: dark, keys: ["basketballTab": PageTab.tables.rawValue]) }
             await page("f1-\(look).png", "Formula 1", dark: dark, keys: ["f1Tab": "Drivers"])
+            await page("race-\(look).png", "Formula 1", dark: dark, keys: ["f1Tab": "Race weekend"], wait: 9)
             await page("news-\(look).png", "News", dark: dark, keys: ["newsTab": "Your teams"])
             let panel = OffScreenWindow(MenuBarPanel().environment(store).fixedSize().background(Color(nsColor: .windowBackgroundColor)).clipShape(.rect(cornerRadius: 14)), size: nil)
             try? await Task.sleep(for: .seconds(1))

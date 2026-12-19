@@ -126,9 +126,12 @@ private struct Officials: View {
     let arguments = CommandLine.arguments
     guard let index = arguments.firstIndex(of: "--render-settings"), index + 1 < arguments.count else { return }
     let folder = URL(filePath: arguments[index + 1])
+    // `--only game` draws just the pages whose names begin with that.
+    let only = arguments.firstIndex(of: "--only").flatMap { $0 + 1 < arguments.count ? arguments[$0 + 1] : nil } ?? ""
     Task {
         try? await Task.sleep(for: .seconds(6))
         @MainActor func draw(_ name: String, width: Double = 540, height: Double, _ view: some View) async {
+            guard name.hasPrefix(only) else { return }
             let host = NSHostingView(rootView: view.environment(store).frame(width: width, height: height).background(Color(nsColor: .windowBackgroundColor)))
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: [.titled], backing: .buffered, defer: false)
             window.contentView = host
@@ -136,6 +139,42 @@ private struct Officials: View {
             guard let image = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
             host.cacheDisplay(in: host.bounds, to: image)
             try? image.representation(using: .png, properties: [:])?.write(to: folder.appending(path: name))
+        }
+        /// What a moving view looks like several times a second.
+        @MainActor func film(_ name: String, width: Double, height: Double, frames: Int, every: Double = 0.2, _ view: some View) async {
+            guard name.hasPrefix(only) else { return }
+            let host = NSHostingView(rootView: view.environment(store).frame(width: width, height: height).background(Color(nsColor: .windowBackgroundColor)))
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: [.titled], backing: .buffered, defer: false)
+            window.contentView = host
+            for frame in 0..<frames {
+                if let image = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
+                    host.cacheDisplay(in: host.bounds, to: image)
+                    try? image.representation(using: .png, properties: [:])?.write(to: folder.appending(path: "\(name)-\(frame + 10).png"))
+                }
+                try? await Task.sleep(for: .seconds(every))
+            }
+        }
+        await film("umpire", width: 520, height: 110, frames: 20, HStack(spacing: 12) { Official(.cricket, height: 80); ForEach([Signal.six, .out, .wide], id: \.self) { Umpire(signal: $0, height: 80) } })
+        for (id, card) in store.data.footballCards ?? [:] where "match".hasPrefix(only) && card.value.state == .over {
+            guard let score = store.footballScore(id), only.isEmpty || card.value.hasLineups else { continue }
+            await store.findFaces(id)
+            let page = { FootballDetail(score: score) }
+            await draw("match-\(id)-first.png", width: 850, height: 2100, page()) // asks for the photos
+            try? await Task.sleep(for: .seconds(12))
+            await draw("match-\(id).png", width: 850, height: 2100, page())
+            NSApp.appearance = NSAppearance(named: .aqua); await draw("match-\(id)-light.png", width: 560, height: 2100, page()); NSApp.appearance = nil
+            if let side = store.data.footballCards?[id]?.value.home, let player = side.players.first { await draw("match-\(id)-player.png", width: 440, height: 330, FootballerCard(player: player, side: side)) }
+        }
+        for (id, card) in store.data.cricketCards ?? [:] where "squad".hasPrefix(only) {
+            await store.findFaces(id); await draw("squad-first.png", width: 700, height: 900, Squads(card: card.value))
+            try? await Task.sleep(for: .seconds(6)); await draw("squad-\(id).png", width: 700, height: 900, Squads(card: card.value))
+        }
+        if "f1light".hasPrefix(only) {
+            NSApp.appearance = NSAppearance(named: .aqua); UserDefaults.standard.set("Race weekend", forKey: "f1Tab")
+            await film("f1light", width: 530, height: 1150, frames: 6, every: 1.2, FormulaOneScreen()); NSApp.appearance = nil
+        }
+        for tab in ["Race weekend", "Drivers", "Teams"] where "f1film".hasPrefix(only) {
+            UserDefaults.standard.set(tab, forKey: "f1Tab"); await film("f1film-\(tab)", width: 850, height: 1150, frames: tab == "Teams" ? 1 : 12, every: 0.45, FormulaOneScreen())
         }
         await draw("following.png", height: 480, FollowingSettings())
         for (name, sport, open) in [("closed", Sport.cricket, nil), ("nations", .cricket, "nations"), ("bbl", .cricket, "cricket/bbl"), ("football", .football, nil), ("pl", .football, "football/PL"), ("nba", .basketball, "basketball/nba"), ("f1", .formula1, nil)] as [(String, Sport, String?)] {
@@ -156,7 +195,7 @@ private struct Officials: View {
         }
         for tab in ["Your teams", "Cricket", "Football", "Basketball", "Formula 1", "Transfers"] { UserDefaults.standard.set(tab, forKey: "newsTab"); await draw("news-\(tab).png", width: 850, height: 1100, NewsScreen()) }
         for id in ["football/86", "cricket/india", "cricket/ipl"] { if let entry = Catalogue.entry(id) { await draw("latest-\(entry.short).png", width: 850, height: 1100, EntryScreen(entry: entry, tab: .news)) } }
-        for tab in ["Race weekend", "Drivers", "Calendar"] { UserDefaults.standard.set(tab, forKey: "f1Tab"); await draw("f1-\(tab).png", width: 850, height: 1100, FormulaOneScreen()) }
+        for tab in ["Race weekend", "Drivers", "Teams", "Calendar"] { UserDefaults.standard.set(tab, forKey: "f1Tab"); await draw("f1-\(tab).png", width: 850, height: 1100, FormulaOneScreen()) }
         for (name, look) in [("dark", NSAppearance.Name.darkAqua), ("light", .aqua)] {
             NSApp.appearance = NSAppearance(named: look)
             UserDefaults.standard.set("football/86", forKey: "screen")

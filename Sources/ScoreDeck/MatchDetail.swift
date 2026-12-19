@@ -77,6 +77,7 @@ struct CricketDetail: View {
         }
         .navigationTitle("\(match.teams[0].name) v \(match.teams[1].name)")
         .task(id: match.id) { await store.openCard(match.id) }
+        .task(id: store.data.cricketCards?[match.id]?.value.squad.count) { await store.findFaces(match.id) }
     }
     private func label(_ innings: CricketCard.Innings, in card: CricketCard) -> String {
         let earlier = card.innings.filter { $0.team == innings.team && $0.number < innings.number }.count
@@ -111,7 +112,7 @@ struct AtTheCrease: View {
             ForEach(pair) { batter in
                 opens(batter.player) {
                     HStack(spacing: 12) {
-                        Portrait(url: batter.player.photo, fallback: Portrait.initials(batter.player.name), colour: Theme.field, size: 46)
+                        CricketerPortrait(player: batter.player, colour: Theme.field, size: 46)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(batter.player.name + (batter.onStrike ? " *" : ""))
                                 .font(batter.onStrike ? .title3.weight(.bold) : .body).foregroundStyle(batter.onStrike ? .primary : .secondary).lineLimit(1)
@@ -134,7 +135,7 @@ struct AtTheCrease: View {
         if let bowling {
             opens(bowling.player) {
                 HStack(alignment: .top, spacing: 12) {
-                    Portrait(url: bowling.player.photo, fallback: Portrait.initials(bowling.player.name), colour: Theme.ball, size: 46)
+                    CricketerPortrait(player: bowling.player, colour: Theme.ball, size: 46)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(bowling.player.name).font(.body.weight(.medium)).lineLimit(1)
                         HStack(alignment: .firstTextBaseline, spacing: 5) {
@@ -248,7 +249,7 @@ struct BattingTable: View {
                     GridRow {
                         PlayerButton(player: batter.player, innings: innings) {
                             HStack(spacing: 10) {
-                                Portrait(url: batter.player.photo, fallback: Portrait.initials(batter.player.name), size: 30)
+                                CricketerPortrait(player: batter.player)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(batter.player.name + (batter.player.isCaptain ? " (c)" : "")).fontWeight(batter.out ? .regular : .semibold).lineLimit(1)
                                     Text(batter.dismissal).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -290,7 +291,7 @@ struct BowlingTable: View {
                         GridRow {
                             PlayerButton(player: bowler.player, innings: innings) {
                                 HStack(spacing: 10) {
-                                    Portrait(url: bowler.player.photo, fallback: Portrait.initials(bowler.player.name), size: 30)
+                                    CricketerPortrait(player: bowler.player)
                                     Text(bowler.player.name).fontWeight(bowler.bowling ? .semibold : .regular).lineLimit(1)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -318,7 +319,7 @@ struct Squads: View {
                             ForEach(card.squad.filter { $0.team == team }) { player in
                                 PlayerButton(player: player, innings: nil) {
                                     HStack(spacing: 10) {
-                                        Portrait(url: player.photo, fallback: Portrait.initials(player.name), size: 30)
+                                        CricketerPortrait(player: player)
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(player.name + (player.isCaptain ? " (c)" : "")).lineLimit(1)
                                             if !player.role.isEmpty { Text(player.role).font(.caption).foregroundStyle(.secondary) }
@@ -333,6 +334,14 @@ struct Squads: View {
             }
         }
     }
+}
+
+struct CricketerPortrait: View {
+    @Environment(Store.self) private var store
+    let player: CricketCard.Player
+    var colour: Color = .secondary
+    var size: CGFloat = 30
+    var body: some View { Portrait(url: player.photo ?? store.face("cricket/\(player.id)")?.photo, fallback: Portrait.initials(player.name), colour: colour, size: size) }
 }
 
 /// Opens a small card about the player.
@@ -358,11 +367,12 @@ struct CricketerCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
-                Portrait(url: player.photo, fallback: Portrait.initials(player.name), colour: Theme.accent, size: 72)
+                CricketerPortrait(player: player, colour: Theme.accent, size: 72)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(player.name).font(.title3.weight(.semibold))
                     Text([player.team, player.role].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
                     Text(player.styles.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary)
+                    if player.photo == nil { PhotoCredit(face: store.face("cricket/\(player.id)")) }
                 }
             }
             if let batter = innings?.batters.first(where: { $0.id == player.id }) {
@@ -449,7 +459,7 @@ struct FootballDetail: View {
                 if card.state != .before, !card.home.figures.isEmpty { Section(title: "Match statistics") { MatchFigures(home: card.home.figures, away: card.away.figures, shown: Self.shown) } }
                 if card.hasLineups {
                     Section(title: "Line-ups") {
-                        HStack(alignment: .top, spacing: 16) { Lineup(side: card.home); Lineup(side: card.away) }
+                        HStack(alignment: .top, spacing: 16) { Lineup(side: card.home, kickoff: score.match.kickoff); Lineup(side: card.away, kickoff: score.match.kickoff) }
                     }
                 } else if card.state == .before { EmptyNote(text: "Line-ups usually arrive about an hour before kick-off.") }
                 if !rest.isEmpty { Section(title: "Cards and substitutions") { Timeline(events: rest, card: card) } }
@@ -457,6 +467,7 @@ struct FootballDetail: View {
         }
         .navigationTitle("\(score.match.home.name) v \(score.match.away.name)")
         .task(id: id) { await store.openCard(id) }
+        .task(id: card?.hasLineups) { if card?.hasLineups == true { await store.findFaces(id) } }
     }
     private static let shown = [("possessionPct", "Possession"), ("totalShots", "Shots"), ("shotsOnTarget", "On target"), ("wonCorners", "Corners"), ("totalPasses", "Passes"), ("foulsCommitted", "Fouls"), ("offsides", "Offsides"), ("saves", "Saves")]
 }
@@ -498,11 +509,13 @@ struct MatchFigures: View {
 
 struct Lineup: View {
     let side: FootballCard.Side
+    let kickoff: Date
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 7) {
                 HStack { Text(side.name).font(.headline); Spacer(); if let formation = side.formation { Text(formation).foregroundStyle(.secondary).monospacedDigit() } }
                 ForEach(side.players.filter(\.starter)) { FootballerRow(player: $0, side: side) }
+                ManagerRow(side: side, kickoff: kickoff)
                 let bench = side.players.filter { !$0.starter }
                 if !bench.isEmpty {
                     Text("Bench").font(.caption).foregroundStyle(.secondary).padding(.top, 6)
@@ -513,6 +526,64 @@ struct Lineup: View {
     }
 }
 
+/// Whoever picked the team. Left out when Wikidata does not say.
+struct ManagerRow: View {
+    @Environment(Store.self) private var store
+    let side: FootballCard.Side
+    let kickoff: Date
+    @State private var open = false
+    var body: some View {
+        if let manager = store.manager(side.id, on: kickoff) {
+            Text("Manager").font(.caption).foregroundStyle(.secondary).padding(.top, 6)
+            Button { open = true } label: {
+                HStack(spacing: 10) {
+                    Portrait(url: manager.face.photo, fallback: Portrait.initials(manager.name), colour: Theme.accent, size: 38).padding(.trailing, 38 * 0.1)
+                    Text(manager.name).lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .font(.callout).contentShape(.rect)
+            }
+            .buttonStyle(.plain).pointerStyle(.link)
+            .popover(isPresented: $open, arrowEdge: .trailing) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 14) {
+                        Portrait(url: manager.face.photo, fallback: Portrait.initials(manager.name), colour: Theme.accent, size: 84)
+                        VStack(alignment: .leading, spacing: 3) { Text(manager.name).font(.title3.weight(.semibold)); Text("\(side.name) manager").foregroundStyle(.secondary) }
+                    }
+                    PhotoCredit(face: manager.face)
+                }
+                .padding(18).frame(minWidth: 280, alignment: .leading)
+            }
+        }
+    }
+}
+
+/// Names the photographer, which the licence asks for.
+struct PhotoCredit: View {
+    let face: Face?
+    var body: some View {
+        if let face, let photo = face.photo, !ImageStore.shared.isMissing(photo), let page = face.page {
+            Link("Photo: \(face.credit ?? "Wikimedia Commons")", destination: page).font(.caption).foregroundStyle(.secondary).pointerStyle(.link).help("See the photo on Wikimedia Commons")
+        }
+    }
+}
+
+/// A player's photo with their number on a small shirt, or a large shirt when there is no photo.
+struct FootballerPortrait: View {
+    @Environment(Store.self) private var store
+    let player: FootballCard.Player
+    let colour: String
+    var size: CGFloat = 38
+    var body: some View {
+        let url = player.photo ?? store.face("football/\(player.id)")?.photo
+        if let url, !ImageStore.shared.isMissing(url) {
+            Portrait(url: url, fallback: "", colour: Color(hex: colour), size: size)
+                .overlay(alignment: .bottomTrailing) { Shirt(number: player.number, colour: colour, size: size * 0.5).offset(x: size * 0.16, y: size * 0.08) }
+                .padding(.trailing, size * 0.1)
+        } else { Shirt(number: player.number, colour: colour, size: size * 0.92).frame(width: size, height: size).padding(.trailing, size * 0.1) }
+    }
+}
+
 struct FootballerRow: View {
     let player: FootballCard.Player
     let side: FootballCard.Side
@@ -520,7 +591,7 @@ struct FootballerRow: View {
     var body: some View {
         Button { open = true } label: {
             HStack(spacing: 10) {
-                Text(player.number).font(.system(size: 11, weight: .bold, design: .rounded)).monospacedDigit().frame(width: 26, height: 22).background(.quaternary, in: .rect(cornerRadius: 6))
+                FootballerPortrait(player: player, colour: side.colour)
                 Text(player.name).lineLimit(1).foregroundStyle(player.starter || player.cameOn ? .primary : .secondary)
                 if player.cameOn { Image(systemName: "arrow.up").foregroundStyle(.green).accessibilityLabel("Came on") }
                 if player.wentOff { Image(systemName: "arrow.down").foregroundStyle(.red).accessibilityLabel("Went off") }
@@ -545,10 +616,11 @@ struct FootballerCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
-                Portrait(url: nil, fallback: player.number, colour: Theme.accent, size: 56)
+                FootballerPortrait(player: player, colour: side.colour, size: 72)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(player.name).font(.title3.weight(.semibold))
-                    Text(side.name).foregroundStyle(.secondary)
+                    Text([side.name, player.number.isEmpty ? "" : "Number \(player.number)"].filter { !$0.isEmpty }.joined(separator: ", ")).foregroundStyle(.secondary)
+                    if player.photo == nil { PhotoCredit(face: store.face("football/\(player.id)")) }
                 }
             }
             if player.starter || player.cameOn {

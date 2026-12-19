@@ -22,6 +22,7 @@ WIDGET=$APP/Contents/PlugIns/ScoreDeckWidget.appex
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$WIDGET/Contents/MacOS" "$WIDGET/Contents/Resources"
 cp Resources/AppIcon.icns Resources/Assets.car "$APP/Contents/Resources/"
+cp NOTICE.md "$APP/Contents/Resources/Notices.txt"
 cp "$BIN/ScoreDeck" "$APP/Contents/MacOS/"
 cp "$BIN/ScoreDeckWidget" "$WIDGET/Contents/MacOS/"
 # Xcode normally does this: it reads the settings out of the compiled widget, so that Edit can list them.

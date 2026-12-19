@@ -132,6 +132,8 @@ public struct FootballCard: Codable, Hashable, Sendable {
     public struct Player: Codable, Hashable, Sendable, Identifiable {
         public var id: String
         public var name: String
+        /// ESPN has few of these. Missing from cards saved before version 2.3.
+        public var photo: URL? = nil
         public var number: String
         public var position: String
         public var starter: Bool

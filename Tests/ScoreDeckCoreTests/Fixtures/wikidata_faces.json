@@ -1,0 +1,287 @@
+{
+ "numbers": {
+  "results": {
+   "bindings": [
+    {
+     "key": {
+      "value": "356000"
+     },
+     "person": {
+      "value": "http://www.wikidata.org/entity/Q1"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Dean%20Huijsen%202024.jpg"
+     }
+    },
+    {
+     "key": {
+      "value": "286176"
+     },
+     "person": {
+      "value": "http://www.wikidata.org/entity/Q2"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Moncayola1.jpg"
+     }
+    },
+    {
+     "key": {
+      "value": "346612"
+     },
+     "person": {
+      "value": "http://www.wikidata.org/entity/Q3"
+     }
+    }
+   ]
+  }
+ },
+ "birthdays": {
+  "results": {
+   "bindings": [
+    {
+     "key": {
+      "value": "2003-03-23T00:00:00Z"
+     },
+     "person": {
+      "value": "http://www.wikidata.org/entity/Q110001765"
+     },
+     "name": {
+      "value": "Álvaro Fernández"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/%C3%81lvaroCarreras.jpg"
+     }
+    },
+    {
+     "key": {
+      "value": "2003-03-23T00:00:00Z"
+     },
+     "person": {
+      "value": "http://www.wikidata.org/entity/Q110001765"
+     },
+     "name": {
+      "value": "Álvaro Carreras"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/%C3%81lvaroCarreras.jpg"
+     }
+    },
+    {
+     "key": {
+      "value": "1993-02-23T00:00:00Z"
+     },
+     "person": {
+      "value": "http://www.wikidata.org/entity/Q28001319"
+     },
+     "name": {
+      "value": "Diego Gurri"
+     }
+    },
+    {
+     "key": {
+      "value": "1993-02-23T00:00:00Z"
+     },
+     "person": {
+      "value": "http://www.wikidata.org/entity/Q15696580"
+     },
+     "name": {
+      "value": "Diego Rico"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Diego%20Rico%202019.png"
+     }
+    },
+    {
+     "key": {
+      "value": "1997-04-01T00:00:00Z"
+     },
+     "person": {
+      "value": "http://www.wikidata.org/entity/Q32236556"
+     },
+     "name": {
+      "value": "Kike Barja"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Kike_Barja.jpg"
+     }
+    },
+    {
+     "key": {
+      "value": "1993-06-05T00:00:00Z"
+     },
+     "person": {
+      "value": "http://www.wikidata.org/entity/Q24279005"
+     },
+     "name": {
+      "value": "Sergio Herrera Pirón"
+     }
+    },
+    {
+     "key": {
+      "value": "1981-03-15T00:00:00Z"
+     },
+     "person": {
+      "value": "http://www.wikidata.org/entity/Q2057751"
+     },
+     "name": {
+      "value": "Sergio Herrera"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Sergio%20Herrera2010.jpg"
+     }
+    },
+    {
+     "key": {
+      "value": "2000-11-03T00:00:00Z"
+     },
+     "person": {
+      "value": "http://www.wikidata.org/entity/Q10"
+     },
+     "name": {
+      "value": "Raúl García"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/One.jpg"
+     }
+    },
+    {
+     "key": {
+      "value": "2000-11-03T00:00:00Z"
+     },
+     "person": {
+      "value": "http://www.wikidata.org/entity/Q11"
+     },
+     "name": {
+      "value": "Raúl García"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Two.jpg"
+     }
+    }
+   ]
+  }
+ },
+ "managers": {
+  "results": {
+   "bindings": [
+    {
+     "key": {
+      "value": "360"
+     },
+     "name": {
+      "value": "Ruben Amorim"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/RubenAmorim3.png"
+     },
+     "from": {
+      "value": "2024-11-11T00:00:00Z"
+     },
+     "until": {
+      "value": "2026-01-05T00:00:00Z"
+     }
+    },
+    {
+     "key": {
+      "value": "360"
+     },
+     "name": {
+      "value": "Michael Carrick"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Carrick.jpg"
+     },
+     "from": {
+      "value": "2026-01-13T00:00:00Z"
+     },
+     "until": {
+      "value": "2026-11-12T00:00:00Z"
+     }
+    },
+    {
+     "key": {
+      "value": "360"
+     },
+     "name": {
+      "value": "Mauricio Pochettino"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Moncayola1.jpg"
+     },
+     "from": {
+      "value": "2026-11-18T00:00:00Z"
+     }
+    },
+    {
+     "key": {
+      "value": "86"
+     },
+     "name": {
+      "value": "José Mourinho"
+     },
+     "file": {
+      "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Dean%20Huijsen%202024.jpg"
+     },
+     "from": {
+      "value": "2026-01-01T00:00:00Z"
+     }
+    },
+    {
+     "key": {
+      "value": "86"
+     },
+     "name": {
+      "value": "Álvaro Arbeloa"
+     },
+     "from": {
+      "value": "2026-01-13T00:00:00Z"
+     },
+     "until": {
+      "value": "2026-01-01T00:00:00Z"
+     }
+    }
+   ]
+  }
+ },
+ "credits": {
+  "query": {
+   "pages": [
+    {
+     "title": "File:Moncayola1.jpg",
+     "imageinfo": [
+      {
+       "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Moncayola1.jpg/500px-Moncayola1.jpg?utm_source=commons.wikimedia.org",
+       "descriptionurl": "https://commons.wikimedia.org/wiki/File:Moncayola1.jpg",
+       "extmetadata": {
+        "Artist": {
+         "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Daeri&amp;action=edit\" class=\"new\">Daeri</a>"
+        },
+        "LicenseShortName": {
+         "value": "CC0"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "title": "File:Dean Huijsen 2024.jpg",
+     "imageinfo": [
+      {
+       "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Dean_Huijsen_2024.jpg/500px-Dean_Huijsen_2024.jpg",
+       "descriptionurl": "https://commons.wikimedia.org/wiki/File:Dean_Huijsen_2024.jpg",
+       "extmetadata": {
+        "LicenseShortName": {
+         "value": "CC BY-SA 4.0"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "title": "File:Gone.jpg",
+     "missing": true
+    }
+   ]
+  }
+ }
+}

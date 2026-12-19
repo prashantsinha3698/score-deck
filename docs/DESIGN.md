@@ -253,3 +253,14 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - With four sports, the picker's tabs have the symbol above the name.
 
 **How it was checked.** 199 tests with real answers from both sources. Every page, widget and notch drawing was looked at by day or by night. No NBA game was on, so a scratch copy followed a live college game, which comes through the same ESPN feed: its scores arrived by push about every 10 seconds, and the end of a quarter reached the notch code. That game also showed that pushed plays are only keys, with the plays stored apart, which the finished games used for testing could not show. BALLDONTLIE's reading follows its documentation and has not been tried with a real key.
+
+## Also in 2.3: photos, managers, a livelier Formula 1 page and umpire
+
+**Asked for:** an umpire who moves like the referees, a more fun Formula 1 page, and photos, shirt numbers and managers in football line-ups, with missing photos found on the internet.
+
+- **Where photos come from.** ESPN has a photo for few footballers. For the rest ScoreDeck asks Wikidata by ESPN's player number, then by birthday and surname, and takes the free photo from Wikimedia Commons. The Mac finds the face and cuts the photo around it. A photo with no clear face is not used. Clicking a player names the photographer and the licence.
+- **No photo:** a shirt in the club's colour with the number. TheSportsDB has more photos, but its terms do not allow most of them in a published app.
+- **Managers.** ESPN's list of coaches is out of date, so they come from Wikidata, with dates: an old match shows who was in charge then. `scripts/managers.py` makes the list that matches clubs.
+- **Asked rarely.** Only when a match is opened. Photos are kept for a month and managers for a day. No key is needed.
+- **Formula 1.** The real outline of 40 circuits is built in. Five lights go out, six cars in the colours of the championship leaders race two laps, slower in corners, and then everything stops, so the page costs nothing while it is left open. A click starts it again. The last race has a podium, and the standings are cars on their way to the title. With Reduce Motion on, nothing moves.
+- **The umpire** signals four and then six when a page opens, and again when the pointer is over them. Each signal has its own movement.

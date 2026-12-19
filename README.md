@@ -125,9 +125,11 @@ All 30 NBA teams, or the whole league: live scores, who led and when, box scores
 
 <p><img src="docs/images/notch-f1.gif" width="100%" alt="A race start, a new leader, pole position and a race winner at the notch"></p>
 
-The calendar, results and standings, with lights out, lead changes and the podium at the notch. Choose your driver in Settings, **Notch**.
+The lights go out and the cars race around the next circuit, the last race ends on its podium, and the standings are a race of their own. The notch shows lights out, lead changes and the podium. Choose your driver in Settings, **Notch**.
 
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/f1-dark.png"><img src="docs/images/f1-light.png" alt="The drivers' standings"></picture></p>
+| | |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/race-dark.png"><img src="docs/images/race-light.png" alt="The next race weekend, with cars racing around a map of the circuit"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/f1-dark.png"><img src="docs/images/f1-light.png" alt="The drivers' standings, drawn as a race between their cars"></picture> |
 
 > [!NOTE]
 > The Formula 1 moments have not been tried during a real race yet. The first chance is the opening weekend in March 2027.
@@ -232,7 +234,7 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 
 | Version | What changed |
 |---|---|
-| <img src="https://img.shields.io/badge/2.3.0-latest-6A3FC8?style=flat-square" alt="2.3.0, latest"> | Basketball: every NBA team, with live scores, box scores, tables, notch moments and widgets |
+| <img src="https://img.shields.io/badge/2.3.0-latest-6A3FC8?style=flat-square" alt="2.3.0, latest"> | Basketball: every NBA team, with live scores, box scores, tables, notch moments and widgets. Formula 1 circuits with racing cars and a podium. Photos and managers in football line-ups, and an umpire who moves |
 | <img src="https://img.shields.io/badge/2.2.0-Sequoia-2D6BD0?style=flat-square" alt="2.2.0"> | Runs on macOS 15 Sequoia as well as macOS 26 |
 | <img src="https://img.shields.io/badge/2.1.4-fix-1F7A52?style=flat-square" alt="2.1.4"> | Widgets keep updating after the app is updated, and follow live matches once a minute instead of every ten. Formula 1 widgets show the top three and the lap |
 | <img src="https://img.shields.io/badge/2.1.3-icon-2D6BD0?style=flat-square" alt="2.1.3"> | A new icon: a scoreboard with all three sports |
@@ -254,6 +256,7 @@ The reasons behind each one are in [docs/DESIGN.md](docs/DESIGN.md).
 | [BALLDONTLIE](https://www.balldontlie.io/) | Basketball fixtures and scores | Your own | Free for teams and games, 5 requests a minute |
 | [OpenF1](https://openf1.org/) | F1 calendar and drivers | None | Personal, educational and non-commercial fan projects |
 | [Jolpica](https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md) | F1 results and standings | None | Non-commercial, licensed CC BY-NC-SA 4.0 |
+| [Wikidata](https://www.wikidata.org) and [Wikimedia Commons](https://commons.wikimedia.org) | Managers, and photos of players | None | Free to use. Each photo has its own licence, so ScoreDeck names the photographer when you click a player |
 | [TheSportsDB](https://www.thesportsdb.com/documentation) | Cricket and basketball badges, cup fixtures | Its public free key | 30 requests a minute |
 | [The Guardian](https://www.theguardian.com/help/terms-of-service) | Headlines, from its RSS feeds | None | Personal and non-commercial. Its terms also limit automated tools, so ScoreDeck reads only the public RSS feeds, every 30 minutes, and keeps no articles |
 | [ESPN and ESPNcricinfo](https://disneytermsofuse.com/english/) | Live scores, scorecards, more news | None | **Automated access is not allowed.** Off until you turn it on |
@@ -281,7 +284,8 @@ If you represent one of these services and want something changed, please open a
 - Cricket tables come from ESPN during a season. Afterwards, or with ESPN off, they come from CricketData, whose points include play-off wins and which has no table for some leagues.
 - football-data.org allows 10 requests a minute, so after adding many clubs the last ones take a minute or two to fill in.
 - On a busy day the first four live matches are followed play by play. The others are read every five minutes.
-- Footballers have no photos, so their shirt numbers are shown. Some cricketers have none either, so their initials are shown.
+- Photos of footballers come from Wikimedia Commons, where people share them freely. Well-known players usually have one. The others are shown as a shirt with their number, and cricketers as their initials.
+- Managers are shown for the clubs in the big leagues and for whoever was in charge on the day, as far as Wikidata knows. A new manager can take some days to appear.
 - BALLDONTLIE allows 5 requests a minute and has no tables, so with ESPN off the NBA table is worked out from the season's results. It takes some minutes to fill in the first time.
 - F1 has no live timing, only positions and laps, from ESPN.
 - All times are shown in India Standard Time (IST) for now, wherever your Mac is.
@@ -427,4 +431,4 @@ ScoreDeck is free software under the [GNU General Public License, version 3](LIC
 The licence covers ScoreDeck's own code and drawings. It does **not** cover scores, headlines, badges, photos or names, which belong to others and follow their own rules. See [NOTICE.md](NOTICE.md).
 
 ## Thanks
-Football data provided by the [Football-Data.org API](https://www.football-data.org). Cricket data from [CricketData](https://cricketdata.org). Live football from [PitchAPI](https://pitchapi.dev). Formula 1 data from [OpenF1](https://openf1.org) and [Jolpica](https://github.com/jolpica/jolpica-f1). Badges from [TheSportsDB](https://www.thesportsdb.com). Flags from [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) and [flag-icons](https://github.com/lipis/flag-icons), both MIT. Headlines from [The Guardian](https://www.theguardian.com).
+Football data provided by the [Football-Data.org API](https://www.football-data.org). Cricket data from [CricketData](https://cricketdata.org). Live football from [PitchAPI](https://pitchapi.dev). Formula 1 data from [OpenF1](https://openf1.org) and [Jolpica](https://github.com/jolpica/jolpica-f1). Badges from [TheSportsDB](https://www.thesportsdb.com). Flags from [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) and [flag-icons](https://github.com/lipis/flag-icons), both MIT. Circuit outlines from [f1-circuits](https://github.com/bacinger/f1-circuits), MIT. Photos from [Wikimedia Commons](https://commons.wikimedia.org) and managers from [Wikidata](https://www.wikidata.org). Headlines from [The Guardian](https://www.theguardian.com).
