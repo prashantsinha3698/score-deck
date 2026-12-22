@@ -177,7 +177,8 @@ final class Store {
         }
         // --env-file is for development: the keys stay in memory and the Keychain is not touched.
         // That also holds when the file cannot be read, so a test copy never asks for the saved keys.
-        if arguments.contains("--env-file") {
+        // Nor does any other copy, such as one fresh from `swift build`: macOS would ask for the Mac's password for each.
+        if arguments.contains("--env-file") || Bundle.main.bundleIdentifier != "app.scoredeck.mac" {
             keys = file(after: "--env-file") ?? [:]
             keysInMemoryOnly = true
         } else {

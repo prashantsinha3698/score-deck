@@ -18,6 +18,8 @@ struct CardChoice: Codable, Equatable {
     var theme = BoardTheme.auto
     /// From 0, solid, to 100, nothing but the words.
     var clear = 60.0
+    /// Six hex digits, or nil for the theme's own background.
+    var colour: String?
 
     static let key = "desktopCard"
     static var saved: CardChoice { UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(CardChoice.self, from: $0) } ?? CardChoice() }
@@ -132,7 +134,7 @@ struct DesktopCardView: View {
     }
     private static let pictures = URL.cachesDirectory.appending(path: ImageFiles.folder)
     private func entry(_ now: Date) -> ScoresEntry {
-        let card = store.card, look = Skin(style: .transparent, theme: card.theme, clear: card.clear / 100), data = store.data
+        let card = store.card, look = Skin(style: .transparent, theme: card.theme, clear: card.clear / 100, colour: card.colour), data = store.data
         let entries: [ScoresEntry] = switch card.kind {
         case .scores: ScoresEntry.scores(data, at: [now], look: look, pictures: Self.pictures)
         case .team: ScoresEntry.team(data, card.team, at: [now], look: look, pictures: Self.pictures)
@@ -174,10 +176,48 @@ struct DesktopSettings: View {
                 Picker("Theme", selection: $store.card.theme) { ForEach(BoardTheme.allCases, id: \.self) { Text($0.name).tag($0) } }.pickerStyle(.segmented)
                 LabeledContent("Transparency") {
                     Slider(value: $store.card.clear, in: 0...100) { Text("Transparency") }.labelsHidden()
-                    Text("\(Int(store.card.clear))%").monospacedDigit().frame(width: 42, alignment: .trailing)
+                    Text("\(Int(store.card.clear.rounded()))%").monospacedDigit().frame(width: 42, alignment: .trailing)
                 }
-            } footer: { Text("Night has light words, for a dark wallpaper. Day has dark words, for a bright one.").multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading) }
+                CardColour()
+            } footer: { Text("Night has light words, for a dark wallpaper. Day has dark words, for a bright one. The last two digits of the colour are how solid it is: 00 is clear, FF is solid.").multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading) }
         }
         .formStyle(.grouped)
+    }
+}
+
+/// The background as one hex code, with its transparency in the last two digits, like a colour in a PNG.
+private struct CardColour: View {
+    @Environment(Store.self) private var store
+    @Environment(\.colorScheme) private var scheme
+    @State private var typed = ""
+    @State private var isWrong = false
+    @FocusState private var isTyping: Bool
+    private var themes: String { Skin.background(isDark: store.card.theme == .night || store.card.theme == .auto && scheme == .dark) }
+    private var rgb: String { store.card.colour ?? themes }
+    private var code: String { HexColour.code(rgb, alpha: 1 - store.card.clear / 100) }
+    var body: some View {
+        LabeledContent("Background colour") {
+            if store.card.colour != nil { Button("Reset", systemImage: "arrow.uturn.backward") { store.card.colour = nil }.labelStyle(.iconOnly).buttonStyle(.borderless).help("Use the theme's colour") }
+            ColorPicker("Background colour", selection: Binding { Color(hex: rgb) } set: { if let picked = Self.digits($0) { choose(picked) } }, supportsOpacity: false).labelsHidden()
+            TextField("Hex code", text: $typed).labelsHidden().textFieldStyle(.roundedBorder).monospaced().frame(width: 108).focused($isTyping).onSubmit(read)
+        }
+        .onAppear { typed = code }
+        // The slider can move while the cursor is still here, and leaving must not put the old code back.
+        .onChange(of: code) { typed = code; isWrong = false }
+        .onChange(of: isTyping) { if !isTyping { read() } }
+        if isWrong { Text("Use a code like #17101F66.").font(.callout).foregroundStyle(.red) }
+    }
+    private func read() {
+        guard let colour = HexColour(typed) else { isWrong = true; return }
+        isWrong = false
+        choose(colour.rgb)
+        // The code holds 256 steps, so leave the slider alone unless the code moved.
+        if let alpha = colour.alpha, HexColour.code(rgb, alpha: alpha) != code { store.card.clear = (1 - alpha) * 100 }
+        typed = code
+    }
+    private func choose(_ digits: String) { store.card.colour = digits == themes ? nil : digits }
+    private static func digits(_ colour: Color) -> String? {
+        guard let c = NSColor(colour).usingColorSpace(.sRGB) else { return nil }
+        return [c.redComponent, c.greenComponent, c.blueComponent].map { String(format: "%02X", Int((min(1, max(0, $0)) * 255).rounded())) }.joined()
     }
 }

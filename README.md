@@ -210,7 +210,7 @@ Open ScoreDeck once. Then Control-click the desktop, choose **Edit Widgets**, an
 
 | Setting | Choices |
 |---|---|
-| Style | **Default**, **Classic** (a green wooden scoreboard with number plates), **Retro** (cream paper by day, dark walnut by night, with flip numbers), **Minimal** (words and numbers only), **Transparent** (a thin tint with a slider; macOS can put its own solid layer behind any widget, so for one that is really see-through use the card below) |
+| Style | **Default**, **Classic** (a green wooden scoreboard with number plates), **Retro** (cream paper by day, dark walnut by night, with flip numbers), **Minimal** (words and numbers only), **Transparent** (a thin tint with a slider; macOS can put its own solid layer behind any widget, so for one that is really see-through use the card below. Past 50% its words follow your Mac, not the theme, because the glass behind them does) |
 | Theme | Match my Mac, day or night |
 
 If macOS shows your widgets clear or tinted, it removes their colours, so the styles differ only in lettering and number plates. The Scores widget has these too:
@@ -227,7 +227,7 @@ During play, ScoreDeck asks macOS to redraw the widgets at once for a goal or a 
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop-card-dark.png"><img src="docs/images/desktop-card-light.png" alt="Three things the see-through desktop card can show: a countdown, a team or the ICC rankings"></picture></p>
 
-macOS can put a solid layer behind any widget, so ScoreDeck can also draw one card itself. Turn it on in **Settings > Desktop**. Choose what it shows, its size, day or night, and how much of your wallpaper comes through, from 0 to 100%. Drag it anywhere, or Control-click it to change its look or hide it. It is not in the widget gallery, and it is there only while ScoreDeck is running.
+macOS can put a solid layer behind any widget, so ScoreDeck can also draw one card itself. Turn it on in **Settings > Desktop**. Choose what it shows, its size, day or night, and how much of your wallpaper comes through, from 0 to 100%. You can also give its background as a hex code that ends with how solid it is, as in a PNG: `#17101F66` is dark plum at 40%. Drag it anywhere, or Control-click it to change its look or hide it. It is not in the widget gallery, and it is there only while ScoreDeck is running.
 
 ### <img src="docs/images/icons/reminders.svg" width="26" alt=""> Reminders and calendar
 
@@ -464,7 +464,7 @@ The widgets need no Apple developer team. `scripts/build-app.sh` puts them insid
 
 Every club's numbers in each service are in `Sources/ScoreDeckCore/CatalogueClubs.swift`. Run `scripts/catalogue.py` each August, when clubs go up and down, and check the pairs it prints. Then run `scripts/managers.py`, which matches the clubs to Wikidata for their managers. `scripts/honours.py` rebuilds the list of winners in `data/honours.txt`, and `scripts/nations.py` the football countries. Cricket teams and leagues are in `Catalogue.swift`.
 
-`--env-file path` loads keys for one run without touching the Keychain. `--import-env path` saves them to it. See `docs/DESIGN.md` for the design.
+`--env-file path` loads keys for one run without touching the Keychain. Only the built `ScoreDeck.app` reads saved keys, so a copy straight from `swift build` starts without any. `--import-env path` saves them to it. See `docs/DESIGN.md` for the design.
 
 The app icon is `Design/AppIcon.icon`. Edit it in Icon Composer (it comes with Xcode), run `./scripts/make-icon.sh`, and build again.
 

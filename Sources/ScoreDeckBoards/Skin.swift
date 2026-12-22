@@ -16,12 +16,21 @@ package struct Skin: Equatable {
     package var theme = BoardTheme.auto
     /// How much of the desktop Transparent lets through, from 0 to 1.
     package var clear = 0.6
+    /// Transparent's own background colour, as six hex digits. Nil for the theme's.
+    package var colour: String?
     /// macOS is drawing the widget in one colour, over its own glass, so ours would only get in the way.
     var isPlain = false
     /// The widget is drawn as a picture, which cannot run a clock.
     var isPicture = false
 
-    package init(style: BoardStyle = .standard, theme: BoardTheme = .auto, clear: Double = 0.6) { self.style = style; self.theme = theme; self.clear = clear }
+    package init(style: BoardStyle = .standard, theme: BoardTheme = .auto, clear: Double = 0.6, colour: String? = nil) { self.style = style; self.theme = theme; self.clear = clear; self.colour = colour }
+
+    /// In a widget, macOS puts its own glass behind what is clear, and that is dark or light like the Mac. Dark words chosen for day vanish on dark glass.
+    /// So once more than half of the background is gone, Transparent goes by the Mac.
+    var onGlass: Skin { var skin = self; if style == .transparent, clear > 0.5 { skin.theme = .auto }; return skin }
+    /// On the desktop card the theme picks the words, except over a colour of someone's own that hides most of the wallpaper.
+    var onDesktop: Skin { var skin = self; if clear <= 0.5, let own = colour.flatMap(HexColour.init) { skin.theme = own.isDark ? .night : .day }; return skin }
+    package static func background(isDark: Bool) -> String { isDark ? "17101F" : "F8F6FB" }
 
     fileprivate func tone(_ day: String, _ night: String) -> Color {
         switch theme { case .auto: Color(day: day, night: night); case .day: Color(hex: day); case .night: Color(hex: night) }
@@ -78,7 +87,7 @@ package struct Skin: Equatable {
         case .standard: tone("F8F6FB", "17101F")
         case .minimal: tone("FFFFFF", "120C19")
         // A plain colour, because a material is drawn inside the widget, cannot see the desktop and so comes out solid.
-        case .transparent: tone("F8F6FB", "17101F").opacity(1 - clear)
+        case .transparent: (colour.map { Color(hex: $0) } ?? tone("F8F6FB", "17101F")).opacity(1 - clear)
         case .classic:
             LinearGradient(colors: [tone("22694B", "173B2D"), tone("185039", "0F271F")], startPoint: .top, endPoint: .bottom)
                 .overlay { ContainerRelativeShape().inset(by: 5).stroke(Theme.cream.opacity(0.2), lineWidth: 1) }
@@ -124,7 +133,7 @@ package struct WidgetBoardView: View {
     let entry: ScoresEntry
     package init(_ kind: BoardKind, entry: ScoresEntry) { self.kind = kind; self.entry = entry }
     package var body: some View {
-        BoardView(kind: kind, entry: entry).environment(\.boardSize, family).modifier(Skinned(look: entry.look)).containerBackground(for: .widget) { entry.look.base }
+        BoardView(kind: kind, entry: entry).environment(\.boardSize, family).modifier(Skinned(look: entry.look.onGlass)).containerBackground(for: .widget) { entry.look.onGlass.base }
     }
 }
 
@@ -136,8 +145,8 @@ package struct CardBoardView: View {
     package init(_ kind: BoardKind, entry: ScoresEntry, size: WidgetFamily) { self.kind = kind; self.entry = entry; self.size = size }
     package var body: some View {
         let shape = RoundedRectangle(cornerRadius: 26, style: .continuous), room = size.room
-        BoardView(kind: kind, entry: entry).environment(\.boardSize, size).padding(18).frame(width: room.width, height: room.height).modifier(Dressed(look: entry.look))
-            .background { entry.look.ground }.clipShape(shape).containerShape(shape)
+        BoardView(kind: kind, entry: entry).environment(\.boardSize, size).padding(18).frame(width: room.width, height: room.height).modifier(Dressed(look: entry.look.onDesktop))
+            .background { entry.look.onDesktop.ground }.clipShape(shape).containerShape(shape)
     }
 }
 
