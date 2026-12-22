@@ -1,36 +1,31 @@
+import AppIntents
 import ScoreDeckCore
 import ScoreDeckUI
 import SwiftUI
 import WidgetKit
 
-package enum BoardStyle: String, CaseIterable { case standard, classic, retro, minimal, transparent }
-package enum BoardTheme: String, Codable, CaseIterable { case auto, day, night }
+enum WidgetStyle: String, AppEnum, CaseIterable {
+    case standard, classic, retro, minimal
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Style"
+    static let caseDisplayRepresentations: [WidgetStyle: DisplayRepresentation] = [.standard: "Default", .classic: "Classic", .retro: "Retro", .minimal: "Minimal"]
+}
+
+enum WidgetTheme: String, AppEnum, CaseIterable {
+    case auto, day, night
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Theme"
+    static let caseDisplayRepresentations: [WidgetTheme: DisplayRepresentation] = [.auto: "Match my Mac", .day: "Day", .night: "Night"]
+}
 
 /// How one copy of a widget looks. Every colour is one of the app's own, or a darker or paler step of it.
 ///
 /// Classic is the painted board at a cricket ground, with numbers hung on it. Retro is a station board with flaps that turn:
 /// dark flaps on cream paper by day, and cream flaps on walnut by night.
-/// Minimal is type alone. Transparent lets the desktop through.
-package struct Skin: Equatable {
-    package var style = BoardStyle.standard
-    package var theme = BoardTheme.auto
-    /// How much of the desktop Transparent lets through, from 0 to 1.
-    package var clear = 0.6
-    /// Transparent's own background colour, as six hex digits. Nil for the theme's.
-    package var colour: String?
+/// Minimal is type alone.
+struct Skin: Equatable {
+    var style = WidgetStyle.standard
+    var theme = WidgetTheme.auto
     /// macOS is drawing the widget in one colour, over its own glass, so ours would only get in the way.
     var isPlain = false
-    /// The widget is drawn as a picture, which cannot run a clock.
-    var isPicture = false
-
-    package init(style: BoardStyle = .standard, theme: BoardTheme = .auto, clear: Double = 0.6, colour: String? = nil) { self.style = style; self.theme = theme; self.clear = clear; self.colour = colour }
-
-    /// In a widget, macOS puts its own glass behind what is clear, and that is dark or light like the Mac. Dark words chosen for day vanish on dark glass.
-    /// So once more than half of the background is gone, Transparent goes by the Mac.
-    var onGlass: Skin { var skin = self; if style == .transparent, clear > 0.5 { skin.theme = .auto }; return skin }
-    /// On the desktop card the theme picks the words, except over a colour of someone's own that hides most of the wallpaper.
-    var onDesktop: Skin { var skin = self; if clear <= 0.5, let own = colour.flatMap(HexColour.init) { skin.theme = own.isDark ? .night : .day }; return skin }
-    package static func background(isDark: Bool) -> String { isDark ? "17101F" : "F8F6FB" }
 
     fileprivate func tone(_ day: String, _ night: String) -> Color {
         switch theme { case .auto: Color(day: day, night: night); case .day: Color(hex: day); case .night: Color(hex: night) }
@@ -45,7 +40,7 @@ package struct Skin: Equatable {
     }
     var soft: Color {
         if isPlain { return .secondary }
-        return switch style { case .classic: Theme.cream.opacity(0.74); case .retro: ink.opacity(0.7); case .transparent: .primary.opacity(0.7 + 0.25 * clear); default: .secondary }
+        return switch style { case .classic: Theme.cream.opacity(0.74); case .retro: ink.opacity(0.7); default: .secondary }
     }
     var line: Color {
         if isPlain { return .primary.opacity(0.2) }
@@ -55,8 +50,6 @@ package struct Skin: Equatable {
         if isPlain { return .primary }
         return switch style { case .classic: Theme.marigold; case .retro: tone("B51F4B", "FFB73B"); case .minimal: ink; default: tone("6A3FC8", "B99BFF") }
     }
-    /// Keeps words readable over a busy wallpaper. It grows as the background fades.
-    var halo: Color { isPlain || style != .transparent ? .clear : tone("FFFFFF", "120C19").opacity(min(0.9, clear)) }
     var live: Color { isPlain ? .primary : tone("DB2158", style == .retro ? "FF6A8E" : "E8316A") }
     var waiting: Color {
         if isPlain { return .primary }
@@ -78,16 +71,10 @@ package struct Skin: Equatable {
 
     // MARK: Background
 
-    /// Lies under `ground`, and only where macOS keeps a widget's background: in the gallery and while widgets are being edited. It would put black there.
-    /// macOS takes it away at rest but says that it is still there, so the widget cannot choose between the two by itself.
-    var base: Color { style == .minimal ? tone("FFFFFF", "120C19") : tone("F8F6FB", "17101F") }
-
     @ViewBuilder var ground: some View {
         switch style {
         case .standard: tone("F8F6FB", "17101F")
         case .minimal: tone("FFFFFF", "120C19")
-        // A plain colour, because a material is drawn inside the widget, cannot see the desktop and so comes out solid.
-        case .transparent: (colour.map { Color(hex: $0) } ?? tone("F8F6FB", "17101F")).opacity(1 - clear)
         case .classic:
             LinearGradient(colors: [tone("22694B", "173B2D"), tone("185039", "0F271F")], startPoint: .top, endPoint: .bottom)
                 .overlay { ContainerRelativeShape().inset(by: 5).stroke(Theme.cream.opacity(0.2), lineWidth: 1) }
@@ -112,62 +99,15 @@ private struct Stripes: View {
 
 extension EnvironmentValues { @Entry var skin = Skin() }
 
-/// How much room a board has. Widgets take it from macOS, and the desktop card from its settings.
-extension EnvironmentValues { @Entry var boardSize = WidgetFamily.systemMedium }
-
-/// Which board to draw.
-package enum BoardKind: String, Codable, CaseIterable { case scores, team, countdown, rankings }
-
-struct BoardView: View {
-    let kind: BoardKind
-    let entry: ScoresEntry
-    var body: some View {
-        switch kind { case .scores: ScoresView(entry: entry); case .team: TeamView(entry: entry); case .countdown: CountdownView(entry: entry); case .rankings: RankingsBoard(entry: entry) }
+extension View {
+    /// Puts a widget on its board.
+    func skinned(_ entry: ScoresEntry) -> some View {
+        let skin = Skin(style: entry.style, theme: entry.theme)
+        return modifier(Skinned(look: skin)).containerBackground(for: .widget) { skin.ground }
     }
-}
-
-/// A board as one of macOS's widgets.
-package struct WidgetBoardView: View {
-    @Environment(\.widgetFamily) private var family
-    let kind: BoardKind
-    let entry: ScoresEntry
-    package init(_ kind: BoardKind, entry: ScoresEntry) { self.kind = kind; self.entry = entry }
-    package var body: some View {
-        BoardView(kind: kind, entry: entry).environment(\.boardSize, family).modifier(Skinned(look: entry.look.onGlass)).containerBackground(for: .widget) { entry.look.onGlass.base }
-    }
-}
-
-/// A board in ScoreDeck's own window. Nothing lies behind it but the desktop, so its background is exactly as thin as asked.
-package struct CardBoardView: View {
-    let kind: BoardKind
-    let entry: ScoresEntry
-    let size: WidgetFamily
-    package init(_ kind: BoardKind, entry: ScoresEntry, size: WidgetFamily) { self.kind = kind; self.entry = entry; self.size = size }
-    package var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous), room = size.room
-        BoardView(kind: kind, entry: entry).environment(\.boardSize, size).padding(18).frame(width: room.width, height: room.height).modifier(Dressed(look: entry.look.onDesktop))
-            .background { entry.look.onDesktop.ground }.clipShape(shape).containerShape(shape)
-    }
-}
-
-extension WidgetFamily {
-    /// The sizes macOS gives widgets on a desktop.
-    package var room: CGSize { switch self { case .systemSmall: CGSize(width: 164, height: 164); case .systemLarge: CGSize(width: 344, height: 344); default: CGSize(width: 344, height: 164) } }
 }
 
 struct Skinned: ViewModifier {
-    @Environment(\.widgetRenderingMode) private var mode
-    @Environment(\.widgetContentMargins) private var margins
-    let look: Skin
-    func body(content: Content) -> some View {
-        if mode == .accented { Painted(look: look, content: content.padding(margins)) } else {
-            content.padding(margins).frame(maxWidth: .infinity, maxHeight: .infinity).modifier(Dressed(look: look))
-                .background { if mode == .fullColor { look.ground.clipShape(ContainerRelativeShape()) } }
-        }
-    }
-}
-
-struct Dressed: ViewModifier {
     @Environment(\.widgetRenderingMode) private var mode
     @Environment(\.colorScheme) private var scheme
     let look: Skin
@@ -175,35 +115,8 @@ struct Dressed: ViewModifier {
         var skin = look
         let _ = skin.isPlain = mode != .fullColor
         content.environment(\.skin, skin).foregroundStyle(skin.ink, skin.soft).fontDesign(skin.design).fontWidth(skin.width)
-            .shadow(color: skin.halo, radius: 0.8).shadow(color: skin.halo, radius: 3)
             // In one colour macOS picks light or dark to suit the glass behind.
             .environment(\.colorScheme, skin.isPlain ? scheme : skin.scheme ?? scheme)
-    }
-}
-
-/// At rest on the desktop macOS takes away a widget's background, puts glass there and turns every word white. A picture may keep its colours,
-/// so the whole widget becomes one, with its own background in it. Transparent leaves that background thin, and the desktop shows through.
-struct Painted<Content: View>: View {
-    @Environment(\.self) private var values
-    let look: Skin
-    let content: Content
-    var body: some View {
-        GeometryReader { box in
-            if let picture = paint(box.size) {
-                Image(decorative: picture, scale: values.displayScale).resizable().widgetAccentedRenderingMode(.fullColor)
-                    .clipShape(ContainerRelativeShape()).accessibilityRepresentation { content }
-            }
-        }
-    }
-    private func paint(_ size: CGSize) -> CGImage? {
-        var skin = look
-        skin.isPicture = true
-        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
-        let view = content.frame(width: size.width, height: size.height).modifier(Dressed(look: skin)).background { skin.ground }.containerShape(shape)
-            .environment(\.widgetRenderingMode, .fullColor).environment(\.self, values)
-        let renderer = ImageRenderer(content: view)
-        renderer.scale = max(2, values.displayScale)
-        return renderer.cgImage
     }
 }
 

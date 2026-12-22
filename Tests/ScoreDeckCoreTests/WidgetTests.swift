@@ -245,15 +245,7 @@ import Testing
     @Test func countdownRedrawsOnTheHour() {
         let board = CountdownBoard(following(["cricket/india"], data([match("next", start: now + 90_000)])), now: now), moments = CountdownBoard.moments(board)
         #expect(board.days == 1 && board.hours == 1)
-        #expect(moments.count <= 32 && moments == moments.sorted())
+        #expect(moments.count <= 27 && moments == moments.sorted())
         for moment in moments.dropFirst() { #expect(moment > now && moment <= now + 86400) }
-    }
-    /// At rest on the desktop a widget is a picture, so the last hour is told in minutes instead of a running clock.
-    @Test func countdownTellsTheLastHourInMinutes() {
-        let d = following(["cricket/india"], data([match("next", start: now + 5400)]))
-        #expect(CountdownBoard(d, now: now).hours == 1)
-        #expect(CountdownBoard.moments(CountdownBoard(d, now: now)).contains(now + 5400 - 600))
-        #expect(CountdownBoard(d, now: now + 5400 - 600).minutes == 10)
-        #expect(CountdownBoard(d, now: now + 5400 - 5).minutes == 1)
     }
 }

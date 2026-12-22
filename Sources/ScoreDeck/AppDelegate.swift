@@ -10,7 +10,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         super.init()
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willPowerOffNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.powerOffAskedAt = .now } }
     }
-    func applicationDidFinishLaunching(_ notification: Notification) { store?.desktopCard.update() }
     static func quitCompletely() { isLeaving = true; NSApp.terminate(nil) }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -29,9 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
     /// Opening ScoreDeck again from the Dock, Finder or Spotlight.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        // The desktop card counts as a visible window, and is not one to come back to.
-        let hasWindow = NSApp.windows.contains { $0.isVisible && $0.styleMask.contains(.titled) }
-        if !hasWindow || NSApp.activationPolicy() == .accessory { store?.openMain(); return false }
+        if !hasVisibleWindows || NSApp.activationPolicy() == .accessory { store?.openMain(); return false }
         return true
     }
 }

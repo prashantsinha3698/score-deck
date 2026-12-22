@@ -25,7 +25,7 @@ The live score in your menu bar, big moments at the notch, and widgets on your d
 <tr>
 <td width="33%" valign="top"><img src="docs/images/icons/menubar.svg" width="44" alt=""><br><br><b>Menu bar</b><br>The live score is always in sight. Click it for every match that is on and what comes next.</td>
 <td width="33%" valign="top"><img src="docs/images/icons/notch.svg" width="44" alt=""><br><br><b>Notch moments</b><br>Wickets, goals, lead changes and race starts open from the notch, each with its own animation.</td>
-<td width="33%" valign="top"><img src="docs/images/icons/widgets.svg" width="44" alt=""><br><br><b>Desktop widgets</b><br>Four widgets in five styles, from a wooden scoreboard to a flip board, and a card your wallpaper shows through.</td>
+<td width="33%" valign="top"><img src="docs/images/icons/widgets.svg" width="44" alt=""><br><br><b>Desktop widgets</b><br>Four widgets in four styles, from a wooden scoreboard to a station's flip board. Each copy has its own team and look.</td>
 </tr>
 <tr>
 <td valign="top"><img src="docs/images/icons/reminders.svg" width="44" alt=""><br><br><b>Reminders</b><br>Know before the start, count down the last 10 seconds, or add matches to your calendar.</td>
@@ -197,7 +197,7 @@ Settings, **Notch** lets you choose which appear, and preview each animation.
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widgets-dark.png"><img src="docs/images/widgets-light.png" alt="Small, medium and large widgets with a live cricket match, the next fixtures and the latest result"></picture></p>
 
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widget-styles-dark.png"><img src="docs/images/widget-styles-light.png" alt="The five widget styles: Default, Classic, Retro, Minimal and Transparent, on the My team, Countdown and ICC rankings widgets"></picture></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widget-styles-dark.png"><img src="docs/images/widget-styles-light.png" alt="The four widget styles: Default, Classic, Retro and Minimal, on the My team, Countdown and ICC rankings widgets"></picture></p>
 
 | Widget | Sizes | Shows |
 |---|---|---|
@@ -210,7 +210,7 @@ Open ScoreDeck once. Then Control-click the desktop, choose **Edit Widgets**, an
 
 | Setting | Choices |
 |---|---|
-| Style | **Default**, **Classic** (a green wooden scoreboard with number plates), **Retro** (cream paper by day, dark walnut by night, with flip numbers), **Minimal** (words and numbers only), **Transparent** (a thin tint with a slider; macOS can put its own solid layer behind any widget, so for one that is really see-through use the card below. Past 50% its words follow your Mac, not the theme, because the glass behind them does) |
+| Style | **Default**, **Classic** (a green wooden scoreboard with number plates), **Retro** (cream paper by day, dark walnut by night, with flip numbers), **Minimal** (words and numbers only) |
 | Theme | Match my Mac, day or night |
 
 If macOS shows your widgets clear or tinted, it removes their colours, so the styles differ only in lettering and number plates. The Scores widget has these too:
@@ -222,12 +222,6 @@ If macOS shows your widgets clear or tinted, it removes their colours, so the st
 | When nothing is live | Next match, latest result, or a table |
 
 During play, ScoreDeck asks macOS to redraw the widgets at once for a goal or a wicket, and about once a minute otherwise. macOS has the last word, so every score shows its age. **Keep ScoreDeck running**, because widgets read its saved scores and never use the internet.
-
-#### A card your wallpaper shows through
-
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop-card-dark.png"><img src="docs/images/desktop-card-light.png" alt="Three things the see-through desktop card can show: a countdown, a team or the ICC rankings"></picture></p>
-
-macOS can put a solid layer behind any widget, so ScoreDeck can also draw one card itself. Turn it on in **Settings > Desktop**. Choose what it shows, its size, day or night, and how much of your wallpaper comes through, from 0 to 100%. You can also give its background as a hex code that ends with how solid it is, as in a PNG: `#17101F66` is dark plum at 40%. Drag it anywhere, or Control-click it to change its look or hide it. It is not in the widget gallery, and it is there only while ScoreDeck is running.
 
 ### <img src="docs/images/icons/reminders.svg" width="26" alt=""> Reminders and calendar
 
@@ -286,7 +280,7 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 
 | Version | New features |
 |---|---|
-| <img src="https://img.shields.io/badge/2.5.0-latest-6A3FC8?style=flat-square" alt="2.5.0, latest"> | **Honours:** a tab with every major title, and stars for World Cups, NBA championships and Formula 1 titles.<br>**ICC rankings** on every cricket country's page.<br>**Football national teams:** 217 countries, with their next tournament.<br>**Widgets:** My team, Countdown and ICC rankings, in five styles, with a day or night theme |
+| <img src="https://img.shields.io/badge/2.5.0-latest-6A3FC8?style=flat-square" alt="2.5.0, latest"> | **Honours:** a tab with every major title, and stars for World Cups, NBA championships and Formula 1 titles.<br>**ICC rankings** on every cricket country's page.<br>**Football national teams:** 217 countries, with their next tournament.<br>**Widgets:** My team, Countdown and ICC rankings, in four styles, with a day or night theme |
 | <img src="https://img.shields.io/badge/2.4.1-new-2D6BD0?style=flat-square" alt="2.4.1"> | **Two new notch drawings:** hit wicket, and an umpire's raised finger for rare ways of being out, such as obstructing the field |
 | <img src="https://img.shields.io/badge/2.4.0-Formula_1_teams-DB2158?style=flat-square" alt="2.4.0"> | **Follow a Formula 1 team:** its own page with its drivers, points, calendar and last race. Both drivers' places at the notch, its news, and its row marked in the standings and widgets |
 | <img src="https://img.shields.io/badge/2.3.0-basketball-DB2158?style=flat-square" alt="2.3.0"> | **Basketball:** every NBA team, with live scores, box scores, tables, notch moments and widgets.<br>**Formula 1:** cars race around the real circuit, the last race has a podium, and the standings are a race.<br>**Football:** photos, shirt numbers and managers in line-ups.<br>**Cricket:** the umpire moves |
@@ -448,7 +442,6 @@ The test data in `Tests/ScoreDeckCoreTests/Fixtures` has the shape of each servi
 | `Sources/ScoreDeckCore` | Models, services, refresh rules. Everything that is tested |
 | `Sources/ScoreDeckUI` | Colours, the umpire and the badges, shared by the app and widgets |
 | `Sources/ScoreDeck` | The app |
-| `Sources/ScoreDeckBoards` | What the widgets and the desktop card draw |
 | `Sources/ScoreDeckWidget` | The widgets |
 | `data` | The list of winners |
 | `docs/DESIGN.md` | Why things are the way they are, version by version |
