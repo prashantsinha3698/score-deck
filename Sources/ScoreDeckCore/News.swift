@@ -52,6 +52,11 @@ public struct NewsFeed: Hashable, Sendable {
             case .football:
                 let league = entry.league ?? entry.id
                 let own = Publishers.guardian[entry.id]
+                if entry.isFootballNation {
+                    add(.guardian, .football, own, owner: entry.id)
+                    if let id = entry.espn { add(.espn, .football, "soccer/all/news?limit=30&team=\(id)") }
+                    continue
+                }
                 add(.guardian, .football, own ?? Publishers.guardian[league], owner: own == nil ? league : entry.id)
                 if let slug = Publishers.espn[league] {
                     if entry.kind == .team { if let id = entry.espn { add(.espn, .football, "soccer/\(slug)/news?limit=30&team=\(id)") } }
@@ -90,9 +95,13 @@ enum Publishers {
         "football/PL": "football/premierleague", "football/PD": "football/laligafootball", "football/BL1": "football/bundesligafootball", "football/SA": "football/serieafootball", "football/FL1": "football/ligue1football",
         "football/CL": "football/championsleague", "football/ELC": "football/championship",
         "basketball/nba": "sport/nba",
-    ].merging(nbaTags) { $1 }.merging(guardianClubs.map { ("football/\($0.key)", "football/\($0.value)") }) { $1 }
+    ].merging(nbaTags) { $1 }.merging(guardianClubs.map { ("football/\($0.key)", "football/\($0.value)") }) { $1 }.merging(guardianNations) { $1 }
     /// Two teams have no page of their own.
     private static let nbaTags = Dictionary(uniqueKeysWithValues: Catalogue.nbaTeams.filter { !["CHA", "NOP"].contains($0.short) }.map { ($0.id, "sport/\($0.short == "LAC" ? "los-angeles-clippers" : $0.id.split(separator: "/").last!)") })
+    private static let guardianNations = Dictionary(uniqueKeysWithValues: (["algeria", "argentina", "australia", "austria", "belgium", "brazil", "cameroon", "colombia", "croatia", "denmark", "egypt", "england", "france", "germany", "ghana", "iran", "italy", "japan",
+        "mexico", "morocco", "nigeria", "norway", "poland", "portugal", "scotland", "senegal", "serbia", "spain", "sweden", "switzerland", "ukraine", "uruguay", "wales"].map { ($0, $0) }
+        + [("northern-ireland", "northernireland"), ("republic-of-ireland", "republicofireland"), ("turkiye", "turkey"), ("australia-women", "matildas"), ("england-women", "england-women"), ("spain-women", "spain-womens-football-team"), ("united-states-women", "usa-womens-football-team")])
+        .map { ("football/nation/\($0.0)", "football/\($0.1)") })
     private static let guardianClubs: [Int: String] = [
         98: "acmilan", 678: "ajax", 263: "alaves", 532: "angers-sco", 57: "arsenal", 58: "aston-villa", 102: "atalanta", 77: "athleticbilbao", 78: "atleticomadrid", 16: "augsburg", 519: "auxerre", 682:
         "azalkmaar", 81: "barcelona", 3: "bayerleverkusen", 5: "bayernmunich", 1903: "benfica", 332: "birminghamcityfc", 59: "blackburn", 103: "bologna", 60: "boltonwanderers", 4: "borussiadortmund", 18:
@@ -220,7 +229,7 @@ public struct NewsProvider: Sendable {
                 : letters.contains(entry.isWomen ? String(entry.short.dropLast()) : entry.short) && entry.short.count > (entry.isWomen ? 3 : 2)
             if isNamed || words.contains(" \(Catalogue.plain(entry.name.replacing(" Women", with: ""))) ") { found.insert(entry.id); if let league = entry.league { found.insert(league) } }
         }
-        for tag in tags { for id in Publishers.guardianTags[tag] ?? [] where Catalogue.entry(id)?.isNation == false { found.insert(id) } }
+        for tag in tags { for id in Publishers.guardianTags[tag] ?? [] where Catalogue.entry(id).map({ $0.sport == .cricket && !$0.isNation }) == true { found.insert(id) } }
         for entry in Catalogue.all where entry.isNation && entry.isWomen == isWomens {
             let name = Catalogue.plain(entry.name.replacing(" Women", with: "")), men = entry.id.replacing("-women", with: "")
             let isNamed = titleWords.contains(" \(name) ") || titleWords.contains(" \(name)s ") || Publishers.guardian[men].map(tags.contains) == true

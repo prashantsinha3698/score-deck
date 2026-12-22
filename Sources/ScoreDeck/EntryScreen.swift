@@ -12,20 +12,25 @@ struct EntryScreen: View {
         let stories = store.showsNews ? store.data.stories(store.now).filter { $0.about.contains(entry.id) } : []
         Page {
             EntryHeader(entry: entry, results: done)
-            SourceNotice(lanes: [], providers: store.neededKeys.filter { $0.sport == entry.sport })
+            SourceNotice(lanes: [], providers: entry.isFootballNation ? [] : store.neededKeys.filter { $0.sport == entry.sport })
             if let racing { RacingCrew(team: racing) }
             if !on.isEmpty { LiveCards(items: on) } else if let first = next.first { NextUp(item: first) }
+            if let tournament = Tournament.next(for: entry, store.now) { NextTournament(entry: entry, tournament: tournament) }
             VStack(alignment: .leading, spacing: 14) {
                 PageTabs(items: [.init(value: .fixtures, title: racing == nil ? "Fixtures" : "Calendar", symbol: "calendar", colour: entry.sport.colour), .init(value: .results, title: racing == nil ? "Results" : "Last race", symbol: "checkmark.seal", colour: entry.sport.colour)]
-                         + (hasTable ? [.init(value: .tables, title: racing == nil ? "Table" : "Championship", symbol: "list.number", colour: entry.sport.colour)] : [])
+                         + (hasTable ? [.init(value: .tables, title: racing != nil ? "Championship" : entry.isFootballNation ? "Group" : "Table", symbol: "list.number", colour: entry.sport.colour)] : [])
+                         + (entry.isNation ? [.init(value: .rankings, title: "Rankings", symbol: "trophy", colour: entry.sport.colour)] : [])
+                         + (hasHonours ? [.init(value: .honours, title: "Honours", symbol: "star", colour: entry.sport.colour)] : [])
                          + (stories.isEmpty ? [] : [.init(value: .news, title: "News", symbol: "newspaper", colour: entry.sport.colour, count: stories.count { $0.published > store.now.addingTimeInterval(-86400) })]), selection: $tab)
                 switch tab {
                 case .tables where hasTable: table
+                case .rankings where entry.isNation: RankingsView(entry: entry)
+                case .honours where hasHonours: HonoursView(entry: entry)
                 case .results where racing != nil: lastRace
                 case .news where !stories.isEmpty: StoryDays(stories: Array(stories.prefix(20)), showsBadge: entry.kind == .league)
                 case .results: if done.isEmpty { EmptyNote(text: store.isRefreshing ? "Loading results…" : "No recent results.") } else { DayList(items: Array(done.prefix(20))) }
                 case .fixtures where racing != nil: RaceCalendar()
-                default: if next.isEmpty { EmptyNote(text: store.isRefreshing ? "Loading fixtures…" : "No fixtures yet.") } else { DayList(items: Array(next.prefix(20))) }
+                default: if next.isEmpty { EmptyNote(text: store.isRefreshing ? "Loading fixtures…" : entry.isFootballNation ? (store.usesESPN ? "No fixtures have been announced." : "National teams' fixtures come from ESPN, which is off in Settings, Sources.") : "No fixtures yet.") } else { DayList(items: Array(next.prefix(20))) }
                 }
             }
         }
@@ -34,9 +39,12 @@ struct EntryScreen: View {
     @ViewBuilder private var lastRace: some View {
         if let race = store.data.f1Season?.value.lastRace { Section(title: race.name, note: When.day(race.date, now: store.now)) { RaceTable(race: race) } } else { EmptyNote(text: "The last race has not loaded yet.") }
     }
+    private var hasHonours: Bool { !store.data.honours.titles(of: entry).isEmpty }
+    private var group: (cup: String, table: GroupTable, fetched: Date)? { store.data.group(of: entry, store.now) }
     private var league: CatalogueEntry? { entry.kind == .league ? entry : entry.league.flatMap(Catalogue.entry) }
     private var hasTable: Bool {
         if racing != nil { return store.data.f1Season != nil }
+        if entry.isFootballNation { return group != nil }
         guard let league else { return false }
         if entry.sport == .basketball { return store.data.gameTables?[league.id]?.value.isEmpty == false }
         return league.code.map { store.data.footballTables[$0] != nil } ?? (store.data.cricketTables[league.id]?.value.rows.isEmpty == false)
@@ -44,6 +52,9 @@ struct EntryScreen: View {
     @ViewBuilder private var table: some View {
         if racing != nil, let season = store.data.f1Season?.value {
             Section(title: "\(season.constructors.season) constructors", note: "After round \(season.constructors.round)") { TitleRace(rows: season.constructors.rows, isTeams: true); StandingsTable(rows: season.constructors.rows) }
+        } else if let group {
+            Section(title: "\(group.cup), \(group.table.name)") { Card { LeagueTable(rows: group.table.rows, open: entry) } }
+            Text(When.ago(group.fetched, now: store.now)).font(.caption).foregroundStyle(.secondary)
         } else if let league, let table = store.data.gameTables?[league.id] {
             // A team's own conference, or both on the league's page.
             let groups = Dictionary(grouping: table.value, by: \.group).sorted { $0.key < $1.key }.filter { entry.group == nil || entry.group == $0.key }
@@ -65,13 +76,32 @@ private struct EntryHeader: View {
     let entry: CatalogueEntry
     let results: [BoardItem]
     @State private var arrived = false
+    @State private var starsUp = 0
+    @State private var hasNewStar = false
+    private var stars: [Honours.Stars] { store.data.honours.stars(of: entry) }
+    /// They land one by one after the badge. One won since this page was last open brings confetti.
+    private func raiseStars() async {
+        let count = stars.reduce(0) { $0 + $1.years.count }, key = "starsSeen", seen = UserDefaults.standard.dictionary(forKey: key) as? [String: Int] ?? [:]
+        guard count > 0 else { return }
+        try? await Task.sleep(for: .milliseconds(starsUp == 0 ? 280 : 0))
+        for place in starsUp..<max(starsUp, TitleStars.drawn(stars)) {
+            withAnimation(.spring(duration: 0.4, bounce: 0.55)) { starsUp = place + 1 }
+            try? await Task.sleep(for: .milliseconds(90))
+        }
+        hasNewStar = seen[entry.id].map { $0 < count } ?? false
+        if seen[entry.id] != count { UserDefaults.standard.set(seen.merging([entry.id: count]) { $1 }, forKey: key) }
+    }
     var body: some View {
         @Bindable var store = store
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 18) {
                 EntryBadge(entry: entry, size: 78).scaleEffect(arrived || still ? 1 : 0.6).rotationEffect(.degrees(arrived || still ? 0 : -10))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(entry.name).font(.system(.largeTitle, design: .rounded).weight(.bold)).lineLimit(2).minimumScaleFactor(0.7)
+                    HStack(spacing: 10) {
+                        Text(entry.name).font(.system(.largeTitle, design: .rounded).weight(.bold)).lineLimit(2).minimumScaleFactor(0.7)
+                        TitleStars(stars, size: 17, shown: still ? .max : starsUp)
+                            .overlay { if hasNewStar, !still { Confetti().frame(width: 300, height: 200).scaleEffect(0.6).frame(width: 0, height: 0).allowsHitTesting(false) } }
+                    }
                     Text(entry.about).foregroundStyle(.secondary)
                     if !form.isEmpty { FormDots(results: form).padding(.top, 4) }
                 }
@@ -100,6 +130,7 @@ private struct EntryHeader: View {
         }
         .background(Theme.card).clipShape(.rect(cornerRadius: 16)).overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.line) }
         .onAppear { withAnimation(.spring(duration: 0.6, bounce: 0.5)) { arrived = true } }
+        .task(id: stars.map(\.years.count)) { await raiseStars() }
     }
     private var racing: F1Team? { F1Team(entry) }
     private var colour: Color { racing.map { Color(hex: $0.colour) } ?? entry.sport.colour }

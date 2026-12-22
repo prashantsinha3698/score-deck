@@ -204,4 +204,48 @@ import Testing
         #expect(table.top(15).map(\.position) == Array(1...15))
         #expect(WidgetBoard(d, now: now, choice: .init(only: ["cricket/india"], idle: .table)).table == nil)
     }
+
+    // MARK: My team, Countdown
+
+    private func following(_ ids: [String], _ data: AppData) -> AppData { var d = data; d.follows = ids.map { Follow(id: $0) }; return d }
+
+    @Test func myTeamKnowsItsFormStarsAndTournament() throws {
+        var d = following(["cricket/india", "f1"], busy())
+        d.seriesMatches["s"]!.value[0].status = "India won by 5 wickets"
+        d.rankings = Cached([.t20: RankTable(rows: [RankRow(place: 1, team: "England", matches: 9, points: 9, rating: 269), RankRow(place: 2, team: "India", matches: 9, points: 9, rating: 267)], date: "")], at: now)
+        let facts = try #require(TeamFacts(d, id: nil, now: now))
+        #expect(facts.entry.id == "cricket/india")
+        #expect(facts.form == [.win])
+        #expect(facts.stars.map(\.star) == [.gold, .spark])
+        #expect(facts.places == [.init(name: "T20", place: 2)])
+        #expect(facts.tournament?.name == "Asia Cup")
+        #expect(facts.next.first?.id == "next")
+        #expect(TeamFacts(d, id: "football/86", now: now) == nil) // no longer followed
+    }
+    @Test func myTeamCanBeKeptOffOverview() throws {
+        var d = following(["cricket/india"], busy()); d.follows[0].overview = false
+        #expect(try #require(TeamFacts(d, id: "cricket/india", now: now)).next.isEmpty == false)
+    }
+    @Test func countdownWaitsForTheRaceNotPractice() {
+        var d = following(["f1"], AppData())
+        func session(_ id: Int, _ name: String, _ event: String, hours: Double) -> F1Session { F1Session(id: id, meeting: id, meetingName: event, circuit: "Sakhir", country: "Bahrain", name: name, start: now + hours * 3600, end: now + hours * 3600 + 7200, cancelled: false) }
+        d.f1Sessions = Cached([session(1, "Day 1", "Pre-Season Testing", hours: 5), session(2, "Practice 1", "Bahrain Grand Prix", hours: 50), session(3, "Race", "Bahrain Grand Prix", hours: 100)], at: now)
+        let board = CountdownBoard(d, now: now)
+        #expect(board.item?.id == "f1-3")
+        #expect(board.days == 4 && board.hours == 4)
+    }
+    @Test func countdownToATournament() {
+        let d = following(["cricket/india"], busy()), board = CountdownBoard(d, now: now, goal: .tournament)
+        #expect(board.tournament?.name == "Asia Cup" && board.country?.id == "cricket/india" && board.item == nil)
+        #expect(board.days == 184)
+        // A club has no tournament, so its next match stands in.
+        #expect(CountdownBoard(following(["football/86"], busyWithFootball()), now: now, goal: .tournament).tournament == nil)
+        #expect(CountdownBoard(AppData(), now: now).target == nil || CountdownBoard(following([], AppData()), now: now).target == nil)
+    }
+    @Test func countdownRedrawsOnTheHour() {
+        let board = CountdownBoard(following(["cricket/india"], data([match("next", start: now + 90_000)])), now: now), moments = CountdownBoard.moments(board)
+        #expect(board.days == 1 && board.hours == 1)
+        #expect(moments.count <= 27 && moments == moments.sorted())
+        for moment in moments.dropFirst() { #expect(moment > now && moment <= now + 86400) }
+    }
 }

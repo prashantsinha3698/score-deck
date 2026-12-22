@@ -9,7 +9,7 @@ The live score in your menu bar, big moments at the notch, and widgets on your d
 <p><sub>For macOS 15 Sequoia or later.</sub></p>
 
 <p>
-<img src="https://img.shields.io/badge/version-2.4.2-6A3FC8?style=for-the-badge" alt="Version 2.4.2">
+<img src="https://img.shields.io/badge/version-2.5.0-6A3FC8?style=for-the-badge" alt="Version 2.5.0">
 <img src="https://img.shields.io/badge/macOS-15%2B-2A1745?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 15 or later">
 <img src="https://img.shields.io/badge/Swift-6.2-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6.2">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-1F7A52?style=for-the-badge&logo=gnu&logoColor=white" alt="Licence: GPL-3.0"></a>
@@ -25,7 +25,7 @@ The live score in your menu bar, big moments at the notch, and widgets on your d
 <tr>
 <td width="33%" valign="top"><img src="docs/images/icons/menubar.svg" width="44" alt=""><br><br><b>Menu bar</b><br>The live score is always in sight. Click it for every match that is on and what comes next.</td>
 <td width="33%" valign="top"><img src="docs/images/icons/notch.svg" width="44" alt=""><br><br><b>Notch moments</b><br>Wickets, goals, lead changes and race starts open from the notch, each with its own animation.</td>
-<td width="33%" valign="top"><img src="docs/images/icons/widgets.svg" width="44" alt=""><br><br><b>Desktop widgets</b><br>Three sizes. Each copy can follow its own sport, team or league.</td>
+<td width="33%" valign="top"><img src="docs/images/icons/widgets.svg" width="44" alt=""><br><br><b>Desktop widgets</b><br>Four widgets in five styles, from a wooden scoreboard to clear glass. Each copy has its own team and look.</td>
 </tr>
 <tr>
 <td valign="top"><img src="docs/images/icons/reminders.svg" width="44" alt=""><br><br><b>Reminders</b><br>Know before the start, count down the last 10 seconds, or add matches to your calendar.</td>
@@ -66,7 +66,7 @@ shasum -a 256 ~/Downloads/ScoreDeck-*.dmg
 
 The welcome takes you through it one step at a time:
 
-1. **Choose what you follow**: national sides, clubs, NBA teams, Formula 1 teams, leagues or all of Formula 1.
+1. **Choose what you follow**: national teams, clubs, NBA teams, Formula 1 teams, leagues or all of Formula 1.
 2. **Choose how live it should be.** ESPN is off.
 3. **Add your free keys**, only the ones your choices need. Formula 1 needs none.
 4. **Try where scores appear** by clicking a small picture of a Mac.
@@ -101,13 +101,17 @@ Everything else works without a key: Formula 1, news, badges, and the photos and
 
 Every ball of the over, both batters and the bowler, full scorecards, player figures and tables, for 15 national sides and leagues from the IPL to The Hundred. An umpire signals each four, six, wide and wicket.
 
+A national side also has the **ICC rankings** for Tests, ODIs and T20s, with your team marked and an arrow for teams that moved.
+
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scorecard-dark.png"><img src="docs/images/scorecard-light.png" alt="A scorecard during a one-day match"></picture></p>
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/rankings-dark.png"><img src="docs/images/rankings-light.png" alt="India's page with the ICC rankings"></picture></p>
 
 ### <img src="docs/images/icons/football.svg" width="26" alt=""> Football
 
 <p><img src="docs/images/notch-football.gif" width="100%" alt="A goal, a saved penalty, a yellow card and a substitution at the notch"></p>
 
-Live scores, statistics, tables, recent form and a countdown to the next match, for 176 clubs and 10 competitions.
+Live scores, statistics, tables, recent form and a countdown to the next match, for 176 clubs, 10 competitions and the **national teams of 217 countries**. A country's page counts down to its next match and names its next tournament, from the World Cup to the Copa América.
 
 **Line-ups** show each player's photo, shirt number and position, the goals and substitutions, the bench, and who was in charge. Click a player for their figures. Anyone without a free photo gets a shirt in their club's colour.
 
@@ -116,6 +120,20 @@ Live scores, statistics, tables, recent form and a countdown to the next match, 
 | | |
 |---|---|
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/team-dark.png"><img src="docs/images/team-light.png" alt="The Real Madrid page"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/table-dark.png"><img src="docs/images/table-light.png" alt="The La Liga table"></picture> |
+
+### Honours and stars
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/honours-dark.png"><img src="docs/images/honours-light.png" alt="India's honours: World Cups, Champions Trophies and Asia Cups with their years"></picture></p>
+
+Every team's page has an **Honours** tab with a drawn trophy for each major competition and the years it was won. Stars beside a name are only for the greatest prize:
+
+| Team | A star for each |
+|---|---|
+| Cricket country | ODI World Cup (gold) and T20 World Cup (a pink four-pointed star) |
+| Cricket franchise | Its league, such as the IPL |
+| Football country | FIFA World Cup. Clubs have no stars |
+| NBA team | NBA championship |
+| Formula 1 | Constructors' title, or a driver's own championships |
 
 ### <img src="docs/images/icons/basketball.svg" width="26" alt=""> Basketball
 
@@ -179,7 +197,23 @@ Settings, **Notch** lets you choose which appear, and preview each animation.
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widgets-dark.png"><img src="docs/images/widgets-light.png" alt="Small, medium and large widgets with a live cricket match, the next fixtures and the latest result"></picture></p>
 
-Open ScoreDeck once. Then Control-click the desktop, choose **Edit Widgets**, and search for ScoreDeck. To change a widget, Control-click it and choose **Edit**:
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widget-styles-dark.png"><img src="docs/images/widget-styles-light.png" alt="The five widget styles: Default, Classic, Retro, Minimal and Transparent, on the My team, Countdown and ICC rankings widgets"></picture></p>
+
+| Widget | Sizes | Shows |
+|---|---|---|
+| Scores | Small, medium, large | What is live, next and just finished |
+| My team | Small, medium | One team's score or next match, recent form, stars and ranking |
+| Countdown | Small | Days and hours to a team's next match or tournament |
+| ICC rankings | Medium, large | The top teams in one format, with yours marked |
+
+Open ScoreDeck once. Then Control-click the desktop, choose **Edit Widgets**, and search for ScoreDeck. To change a widget, Control-click it and choose **Edit**. Every widget has:
+
+| Setting | Choices |
+|---|---|
+| Style | **Default**, **Classic** (a green wooden scoreboard with number plates), **Retro** (cream or plum, with flip numbers), **Minimal** (words and numbers only), **Transparent** (your wallpaper shows through) |
+| Theme | Match my Mac, day or night |
+
+If macOS shows your widgets clear or tinted, it removes their colours, so the styles differ only in lettering and number plates. The Scores widget has these too:
 
 | Setting | Choices |
 |---|---|
@@ -220,7 +254,7 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 | Sport | Teams | Leagues |
 |---|---|---|
 | Cricket | 15 national sides, men and women, and T20 franchises | IPL, WPL, Big Bash (men and women), PSL, SA20, The Hundred (men and women), CPL, ILT20, Major League Cricket, BPL |
-| Football | The 176 clubs in the leagues beside, except the Champions League | Premier League, Championship, La Liga, Bundesliga, Serie A, Ligue 1, Eredivisie, Primeira Liga, Brasileirão, Champions League |
+| Football | 217 countries, with 124 women's teams, and the 176 clubs in the leagues beside, except the Champions League | Premier League, Championship, La Liga, Bundesliga, Serie A, Ligue 1, Eredivisie, Primeira Liga, Brasileirão, Champions League |
 | Basketball | The 30 NBA teams | NBA |
 | Formula 1 | The 11 teams of 2026 | All races |
 
@@ -233,6 +267,8 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 | Fixtures, results, league tables | ✅ | ✅ |
 | Formula 1 calendar, results, standings | ✅ | ✅ |
 | Reminders, countdowns, calendar | ✅ | ✅ |
+| Football national teams | Honours and the next tournament | ✅&nbsp;Fixtures, scores and tables too |
+| ICC rankings, honours and stars | ✅ | ✅ |
 | Live football | ✅&nbsp;Leagues and Champions League | ✅&nbsp;Cups too |
 | Live basketball | Checked once a minute | ✅&nbsp;As it happens |
 | Live cricket | Up to half an hour behind | ✅&nbsp;Ball by ball |
@@ -244,6 +280,7 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 
 | Version | New features |
 |---|---|
+| <img src="https://img.shields.io/badge/2.5.0-latest-6A3FC8?style=flat-square" alt="2.5.0, latest"> | **Honours:** a tab with every major title, and stars for World Cups, NBA championships and Formula 1 titles.<br>**ICC rankings** on every cricket country's page.<br>**Football national teams:** 217 countries, with their next tournament.<br>**Widgets:** My team, Countdown and ICC rankings, in five styles, with a day or night theme |
 | <img src="https://img.shields.io/badge/2.4.1-new-2D6BD0?style=flat-square" alt="2.4.1"> | **Two new notch drawings:** hit wicket, and an umpire's raised finger for rare ways of being out, such as obstructing the field |
 | <img src="https://img.shields.io/badge/2.4.0-Formula_1_teams-DB2158?style=flat-square" alt="2.4.0"> | **Follow a Formula 1 team:** its own page with its drivers, points, calendar and last race. Both drivers' places at the notch, its news, and its row marked in the standings and widgets |
 | <img src="https://img.shields.io/badge/2.3.0-basketball-DB2158?style=flat-square" alt="2.3.0"> | **Basketball:** every NBA team, with live scores, box scores, tables, notch moments and widgets.<br>**Formula 1:** cars race around the real circuit, the last race has a podium, and the standings are a race.<br>**Football:** photos, shirt numbers and managers in line-ups.<br>**Cricket:** the umpire moves |
@@ -257,7 +294,7 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 
 | Version | What was wrong, and what happens now |
 |---|---|
-| <img src="https://img.shields.io/badge/2.4.2-latest-6A3FC8?style=flat-square" alt="2.4.2, latest"> | **The menu bar panel kept its old height after a match ended,** with empty space above and below. It now always fits what is in it |
+| <img src="https://img.shields.io/badge/2.4.2-fix-1F7A52?style=flat-square" alt="2.4.2"> | **The menu bar panel kept its old height after a match ended,** with empty space above and below. It now always fits what is in it |
 | <img src="https://img.shields.io/badge/2.4.1-fix-1F7A52?style=flat-square" alt="2.4.1"> | **A catch could play the bowled animation at the notch.** A wicket now waits until the feed says how it fell, and is put right if that changes |
 | <img src="https://img.shields.io/badge/2.4.0-fix-1F7A52?style=flat-square" alt="2.4.0"> | **A driver who changed Formula 1 teams during the season could be listed with the wrong one.** The last race now decides |
 | <img src="https://img.shields.io/badge/2.3.1-fix-1F7A52?style=flat-square" alt="2.3.1"> | The racing Formula 1 cars take less work to draw |
@@ -278,6 +315,7 @@ The reasons behind each one are in [docs/DESIGN.md](docs/DESIGN.md).
 | [OpenF1](https://openf1.org/) | F1 calendar and drivers | None | Personal, educational and non-commercial fan projects |
 | [Jolpica](https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md) | F1 results and standings | None | Non-commercial, licensed CC BY-NC-SA 4.0 |
 | [Wikidata](https://www.wikidata.org) and [Wikimedia Commons](https://commons.wikimedia.org) | Managers, and photos of players | None | Free to use. Each photo has its own licence, so ScoreDeck names the photographer when you click a player |
+| [Wikipedia](https://en.wikipedia.org) | ICC rankings and lists of winners | None | Free to use with credit, licensed CC BY-SA 4.0. ScoreDeck links to the page |
 | [TheSportsDB](https://www.thesportsdb.com/documentation) | Cricket and basketball badges, cup fixtures | Its public free key | 30 requests a minute |
 | [The Guardian](https://www.theguardian.com/help/terms-of-service) | Headlines, from its RSS feeds | None | Personal and non-commercial. Its terms also limit automated tools, so ScoreDeck reads only the public RSS feeds, every 30 minutes, and keeps no articles |
 | [ESPN and ESPNcricinfo](https://disneytermsofuse.com/english/) | Live scores, scorecards, more news | None | **Automated access is not allowed.** Off until you turn it on |
@@ -308,6 +346,8 @@ If you represent one of these services and want something changed, please open a
 - Photos of footballers come from Wikimedia Commons, where people share them freely. Well-known players usually have one. The others are shown as a shirt with their number, and cricketers as their initials.
 - Managers are shown for the clubs in the big leagues and for whoever was in charge on the day, as far as Wikidata knows. A new manager can take some days to appear.
 - BALLDONTLIE allows 5 requests a minute and has no tables, so with ESPN off the NBA table is worked out from the season's results. It takes some minutes to fill in the first time.
+- The ICC's site does not let apps read it, so its rankings come from Wikipedia, whose editors may take a day or so to update them. A page that does not look right is ignored.
+- The list of winners is part of ScoreDeck, and newer versions of it come from this repository. Smaller trophies are left out.
 - F1 has no live timing, only positions and laps, from ESPN.
 - All times are shown in India Standard Time (IST) for now, wherever your Mac is.
 
@@ -318,7 +358,7 @@ If you represent one of these services and want something changed, please open a
 - Your keys are stored in your Mac's Keychain. Each is sent only to the service it belongs to.
 - Scores are saved in `~/Library/Application Support/ScoreDeck`, and pictures in `~/Library/Caches/ScoreDeck`.
 - Photos of players are asked for only when you open a match. Your Mac finds the face in each one by itself.
-- The services you use, and the host of the flags (jsDelivr), can see your Mac's internet address, as with any website.
+- The services you use, and the host of the flags (jsDelivr) and the list of winners (GitHub), can see your Mac's internet address, as with any website.
 - Widgets never use the internet.
 
 To remove everything, delete the app and those two folders, then delete the items named `app.scoredeck.keys` in Keychain Access.
@@ -403,6 +443,7 @@ The test data in `Tests/ScoreDeckCoreTests/Fixtures` has the shape of each servi
 | `Sources/ScoreDeckUI` | Colours, the umpire and the badges, shared by the app and widgets |
 | `Sources/ScoreDeck` | The app |
 | `Sources/ScoreDeckWidget` | The widgets |
+| `data` | The list of winners |
 | `docs/DESIGN.md` | Why things are the way they are, version by version |
 | `docs/RELEASING.md` | How to make a `.dmg` and publish a version |
 
@@ -414,7 +455,7 @@ In debug builds, `--demo-moments`, `--render-cards folder`, `--render-notch fold
 
 The widgets need no Apple developer team. `scripts/build-app.sh` puts them inside the app and signs them with `Resources/ScoreDeckWidget.entitlements`. To preview them, open `/System/Library/CoreServices/WidgetKit Simulator.app` and choose ScoreDeck.
 
-Every club's numbers in each service are in `Sources/ScoreDeckCore/CatalogueClubs.swift`. Run `scripts/catalogue.py` each August, when clubs go up and down, and check the pairs it prints. Then run `scripts/managers.py`, which matches the clubs to Wikidata for their managers. Cricket teams and leagues are in `Catalogue.swift`.
+Every club's numbers in each service are in `Sources/ScoreDeckCore/CatalogueClubs.swift`. Run `scripts/catalogue.py` each August, when clubs go up and down, and check the pairs it prints. Then run `scripts/managers.py`, which matches the clubs to Wikidata for their managers. `scripts/honours.py` rebuilds the list of winners in `data/honours.txt`, and `scripts/nations.py` the football countries. Cricket teams and leagues are in `Catalogue.swift`.
 
 `--env-file path` loads keys for one run without touching the Keychain. `--import-env path` saves them to it. See `docs/DESIGN.md` for the design.
 
@@ -453,4 +494,4 @@ ScoreDeck is free software under the [GNU General Public License, version 3](LIC
 The licence covers ScoreDeck's own code and drawings. It does **not** cover scores, headlines, badges, photos or names, which belong to others and follow their own rules. See [NOTICE.md](NOTICE.md).
 
 ## Thanks
-Football data provided by the [Football-Data.org API](https://www.football-data.org). Cricket data from [CricketData](https://cricketdata.org). Live football from [PitchAPI](https://pitchapi.dev). Formula 1 data from [OpenF1](https://openf1.org) and [Jolpica](https://github.com/jolpica/jolpica-f1). Badges from [TheSportsDB](https://www.thesportsdb.com). Flags from [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) and [flag-icons](https://github.com/lipis/flag-icons), both MIT. Circuit outlines from [f1-circuits](https://github.com/bacinger/f1-circuits), MIT. Photos from [Wikimedia Commons](https://commons.wikimedia.org) and managers from [Wikidata](https://www.wikidata.org). Headlines from [The Guardian](https://www.theguardian.com).
+Football data provided by the [Football-Data.org API](https://www.football-data.org). Cricket data from [CricketData](https://cricketdata.org). Live football from [PitchAPI](https://pitchapi.dev). Formula 1 data from [OpenF1](https://openf1.org) and [Jolpica](https://github.com/jolpica/jolpica-f1). Badges from [TheSportsDB](https://www.thesportsdb.com). Flags from [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) and [flag-icons](https://github.com/lipis/flag-icons), both MIT. Circuit outlines from [f1-circuits](https://github.com/bacinger/f1-circuits), MIT. Photos from [Wikimedia Commons](https://commons.wikimedia.org) and managers from [Wikidata](https://www.wikidata.org). Rankings and winners from [Wikipedia](https://en.wikipedia.org), CC BY-SA 4.0. Headlines from [The Guardian](https://www.theguardian.com).

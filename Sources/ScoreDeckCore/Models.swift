@@ -136,6 +136,11 @@ public struct FootballMatch: Codable, Hashable, Sendable, Identifiable {
     public var homeScore: Int?
     public var awayScore: Int?
     public var source: Source
+    /// ESPN's short name for the competition, such as "uefa.nations". Missing from matches saved before version 2.5.
+    public var cup: String? = nil
+    /// Goals in a shoot-out, for a match that had one.
+    public var homePens: Int? = nil
+    public var awayPens: Int? = nil
 
     public func inWindow(_ now: Date) -> Bool {
         timeConfirmed && phase != .finished && phase != .postponed

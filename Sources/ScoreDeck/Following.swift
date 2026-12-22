@@ -70,7 +70,7 @@ private struct FollowRow: View {
             HStack(spacing: 10) {
                 if let entry { EntryBadge(entry: entry, size: 28) }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(entry?.name ?? "No longer covered").lineLimit(1)
+                    HStack(spacing: 6) { Text(entry?.name ?? "No longer covered").lineLimit(1); if let entry { TitleStars(store.data.honours.stars(of: entry), size: 10) } }
                     Text(entry?.about ?? "This team has left the leagues ScoreDeck covers.").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
             }

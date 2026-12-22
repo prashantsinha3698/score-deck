@@ -176,6 +176,18 @@ private struct Officials: View {
         for tab in ["Race weekend", "Drivers", "Teams"] where "f1film".hasPrefix(only) {
             UserDefaults.standard.set(tab, forKey: "f1Tab"); await film("f1film-\(tab)", width: 850, height: 1150, frames: tab == "Teams" ? 1 : 12, every: 0.45, FormulaOneScreen())
         }
+        for (look, name) in [("day", NSAppearance.Name.aqua), ("night", .darkAqua)] where "record".hasPrefix(only) || only.hasPrefix("record") {
+            NSApp.appearance = NSAppearance(named: name)
+            for entry in store.data.following.map(\.entry) where entry.kind == .team {
+                let id = entry.id.replacing("/", with: "-")
+                for tab in [PageTab.fixtures, .results, .tables, .rankings, .honours] where tab != .rankings || entry.isNation { await draw("record-\(id)-\(tab)-\(look).png", width: 850, height: 1000, EntryScreen(entry: entry, tab: tab)) }
+            }
+            for entry in store.data.following.map(\.entry) where entry.isCountry && look == "day" { await draw("record-narrow-\(entry.id.replacing("/", with: "-")).png", width: 530, height: 900, EntryScreen(entry: entry, tab: .honours)) }
+            await draw("record-following-\(look).png", height: 480, FollowingSettings())
+            await draw("record-countries-\(look).png", width: 560, height: 620, FollowPicker(chosen: .constant(store.follows), sport: .football, open: "countries"))
+            await draw("record-cups-\(look).png", width: 900, height: 260, HStack(spacing: 20) { ForEach([Honours.Cup.globe, .twist, .tall, .eared, .bowl, .urn, .plate, .ball, .wheel], id: \.self) { CupMark($0, height: 96) } }.padding().background(Theme.card))
+            NSApp.appearance = nil
+        }
         await draw("following.png", height: 480, FollowingSettings())
         for (name, sport, open) in [("closed", Sport.cricket, nil), ("nations", .cricket, "nations"), ("bbl", .cricket, "cricket/bbl"), ("football", .football, nil), ("pl", .football, "football/PL"), ("nba", .basketball, "basketball/nba"), ("f1", .formula1, nil)] as [(String, Sport, String?)] {
             await draw("picker-\(name).png", width: 560, height: 620, FollowPicker(chosen: .constant(store.follows), sport: sport, open: open))

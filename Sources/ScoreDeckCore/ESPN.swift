@@ -113,9 +113,11 @@ public struct ESPNProvider: Sendable {
             let status = game["status"]["type"], isOver = status["state"].string == "post"
             let phase: FootballMatch.Phase = isOver ? (status["completed"].bool ? .finished : .postponed) : .scheduled
             func goals(_ side: JSON) -> Int? { phase == .finished ? side["score"]["value"].int ?? side["score"].int : nil }
+            func pens(_ side: JSON) -> Int? { phase == .finished && status["name"].string == "STATUS_FINAL_PEN" ? side["score"]["shootoutScore"].int ?? side["shootoutScore"].int : nil }
             // "2026-27 Spanish Copa del Rey"
             let season = (event["season"]["displayName"].string ?? "").replacing(/^[\d\-\/ ]+/, with: "")
-            return FootballMatch(id: "espn-\(id)", competition: cupNames[slug] ?? (season.isEmpty ? "Cup" : season), kickoff: kickoff, timeConfirmed: event["timeValid"].bool, phase: phase, home: home, away: away, homeScore: goals(side("home")), awayScore: goals(side("away")), source: .espn)
+            return FootballMatch(id: "espn-\(id)", competition: cupNames[slug] ?? nationsCup(slug) ?? (season.isEmpty ? "Cup" : season), kickoff: kickoff, timeConfirmed: event["timeValid"].bool, phase: phase, home: home, away: away, homeScore: goals(side("home")), awayScore: goals(side("away")), source: .espn,
+                                 cup: slug, homePens: pens(side("home")), awayPens: pens(side("away")))
         }
     }
 

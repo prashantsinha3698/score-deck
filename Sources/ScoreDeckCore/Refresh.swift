@@ -35,6 +35,12 @@ public struct AppData: Codable, Sendable {
     /// When each month of fixtures was last read: "basketball/nba/202612".
     public var gameLists: [String: Date]?
 
+    /// The groups a followed national team's competition is played in, by ESPN's name for it. All of these are missing from data saved before version 2.5.
+    public var groupTables: [String: Cached<[GroupTable]>]?
+    public var rankings: Cached<[RankKind: RankTable]>?
+    /// The list of titles from ScoreDeck's repository. Empty when it could not be read.
+    public var honoursText: Cached<String>?
+
     public var f1Sessions: Cached<[F1Session]>?
     public var f1Season: Cached<JolpicaProvider.Season>?
     public var f1Drivers: Cached<[F1Driver]>?
@@ -141,6 +147,8 @@ public enum Job: Hashable, Sendable {
     case clubMatches(String), footballTable(String), leagueMatches, pitchRefs, pitchLive(String)
     /// A club's cup ties: from TheSportsDB, or from ESPN, which has them all.
     case cups(String), espnCups(String)
+    /// The groups of a competition for countries.
+    case groupTable(String)
     /// A league's games from ESPN, by month and, while some are on, by day. Then its table.
     case gameMonth(String, String), gameDay(String, String), gameTable(String)
     /// The same from BALLDONTLIE.
@@ -154,9 +162,11 @@ public enum Job: Hashable, Sendable {
     case f1Live
     /// Headlines from one list.
     case news(NewsFeed)
+    /// The ICC's rankings and the list of titles won, neither of which changes often.
+    case rankings, honours
 
     /// Jobs in the same lane run one after another, so no source gets a burst of requests.
-    public enum Lane: CaseIterable, Sendable { case espn, cricket, footballData, sportsDB, pitch, ballDontLie, openF1, jolpica, news }
+    public enum Lane: CaseIterable, Sendable { case espn, cricket, footballData, sportsDB, pitch, ballDontLie, openF1, jolpica, news, records }
     public var lane: Lane {
         switch self {
         case .cricketSeries, .cricketTournaments, .seriesMatches, .cricketMatch, .cricketTable: .cricket
@@ -165,9 +175,10 @@ public enum Job: Hashable, Sendable {
         case .pitchRefs, .pitchLive: .pitch
         case .f1Sessions, .f1Drivers: .openF1
         case .f1Season, .f1Laps: .jolpica
-        case .card, .f1Live, .espnCups, .leagueTable, .gameMonth, .gameDay, .gameTable: .espn
+        case .card, .f1Live, .espnCups, .groupTable, .leagueTable, .gameMonth, .gameDay, .gameTable: .espn
         case .keyedGames, .keyedDay, .keyedTable: .ballDontLie
         case .news: .news
+        case .rankings, .honours: .records
         }
     }
     public var provider: Provider? {
@@ -280,8 +291,14 @@ public enum RefreshRules {
         let football = data.allFootball.map(\.match)
         for club in data.following where club.entry.sport == .football && club.entry.kind == .team {
             let on = football.first { $0.inWindow(now) && club.entry.plays($0) }
-            if stale(data.clubMatches[club.id]?.fetchedAt, on?.source == .footballData ? 600 : 6 * hour) { jobs.append(.clubMatches(club.id)) }
+            if !club.entry.isFootballNation, stale(data.clubMatches[club.id]?.fetchedAt, on?.source == .footballData ? 600 : 6 * hour) { jobs.append(.clubMatches(club.id)) }
             if stale(data.cupMatches[club.id]?.fetchedAt, on.map { $0.source != .footballData } == true ? 1200 : 6 * hour) { jobs.append(espn ? .espnCups(club.id) : .cups(club.id)) }
+        }
+        if espn {
+            for cup in Set(data.following.compactMap { data.groupCup(of: $0.entry, now) }).sorted() {
+                let isOn = football.contains { $0.cup == cup && $0.inWindow(now) }
+                if stale(data.groupTables?[cup]?.fetchedAt, isOn ? hour : 6 * hour) { jobs.append(.groupTable(cup)) }
+            }
         }
         let codes = data.footballCodes
         if !codes.isEmpty {
@@ -318,6 +335,10 @@ public enum RefreshRules {
 
         // News
         if news { jobs += NewsFeed.wanted(data.following.map(\.entry), espn: espn).filter { stale(data.news?[$0.id]?.fetchedAt, newsAge) }.map(Job.news) }
+
+        // Records
+        if data.following.contains(where: \.entry.isNation), stale(data.rankings?.fetchedAt, 12 * hour) { jobs.append(.rankings) }
+        if !data.follows.isEmpty, stale(data.honoursText?.fetchedAt, 7 * day) { jobs.append(.honours) }
 
         // Formula 1
         guard data.follows(.formula1) else { return jobs }

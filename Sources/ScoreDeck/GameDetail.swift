@@ -301,7 +301,7 @@ struct BasketballScreen: View {
             VStack(alignment: .leading, spacing: 14) {
                 PageTabs(items: [.init(value: .fixtures, title: "Fixtures", symbol: "calendar", colour: Theme.hoop), .init(value: .results, title: "Results", symbol: "checkmark.seal", colour: Theme.hoop), .init(value: .tables, title: "Tables", symbol: "list.number", colour: Theme.hoop)], selection: $tab)
                 switch tab {
-                case .fixtures, .news:
+                case .fixtures, .news, .rankings, .honours:
                     let next = store.games.map(BoardItem.game).filter(store.isNext)
                     if next.isEmpty { EmptyNote(text: store.isRefreshing ? "Loading fixtures…" : "No fixtures yet.") } else { DayList(items: Array(next.prefix(24))) }
                     others

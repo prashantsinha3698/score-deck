@@ -14,6 +14,7 @@ ScoreDeck downloads these to your Mac when they are needed. None of them is part
 |---|---|
 | Scores, fixtures, tables and figures | The services they come from, under their own terms |
 | Jolpica's Formula 1 data | Jolpica and its contributors, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
+| ICC rankings | Copied from [Wikipedia](https://en.wikipedia.org/wiki/ICC_Men%27s_T20I_Team_Rankings) and its contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The rankings are made by the ICC |
 | Headlines and links | The Guardian, ESPN and ESPNcricinfo |
 | Photos of footballers, cricketers and managers from Wikimedia Commons | Their photographers, under free licences. Click a person to see both |
 | Managers and links between sources | [Wikidata](https://www.wikidata.org), public domain (CC0) |
@@ -30,6 +31,8 @@ The outlines of the Formula 1 circuits come from [f1-circuits](https://github.co
 > The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 >
 > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The list of winners in `data/honours.txt`, and its copy in `Sources/ScoreDeckCore/HonoursData.swift`, are made from the English [Wikipedia](https://en.wikipedia.org)'s pages about each competition, by its contributors. They were shortened to a competition, a team and the years. The list is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not under the GPL. The trophies are ScoreDeck's own drawings, not pictures of the real ones.
 
 The names of football clubs are matched to Wikidata with a list made from Wikidata, which is in the public domain.
 

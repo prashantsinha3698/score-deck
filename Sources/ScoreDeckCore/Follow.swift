@@ -65,13 +65,13 @@ extension AppData {
     public var footballCodes: [String] {
         let football = following.filter { $0.entry.sport == .football }
         var codes = football.compactMap { $0.entry.kind == .league ? $0.entry.code : $0.entry.league.flatMap(Catalogue.entry)?.code }
-        if football.contains(where: { $0.entry.kind == .team && !["football/ELC", "football/BSA"].contains($0.entry.league) }) { codes.append("CL") }
+        if football.contains(where: { $0.entry.kind == .team && !$0.entry.isFootballNation && !["football/ELC", "football/BSA"].contains($0.entry.league) }) { codes.append("CL") }
         var seen = Set<String>()
         return codes.filter { seen.insert($0).inserted }
     }
-    /// The services that have nothing to do without these follows need no key.
+    /// The services that have nothing to do without these follows need no key. National football teams come from ESPN, or from TheSportsDB, and neither asks for one.
     public func needs(_ provider: Provider) -> Bool {
-        switch provider { case .cricketData: follows(.cricket); case .footballData, .pitchAPI: follows(.football); case .ballDontLie: follows(.basketball) }
+        switch provider { case .cricketData: follows(.cricket); case .footballData, .pitchAPI: following.contains { $0.entry.sport == .football && !$0.entry.isFootballNation }; case .ballDontLie: follows(.basketball) }
     }
 
     /// Forgets scores that only an unfollowed team or league needed.
@@ -82,6 +82,8 @@ extension AppData {
         footballTables = footballTables.filter { codes.contains($0.key) }
         cricketTables = cricketTables.filter { leagues.contains($0.key) }
         leagueMatches?.value.removeAll { match in !codes.contains { Catalogue.league(code: $0)?.name == match.competition } }
+        let cups = Set(following.compactMap { groupCup(of: $0.entry, .now) })
+        groupTables = groupTables?.filter { cups.contains($0.key) }
         forgetGames(.now)
         let searches = Set(following.compactMap(\.entry.search))
         cricketSearches = cricketSearches.filter { searches.contains($0.key) }

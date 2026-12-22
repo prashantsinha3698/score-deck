@@ -7,45 +7,53 @@ import WidgetKit
 
 @main
 struct ScoreDeckWidgets: WidgetBundle {
-    var body: some Widget { ScoresWidget() }
+    var body: some Widget { ScoresWidget(); TeamWidget(); CountdownWidget(); RankingsWidget() }
 }
 
 struct ScoresWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "scores", intent: ChooseScores.self, provider: Scores()) { entry in
-            ScoresView(entry: entry).containerBackground(Theme.background, for: .widget)
+            ScoresView(entry: entry).skinned(entry.style, entry.theme)
         }
         .configurationDisplayName("Scores")
-        .description("The teams and leagues you follow. Right-click it and choose Edit to pick a sport, teams or a table.")
+        .description("The teams and leagues you follow. Right-click it and choose Edit to pick a sport, teams, a table and a style.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
+/// One moment of any of the widgets. Each fills in only what it shows.
 struct ScoresEntry: TimelineEntry {
-    let date: Date
-    let board: WidgetBoard
-    let pictures: Pictures
+    var date = Date.now
+    var board = WidgetBoard(AppData(), now: .now)
+    var pictures = Pictures()
+    var style = WidgetStyle.standard
+    var theme = WidgetTheme.auto
+    var facts: TeamFacts?
+    var countdown: CountdownBoard?
+    var ranking: Ranking?
+    var hasNoFollows = false
 }
 
 /// Reads the app's saved scores. It never uses the network, so widgets cost none of the daily requests.
 struct Scores: AppIntentTimelineProvider {
     /// The sandbox gives this extension its own home. Its entitlements allow reading two folders in the real one.
     private static let home = URL(filePath: getpwuid(getuid()).flatMap { String(validatingCString: $0.pointee.pw_dir) } ?? NSHomeDirectory())
+    static let pictures = home.appending(path: "Library/Caches/\(ImageFiles.folder)")
     static func read() -> AppData { DiskCache(folder: home.appending(path: "Library/Application Support/ScoreDeck")).load() }
 
-    private func entries(_ data: AppData, _ choice: WidgetChoice, at dates: [Date]) -> [ScoresEntry] {
+    private func entries(_ data: AppData, _ settings: ChooseScores, at dates: [Date]) -> [ScoresEntry] {
         guard let first = dates.first else { return [] }
-        let boards = dates.map { WidgetBoard(data, now: $0, readAt: first, choice: choice) }
-        let pictures = Pictures(data, boards, folder: Self.home.appending(path: "Library/Caches/\(ImageFiles.folder)"))
-        return boards.map { ScoresEntry(date: $0.now, board: $0, pictures: pictures) }
+        let boards = dates.map { WidgetBoard(data, now: $0, readAt: first, choice: settings.choice) }
+        let pictures = Pictures(data, boards, folder: Self.pictures)
+        return boards.map { ScoresEntry(date: $0.now, board: $0, pictures: pictures, style: settings.style, theme: settings.theme) }
     }
-    func placeholder(in context: Context) -> ScoresEntry { ScoresEntry(date: .now, board: WidgetBoard(AppData(), now: .now), pictures: Pictures()) }
+    func placeholder(in context: Context) -> ScoresEntry { ScoresEntry() }
     func snapshot(for settings: ChooseScores, in context: Context) async -> ScoresEntry {
-        entries(Self.read(), settings.choice, at: [.now]).first ?? placeholder(in: context)
+        entries(Self.read(), settings, at: [.now]).first ?? placeholder(in: context)
     }
     func timeline(for settings: ChooseScores, in context: Context) async -> Timeline<ScoresEntry> {
         let data = Self.read(), now = Date.now, choice = settings.choice
-        return Timeline(entries: entries(data, choice, at: WidgetBoard.moments(data, from: now, choice: choice)), policy: .after(WidgetBoard.nextReading(data, from: now, choice: choice)))
+        return Timeline(entries: entries(data, settings, at: WidgetBoard.moments(data, from: now, choice: choice)), policy: .after(WidgetBoard.nextReading(data, from: now, choice: choice)))
     }
 }
 
@@ -55,16 +63,18 @@ struct Pictures {
     private var images: [URL: NSImage] = [:]
 
     init() {}
-    init(_ data: AppData, _ boards: [WidgetBoard], folder: URL) {
-        for board in boards {
-            for item in board.on + board.next + board.results + (board.session.map { [.session($0)] } ?? []) {
+    init(_ data: AppData, _ boards: [WidgetBoard], items: [BoardItem] = [], teams: [CatalogueEntry] = [], cricketers: [String] = [], folder: URL) {
+        for team in teams { badges[team.name] = Badge(team) }
+        for name in cricketers { badges[name] = Badge(cricketer: name) }
+        for item in items + boards.flatMap({ board in board.on + board.next + board.results + (board.session.map { [.session($0)] } ?? []) }) {
                 switch item {
                 case .cricket(let match): for team in match.teams where badges[team.name] == nil { badges[team.name] = Badge(team) }
                 case .football(let score): for team in [score.match.home, score.match.away] where badges[team.name] == nil { badges[team.name] = Badge(team) }
                 case .game(let score): for side in [score.game.home, score.game.away] where badges[side.name] == nil { badges[side.name] = Badge(side) }
                 case .session(let session): if badges[session.country] == nil { badges[session.country] = Badge(country: session.country) }
                 }
-            }
+        }
+        for board in boards {
             for row in board.table?.rows ?? [] {
                 badges[row.name] = switch row.picture { case .cricket(let team): Badge(team); case .football(let team): Badge(team); case .team(let id): Badge(team: id); case .driver(let team): F1Team(team)?.badge ?? Badge.none }
             }

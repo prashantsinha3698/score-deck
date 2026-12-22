@@ -22,10 +22,10 @@ extension Moment {
         func first(_ words: String) -> String? { Catalogue.search(words).first?.name }
         #expect(first("ipl") == "Indian Premier League" && first("csk") == "Chennai Super Kings" && first("rma") == "Real Madrid")
         #expect(first("atletico mad") == "Atlético Madrid" || first("atletico mad") == "Atletico Madrid")
-        #expect(Catalogue.search("india").prefix(2).map(\.name) == ["India", "India Women"])
+        #expect(Catalogue.search("india").prefix(3).map(\.id) == ["cricket/india", "football/nation/india", "cricket/india-women"])
         #expect(Catalogue.search("madrid").count == 3 && Catalogue.search("zzz").isEmpty)
         #expect(Catalogue.search("madrid", sport: .cricket).isEmpty && Catalogue.search("").count == Catalogue.all.count)
-        #expect(Catalogue.search("spain").map(\.name) == ["La Liga"])
+        #expect(Catalogue.search("spain").map(\.name) == ["La Liga", "Spain", "Spain Women"])
     }
     @Test func aClubIsTheSameFromEverySource() {
         func id(_ name: String, _ key: String?) -> String? { Catalogue.club(FootballTeam(name: name, short: "", key: key))?.id }
@@ -68,7 +68,7 @@ extension Moment {
         #expect(shown("cricket/india", "f1").isEmpty && shown().isEmpty)
     }
     @Test func asksOnlyForWhatIsFollowed() {
-        func jobs(_ follows: Follow..., espn: Bool = true) -> Set<Job> { var data = AppData(); data.follows = follows; return Set(RefreshRules.due(data, now: now, espn: espn)) }
+        func jobs(_ follows: Follow..., espn: Bool = true) -> Set<Job> { var data = AppData(); data.follows = follows; return Set(RefreshRules.due(data, now: now, espn: espn).filter { $0.lane != .records }) }
         #expect(jobs().isEmpty)
         #expect(jobs(Follow(id: "f1")) == [.f1Sessions, .f1Drivers, .f1Season])
         #expect(jobs(Follow(id: "cricket/bbl"), Follow(id: "cricket/wbbl")) == [.cricketSeries("Big Bash")])
@@ -244,7 +244,7 @@ extension Moment {
     }
     /// Only four franchises have no badge anywhere. They get a drawn shield.
     @Test func everyTeamHasAPicture() {
-        let bare = Catalogue.all.filter { $0.kind != .sport && !$0.isNation && $0.crest == nil }.map(\.name)
+        let bare = Catalogue.all.filter { $0.kind != .sport && !$0.isCountry && $0.crest == nil }.map(\.name)
         #expect(bare == ["Women's Premier League", "The Hundred (women)", "Rawalpindiz", "Washington Freedom"])
         #expect(Catalogue.entry("cricket/west-indies")?.crest != nil && Catalogue.entry("cricket/bpl") != nil)
         #expect(Catalogue.picture(cricketer: "MI London (Men)") != nil && Catalogue.picture(cricketer: "Sydney Sixers Women") == Catalogue.picture(cricketer: "Sydney Sixers"))

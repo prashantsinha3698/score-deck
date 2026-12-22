@@ -42,6 +42,7 @@ public struct CatalogueEntry: Identifiable, Hashable, Sendable {
         if kind == .league { return Catalogue.picture(league: id) }
         if sport == .formula1 { return F1Team(self)?.picture }
         if let badge { return URL(string: "https://r2.thesportsdb.com/images/media/team/badge/\(badge).png/small") }
+        if isFootballNation { return nil }
         return sport == .cricket ? Catalogue.picture(cricketer: name) : footballData.flatMap { URL(string: "https://crests.football-data.org/\($0).png") }
     }
     /// For narrow places, where two long names could be cut to the same words: "RCB Women".
@@ -58,7 +59,7 @@ public struct CatalogueEntry: Identifiable, Hashable, Sendable {
 }
 
 public enum Catalogue {
-    public static let all: [CatalogueEntry] = cricketTeams + cricketLeagues + franchises + footballLeagues + footballClubs + [nba] + nbaTeams + [formula1] + racingTeams
+    public static let all: [CatalogueEntry] = cricketTeams + cricketLeagues + franchises + footballLeagues + footballClubs + footballNations + [nba] + nbaTeams + [formula1] + racingTeams
     private static let byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
     public static func entry(_ id: String) -> CatalogueEntry? { byID[id] }
 
@@ -149,9 +150,11 @@ public enum Catalogue {
     private static func entryForCode(_ code: String) -> CatalogueEntry? { footballLeagues.first { $0.code == code } }
     static func league(code: String?) -> CatalogueEntry? { code.flatMap(entryForCode) }
 
-    private static let clubKeys = Dictionary(footballClubs.flatMap { club in [club.footballData.map { ("fd-\($0)", club) }, club.espn.map { ("espn-\($0)", club) }].compactMap { $0 } }, uniquingKeysWith: { $1 })
+    private static let clubKeys = Dictionary((footballClubs + footballNations).flatMap { club in [club.footballData.map { ("fd-\($0)", club) }, club.espn.map { ("espn-\($0)", club) }].compactMap { $0 } }, uniquingKeysWith: { $1 })
     private static let clubNames = Dictionary(footballClubs.flatMap { club in ([club.name] + club.aliases).map { (plain($0), club) } }, uniquingKeysWith: { first, _ in first })
+    /// A country goes by its own name only, because its other names are too short to be safe.
+    private static let nationNames = Dictionary(footballNations.map { (plain($0.name), $0) }, uniquingKeysWith: { first, _ in first })
     static func club(espn id: String) -> CatalogueEntry? { clubKeys["espn-\(id)"] }
-    /// The club this is, whichever service it came from.
-    public static func club(_ team: FootballTeam) -> CatalogueEntry? { team.key.flatMap { clubKeys[$0] } ?? (team.key?.hasPrefix("db-") ?? true ? clubNames[plain(team.name)] : nil) }
+    /// The club or country this is, whichever service it came from.
+    public static func club(_ team: FootballTeam) -> CatalogueEntry? { team.key.flatMap { clubKeys[$0] } ?? (team.key?.hasPrefix("db-") ?? true ? clubNames[plain(team.name)] ?? nationNames[plain(team.name)] : nil) }
 }

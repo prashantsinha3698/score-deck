@@ -299,3 +299,20 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - **Cause.** The panel's window stayed 776 points tall around 527 points of content, which SwiftUI centres. Since 2.2.0 the package targets macOS 15, and `swift build` then marks the app as made with the macOS 15 SDK. macOS runs such an app the older way, where a `MenuBarExtra` window grows with its content but never shrinks. A small test app behaves the same: marked 15 it stays tall, marked 26 or 27 it shrinks.
 - **Fix.** `WindowFit` lies behind the panel's content and sets the window's height to match, keeping the top edge still. It works with either mark, so it should also cover a real macOS 15 Mac, which was not tried.
 - **How it was checked.** The real panel, in a separate copy with saved scores: a match ending while open, while closed, during its celebration, together with it, just before opening, and 12 quick changes in a row. Before the fix the window stayed tall every time. After it, the height matched every time, with both marks.
+
+# Version 2.5 (23 December 2026): honours, countries and widget styles
+
+**Asked for:** ICC rankings on a cricket country's page, stars and a tab for titles, national teams in football, and more widgets, with a choice of looks and of day or night. Stars only for the main trophy, and different ones for the two cricket World Cups.
+
+- **Where titles come from.** No free service lists them, so `scripts/honours.py` reads the winners from Wikipedia into one text file. The app has a copy and looks for a newer one in this repository. A newer list is refused if it has lost a tenth of its lines, because a half-finished file would take titles away.
+- **Stars.** Gold for the ODI World Cup, a pink four-pointed spark for the T20 one: they differ in shape as well as colour. Above five, one star and a number. Football clubs have none, because a star for a league would mean something else in each country.
+- **Trophies** are drawn by us in nine shapes. They suggest the kind of cup and copy no real one.
+- **Rankings.** The ICC's site turns programs away. Wikipedia's four pages come in one request, twice a day. Anyone can edit them, so a table with few teams or out of order is ignored and the last good one stays.
+- **Football countries** are teams like any other, with ESPN's numbers. Its fixtures name the next round's teams "Round of 16 Winner", which are not matched to anyone. Without ESPN the page still has honours and the next tournament, whose dates are in `Tournaments.swift`.
+- **Five styles, each a real thing.** Classic is a village scoreboard: green boards, cream letters, number plates on nails. Retro is a station's flip board in the app's plum and marigold, or cream by day. Minimal has no badges, only a thin bar in the sport's colour. Transparent lets the wallpaper through. Default is the look there was, so nobody's widget changed.
+- **Day or night.** With a fixed theme the colours are fixed too, and do not ask what the Mac is set to. A widget's background is drawn apart from its content, so asking there would sometimes give the wrong answer.
+- **Clear and tinted widgets.** macOS then removes the background and all colour. Plates become pale tiles, and wins and losses filled or empty shapes, so nothing depends on colour.
+- **Countdown** redraws once an hour, planned ahead, so it costs no refreshes.
+- **Widgets still use no internet** and read only the app's saved scores.
+
+**How it was checked.** 244 tests, with saved answers from ESPN and Wikipedia. Pages for nine teams in four sports, and every widget in all five styles, were drawn with real scores and looked at by day, by night and in one colour. My team and Scores were also seen in macOS's own widget previewer in the Default style, which showed that long names shrank when a widget was short of height, and that is fixed. The other four styles have only been seen in our drawings, where Transparent's blur is imitated.

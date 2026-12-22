@@ -226,7 +226,7 @@ struct OverviewScreen: View {
 }
 
 /// The tabs on a sport's page. Each page remembers its own.
-enum PageTab: String { case fixtures = "Fixtures", results = "Results", tables = "Tables", news = "News" }
+enum PageTab: String { case fixtures = "Fixtures", results = "Results", tables = "Tables", rankings = "Rankings", honours = "Honours", news = "News" }
 
 struct CricketScreen: View {
     @Environment(Store.self) private var store
@@ -370,7 +370,7 @@ struct FootballScreen: View {
             VStack(alignment: .leading, spacing: 14) {
                 PageTabs(items: [.init(value: .fixtures, title: "Fixtures", symbol: "calendar", colour: Theme.sky), .init(value: .results, title: "Results", symbol: "checkmark.seal", colour: Theme.sky), .init(value: .tables, title: "Tables", symbol: "list.number", colour: Theme.sky)], selection: $tab)
                 switch tab {
-                case .fixtures, .news:
+                case .fixtures, .news, .rankings, .honours:
                     if store.footballNext.isEmpty { EmptyNote(text: store.isRefreshing ? "Loading fixtures…" : "No fixtures yet.") } else { DayList(items: store.footballNext.prefix(limit).map(BoardItem.football)) }
                     othersThisWeek
                 case .results:
@@ -436,7 +436,7 @@ struct LeagueTable: View {
                     GridRow {
                         HStack(spacing: 8) {
                             Text("\(row.position)").foregroundStyle(isOpen ? .primary : .secondary).frame(width: 22, alignment: .trailing)
-                            TeamBadge(badge: row.team.image.map(Badge.crest) ?? .none, short: row.team.short, size: 22)
+                            TeamBadge(badge: store.badge(row.team), short: row.team.short, size: 22)
                             Text(row.team.name).lineLimit(1)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading).marksRow(isOpen)
@@ -531,6 +531,7 @@ struct DriverName: View {
             HStack(spacing: 10) {
                 Portrait(url: store.driver(name)?.photo, fallback: Portrait.initials(name), colour: Color(hex: F1Team(team)?.colour ?? "888888"), size: 30)
                 Text(name).lineLimit(1)
+                TitleStars(store.data.honours.stars(driver: name), size: 11)
             }
         }
     }

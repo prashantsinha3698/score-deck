@@ -1,0 +1,171 @@
+import AppIntents
+import ScoreDeckCore
+import ScoreDeckUI
+import SwiftUI
+import WidgetKit
+
+enum WidgetStyle: String, AppEnum, CaseIterable {
+    case standard, classic, retro, minimal, transparent
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Style"
+    static let caseDisplayRepresentations: [WidgetStyle: DisplayRepresentation] = [.standard: "Default", .classic: "Classic", .retro: "Retro", .minimal: "Minimal", .transparent: "Transparent"]
+}
+
+enum WidgetTheme: String, AppEnum, CaseIterable {
+    case auto, day, night
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Theme"
+    static let caseDisplayRepresentations: [WidgetTheme: DisplayRepresentation] = [.auto: "Match my Mac", .day: "Day", .night: "Night"]
+}
+
+/// How one copy of a widget looks. Every colour is one of the app's own, or a darker or paler step of it.
+///
+/// Classic is the painted board at a cricket ground, with numbers hung on it. Retro is a station board with flaps that turn.
+/// Minimal is type alone. Transparent lets the desktop through.
+struct Skin: Equatable {
+    var style = WidgetStyle.standard
+    var theme = WidgetTheme.auto
+    /// macOS is drawing the widget in one colour, over its own glass, so ours would only get in the way.
+    var isPlain = false
+
+    private func tone(_ day: String, _ night: String) -> Color {
+        switch theme { case .auto: Color(day: day, night: night); case .day: Color(hex: day); case .night: Color(hex: night) }
+    }
+    var scheme: ColorScheme? { switch theme { case .auto: nil; case .day: .light; case .night: .dark } }
+
+    // MARK: Colours
+
+    var ink: Color {
+        if isPlain { return .primary }
+        return switch style { case .classic: Theme.cream; case .retro: tone("2A1745", "FFF6E3"); default: .primary }
+    }
+    var soft: Color {
+        if isPlain { return .secondary }
+        return switch style { case .classic: Theme.cream.opacity(0.74); case .retro: ink.opacity(0.7); default: .secondary }
+    }
+    var line: Color {
+        if isPlain { return .primary.opacity(0.2) }
+        return switch style { case .classic: Theme.cream.opacity(0.22); case .retro: ink.opacity(0.16); case .minimal: .clear; default: .primary.opacity(0.12) }
+    }
+    var accent: Color {
+        if isPlain { return .primary }
+        return switch style { case .classic: Theme.marigold; case .retro: tone("B51F4B", "FFB73B"); case .minimal: ink; default: tone("6A3FC8", "B99BFF") }
+    }
+    var live: Color { isPlain ? .primary : tone("DB2158", "E8316A") }
+    var waiting: Color {
+        if isPlain { return .primary }
+        return switch style { case .classic: Theme.marigold; case .retro: tone("8F5200", "FFB73B"); default: tone("B86A00", "FFB73B") }
+    }
+    func colour(_ sport: Sport) -> Color {
+        if isPlain { return .primary }
+        if style == .classic { return Theme.marigold }
+        return switch sport { case .cricket: tone("1F7A52", "4FCB94"); case .football: tone("2D6BD0", "6CA6FF"); case .basketball: tone("C2410C", "FF8650"); case .formula1: waiting }
+    }
+
+    // MARK: Shape
+
+    var showsBadges: Bool { style != .minimal }
+    /// Scores hang on the board one digit at a time.
+    var hasPlates: Bool { style == .classic || style == .retro }
+    var design: Font.Design { style == .classic ? .serif : .default }
+    var width: Font.Width { style == .retro ? .condensed : .standard }
+
+    // MARK: Background
+
+    @ViewBuilder var ground: some View {
+        switch style {
+        case .standard: tone("F8F6FB", "17101F")
+        case .minimal: tone("FFFFFF", "120C19")
+        case .transparent: if let scheme { Rectangle().fill(.ultraThinMaterial).environment(\.colorScheme, scheme) } else { Rectangle().fill(.ultraThinMaterial) }
+        case .classic:
+            LinearGradient(colors: [tone("22694B", "173B2D"), tone("185039", "0F271F")], startPoint: .top, endPoint: .bottom)
+                .overlay { ContainerRelativeShape().inset(by: 5).stroke(Theme.cream.opacity(0.2), lineWidth: 1) }
+        case .retro:
+            LinearGradient(colors: [tone("FFF6E3", "2A1745"), tone("F7E8CC", "1D0F32")], startPoint: .top, endPoint: .bottom)
+                .overlay(alignment: .bottomTrailing) { Stripes(colours: [tone("DB2158", "E8316A"), Theme.marigold, tone("1F7A52", "4FCB94")]) }
+        }
+    }
+}
+
+/// Three stripes across a corner, like the sleeve of an old shirt. They stop short of where words can reach.
+private struct Stripes: View {
+    let colours: [Color]
+    var body: some View {
+        ZStack { ForEach(Array(colours.enumerated()), id: \.offset) { index, colour in Corner(from: 16 + Double(index) * 6.5).stroke(colour.opacity(0.6), lineWidth: 4) } }.frame(width: 80, height: 80).clipped()
+    }
+    private struct Corner: Shape {
+        let from: Double
+        func path(in box: CGRect) -> Path { Path { $0.move(to: CGPoint(x: box.maxX - from - 9, y: box.maxY + 9)); $0.addLine(to: CGPoint(x: box.maxX + 9, y: box.maxY - from - 9)) } }
+    }
+}
+
+extension EnvironmentValues { @Entry var skin = Skin() }
+
+extension View {
+    /// Puts a widget on its board.
+    func skinned(_ style: WidgetStyle, _ theme: WidgetTheme) -> some View { modifier(Skinned(style: style, theme: theme)).containerBackground(for: .widget) { Skin(style: style, theme: theme).ground } }
+}
+
+struct Skinned: ViewModifier {
+    @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.colorScheme) private var scheme
+    let style: WidgetStyle, theme: WidgetTheme
+    func body(content: Content) -> some View {
+        let skin = Skin(style: style, theme: theme, isPlain: mode != .fullColor)
+        content.environment(\.skin, skin).foregroundStyle(skin.ink, skin.soft).fontDesign(skin.design).fontWidth(skin.width)
+            // In one colour macOS picks light or dark to suit the glass behind.
+            .environment(\.colorScheme, skin.isPlain ? scheme : skin.scheme ?? scheme)
+    }
+}
+
+// MARK: Parts that change with the style
+
+/// A line between rows. Minimal leaves the space to do it.
+struct Rule: View {
+    @Environment(\.skin) private var skin
+    var body: some View { skin.line.frame(height: skin.style == .classic || skin.style == .retro ? 1 : 0.5).frame(maxWidth: .infinity) }
+}
+
+/// Numbers on plates: hung on the painted board, or on flaps that turn when a digit changes.
+struct Plates: View {
+    @Environment(\.skin) private var skin
+    let text: String
+    let size: CGFloat
+    init(_ text: String, size: CGFloat) { self.text = text; self.size = size }
+    var body: some View {
+        HStack(spacing: max(1, size * 0.08)) {
+            ForEach(Array(text.enumerated()), id: \.offset) { _, letter in
+                if letter.isNumber { plate(String(letter)) } else if letter == " " { Color.clear.frame(width: size * 0.05, height: 1) } else { Text(String(letter)).font(.system(size: size * 0.9, weight: .bold)).foregroundStyle(.secondary) }
+            }
+        }
+        .fixedSize().accessibilityElement(children: .ignore).accessibilityLabel(text)
+    }
+    private func plate(_ digit: String) -> some View {
+        ZStack { Text(digit).font(.system(size: size, weight: .bold, design: skin.style == .classic ? .serif : .rounded)).fontWidth(.standard).monospacedDigit().foregroundStyle(PlateLook(skin).ink).id(digit).transition(.push(from: .top)) }
+            .frame(width: size * 0.84, height: size * 1.3).modifier(PlateBack(size: size)).widgetAccentable()
+    }
+}
+
+struct PlateLook {
+    let ink: Color, top: Color, bottom: Color, edge: Color
+    init(_ skin: Skin) {
+        if skin.isPlain { ink = .primary; top = .primary.opacity(0.14); bottom = top; edge = .primary.opacity(0.18); return }
+        switch skin.style {
+        case .classic: ink = Theme.cream; top = Color(hex: "10291E"); bottom = Color(hex: "0B1E16"); edge = Theme.cream.opacity(0.28)
+        case .retro: ink = Theme.marigold; top = Color(hex: "43295F"); bottom = Theme.plum; edge = .white.opacity(0.14)
+        default: ink = Theme.cream; top = Color(hex: "3E2A59"); bottom = Theme.plum; edge = .white.opacity(0.12)
+        }
+    }
+}
+
+struct PlateBack: ViewModifier {
+    @Environment(\.skin) private var skin
+    let size: CGFloat
+    func body(content: Content) -> some View {
+        let look = PlateLook(skin), shape = RoundedRectangle(cornerRadius: skin.style == .classic ? 1.5 : skin.style == .retro ? size * 0.16 : size * 0.38)
+        content.background(LinearGradient(colors: [look.top, look.bottom], startPoint: .top, endPoint: .bottom), in: shape).clipShape(shape)
+            // The gap a flap turns on.
+            .overlay { if skin.style == .retro { Color.black.opacity(skin.isPlain ? 0.12 : 0.4).frame(height: max(0.5, size * 0.05)) } }
+            // The nail a plate hangs from.
+            .overlay(alignment: .top) { if skin.style == .classic, size >= 18 { Circle().fill(look.edge).frame(width: 2, height: 2).padding(.top, 2) } }
+            .overlay { shape.strokeBorder(look.edge, lineWidth: 0.5) }
+    }
+}

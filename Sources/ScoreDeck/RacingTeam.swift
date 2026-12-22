@@ -67,6 +67,7 @@ struct RacingCrew: View {
             Portrait(url: driver?.photo, fallback: Portrait.initials(name), colour: colour, size: 72).overlay { Circle().strokeBorder(colour, lineWidth: 2.5) }
             VStack(alignment: .leading, spacing: 3) {
                 Text(name).font(.headline).lineLimit(2).multilineTextAlignment(.leading)
+                TitleStars(store.data.honours.stars(driver: name), size: 13)
                 if let standing { Text("P\(standing.position), \(standing.points) \(standing.points == "1" ? "point" : "points")\(standing.wins == "0" ? "" : ", \(standing.wins) \(standing.wins == "1" ? "win" : "wins")")").font(.callout).monospacedDigit() }
                 if let result { Text("Last race: \(Int(result.position) == nil ? result.outcome.lowercased() : "P\(result.position)")").font(.caption).foregroundStyle(.secondary) }
             }

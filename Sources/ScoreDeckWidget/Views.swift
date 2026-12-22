@@ -19,18 +19,21 @@ struct ScoresView: View {
 
 struct EmptyBoard: View {
     let isOpenNeeded: Bool
+    var words: String?
     var body: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 5) { ForEach([Sport.football, .cricket, .basketball, .formula1], id: \.self) { Official($0, height: 26) } }
-            Text(isOpenNeeded ? "Open ScoreDeck to load the scores" : "Follow this in ScoreDeck, or right-click and choose Edit").font(.caption).multilineTextAlignment(.center).foregroundStyle(.secondary)
+            ViewThatFits(in: .horizontal) { officials([.football, .cricket, .basketball, .formula1]); officials([.football, .cricket]) }
+            Text(words ?? (isOpenNeeded ? "Open ScoreDeck to load the scores" : "Follow this in ScoreDeck, or right-click and choose Edit")).font(.caption).multilineTextAlignment(.center).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+    private func officials(_ sports: [Sport]) -> some View { HStack(spacing: 5) { ForEach(sports, id: \.self) { Official($0, height: 26) } } }
 }
 
 // MARK: Sizes
 
 struct SmallBoard: View {
+    @Environment(\.skin) private var skin
     let entry: ScoresEntry
     var body: some View {
         let board = entry.board
@@ -71,14 +74,14 @@ struct SmallBoard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
     private func fixture(_ item: BoardItem) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             Heading("Next up")
             Spacer(minLength: 0)
-            HStack(spacing: 6) { ForEach(item.sides, id: \.name) { TeamPicture(name: $0.name, short: $0.short, entry: entry, size: 30) } }
-            Text(item.title).font(.callout.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
+            if skin.showsBadges { HStack(spacing: 6) { ForEach(item.sides, id: \.name) { TeamPicture(name: $0.name, short: $0.short, entry: entry, size: 30) } } }
+            Text(item.title).font(.callout.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
             Text(item.competition).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             Spacer(minLength: 0)
-            Text(item.start(entry.date)).font(.caption.weight(.semibold)).foregroundStyle(item.sport.colour).lineLimit(1).minimumScaleFactor(0.8).widgetAccentable()
+            Text(item.start(entry.date)).font(.caption.weight(.semibold)).foregroundStyle(skin.colour(item.sport)).lineLimit(1).minimumScaleFactor(0.8).widgetAccentable()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -99,7 +102,7 @@ struct MediumBoard: View {
         let items = playing > 0 ? board.matches(2) : idle
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                if index > 0 { Spacer(minLength: 4); Divider(); Spacer(minLength: 4) }
+                if index > 0 { Spacer(minLength: 4); Rule(); Spacer(minLength: 4) }
                 if index < playing { PlayingRow(item: item, entry: entry, notes: notes, more: index == items.count - 1 ? playing - items.count : 0) } else { Row(item: item, entry: entry) }
             }
             if items.count < 3 { Spacer(minLength: 0) }
@@ -141,6 +144,7 @@ struct LargeBoard: View {
 
 /// The top of a table, or the part around the followed team.
 struct TableBoard: View {
+    @Environment(\.skin) private var skin
     let table: WidgetTable
     let entry: ScoresEntry
     let rows: Int
@@ -156,7 +160,7 @@ struct TableBoard: View {
                     Spacer(minLength: 4)
                     Text(row.points).fontWeight(.semibold)
                 }
-                .font(isSmall ? .caption : .callout).fontWeight(row.isMine ? .bold : nil).monospacedDigit().widgetAccentable(row.isMine).accessibilityElement(children: .combine)
+                .font(isSmall ? .caption : .callout).fontWeight(row.isMine ? .bold : nil).foregroundStyle(row.isMine && skin.hasPlates ? skin.accent : skin.ink).monospacedDigit().widgetAccentable(row.isMine).accessibilityElement(children: .combine)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: isSmall ? .infinity : nil, alignment: .topLeading)
@@ -173,21 +177,23 @@ struct Heading: View {
 
 /// "+2 more on", when there is no room for every match in progress.
 struct More: View {
+    @Environment(\.skin) private var skin
     let count: Int
-    var body: some View { if count > 0 { Text("+\(count) more on").font(.caption2.weight(.semibold)).foregroundStyle(Theme.accent).fixedSize().widgetAccentable() } }
+    var body: some View { if count > 0 { Text("+\(count) more on").font(.caption2.weight(.semibold)).foregroundStyle(skin.accent).fixedSize().widgetAccentable() } }
 }
 
 /// LIVE for a fresh score, and always how old the score is.
 struct Age: View {
+    @Environment(\.skin) private var skin
     @Environment(\.widgetRenderingMode) private var mode
     let item: BoardItem
     let board: WidgetBoard
     var body: some View {
         HStack(spacing: 5) {
             switch board.freshness(item) {
-            case .live: tag("LIVE", "circle.fill", Theme.ball, filled: true)
-            case .delayed: tag("DELAYED", "clock", Theme.sun, filled: false)
-            case .old: if case .session = item { tag("UNDER WAY", "flag.checkered", Theme.sun, filled: false) }
+            case .live: tag("LIVE", "circle.fill", skin.live, filled: true)
+            case .delayed: tag("DELAYED", "clock", skin.waiting, filled: false)
+            case .old: if case .session = item { tag("UNDER WAY", "flag.checkered", skin.waiting, filled: false) }
             }
             if let updated = board.updated(item) {
                 let age = When.ago(updated, now: board.now)
@@ -197,22 +203,23 @@ struct Age: View {
     }
     /// On a busy desktop macOS draws widgets in one colour, where a filled tag would hide its own words.
     private func tag(_ text: String, _ symbol: String, _ colour: Color, filled: Bool) -> some View {
-        let solid = filled && mode == .fullColor
+        let solid = filled && mode == .fullColor && skin.style != .minimal, isBare = skin.style == .minimal
         return HStack(spacing: 3) { Image(systemName: symbol).font(.system(size: filled ? 5 : 8)); Text(text).font(.system(size: 10, weight: .bold)) }
             .foregroundStyle(solid ? .white : colour).fixedSize()
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(solid ? colour : colour.opacity(0.16), in: .capsule).widgetAccentable()
+            .padding(.horizontal, isBare ? 0 : 6).padding(.vertical, 2)
+            .background(isBare ? .clear : solid ? colour : colour.opacity(0.16), in: .rect(cornerRadius: skin.hasPlates ? 3 : 9)).widgetAccentable()
     }
 }
 
 struct TeamPicture: View {
+    @Environment(\.skin) private var skin
     let name: String
     let short: String
     let entry: ScoresEntry
     var size: CGFloat = 22
     var body: some View {
         let (badge, image) = entry.pictures.badge(name)
-        Group {
+        if skin.showsBadges { Group {
             if let image {
                 if case .flag = badge {
                     Image(nsImage: image).resizable().widgetAccentedRenderingMode(.fullColor).scaledToFill().frame(width: size, height: size * 0.74)
@@ -224,17 +231,26 @@ struct TeamPicture: View {
                 } else { Image(nsImage: image).resizable().widgetAccentedRenderingMode(.fullColor).scaledToFit().clipShape(.rect(cornerRadius: badge.url.map(Catalogue.isSquare) == true ? size * 0.26 : 0)) }
             } else { Shield(short, size: size) }
         }
-        .frame(width: size, height: size).accessibilityHidden(true)
+        .frame(width: size, height: size).accessibilityHidden(true) }
     }
 }
 
 /// One line per side, with the batting side or a followed club in bold.
 struct Lines: View {
+    @Environment(\.skin) private var skin
     let item: BoardItem
     let entry: ScoresEntry
     var size: CGFloat = 18
     var short = false
+    /// How the scores are written. Both sides always use the same one.
+    private enum Look { case plates(CGFloat), light(CGFloat), text }
     var body: some View {
+        if !short { rows(skin.hasPlates ? .plates(14) : skin.style == .minimal ? .light(19) : .text) }
+        else if skin.hasPlates { ViewThatFits(in: .horizontal) { rows(.plates(19)); rows(.plates(14)); rows(.plates(12)); rows(.text) } }
+        else if skin.style == .minimal { ViewThatFits(in: .horizontal) { rows(.light(32)); rows(.light(23)); rows(.text) } }
+        else { rows(.text) }
+    }
+    private func rows(_ look: Look) -> some View {
         VStack(spacing: short ? 5 : 2) {
             ForEach(item.sides, id: \.name) { side in
                 HStack(spacing: 7) {
@@ -242,15 +258,22 @@ struct Lines: View {
                     Text(short ? side.short : side.name).fontWeight(side.strong ? .semibold : .regular).lineLimit(1).fixedSize(horizontal: short, vertical: false)
                     Spacer(minLength: 4)
                     if !short, let detail = side.detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
-                    // Two innings of a Test can be too wide for the small size.
-                    ViewThatFits(in: .horizontal) { score(side); score(side).font(.callout); score(side).font(.caption2).minimumScaleFactor(0.7) }.layoutPriority(1)
+                    written(side, look).layoutPriority(1)
                 }
                 .font(short ? .title3 : .callout).monospacedDigit()
                 .accessibilityElement(children: .combine)
             }
         }
     }
-    private func score(_ side: Side) -> some View { Text(side.score ?? "").fontWeight(side.strong ? .bold : .medium).lineLimit(1) }
+    @ViewBuilder private func written(_ side: Side, _ look: Look) -> some View {
+        switch look {
+        case .plates(let size): if let text = side.score { Plates(text, size: size) }
+        case .light(let size): score(side).font(.system(size: size, weight: side.strong ? .regular : .light))
+        // Two innings of a Test can be too wide for the small size.
+        case .text: ViewThatFits(in: .horizontal) { score(side); score(side).font(.callout); score(side).font(.caption2).minimumScaleFactor(0.7) }
+        }
+    }
+    private func score(_ side: Side) -> some View { Text(side.score ?? "").fontWeight(skin.style == .minimal ? nil : side.strong ? .bold : .medium).lineLimit(1) }
 }
 
 struct PlayingRow: View {
@@ -259,6 +282,8 @@ struct PlayingRow: View {
     let notes: Bool
     /// Matches in progress that did not fit.
     var more = 0
+    /// Beside a team's name there is only room for short names.
+    var isCompact = false
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
@@ -272,7 +297,7 @@ struct PlayingRow: View {
                 Row(item: item, entry: entry, trailing: card.flatMap { session.hasLaps && $0.lap > 0 ? "Lap \($0.lap)" : nil } ?? "Due to finish\n\(When.time(session.end))")
                 if let card { Text(card.order.prefix(3).enumerated().map { "\($0 + 1) \(card.surname($1))" }.joined(separator: "   ")).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8) }
             } else {
-                Lines(item: item, entry: entry)
+                Lines(item: item, entry: entry, size: isCompact ? 20 : 18, short: isCompact)
                 if notes, !item.note.isEmpty { Text(item.note).font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
             }
         }
@@ -281,12 +306,15 @@ struct PlayingRow: View {
 
 /// A fixture or a result on two lines.
 struct Row: View {
+    @Environment(\.skin) private var skin
     let item: BoardItem
     let entry: ScoresEntry
     var trailing: String?
     var body: some View {
         HStack(spacing: 8) {
-            HStack(spacing: 3) { ForEach(item.sides, id: \.name) { TeamPicture(name: $0.name, short: $0.short, entry: entry, size: 20) } }.frame(width: 43, alignment: .leading)
+            if skin.showsBadges { HStack(spacing: 3) { ForEach(item.sides, id: \.name) { TeamPicture(name: $0.name, short: $0.short, entry: entry, size: 20) } }.frame(width: 43, alignment: .leading) }
+            // Without badges, a thin bar in the sport's colour tells the sports apart.
+            else { Capsule().fill(skin.colour(item.sport)).frame(width: 2.5, height: 26).widgetAccentable() }
             VStack(alignment: .leading, spacing: 1) {
                 ViewThatFits(in: .horizontal) { Text(item.title).lineLimit(1); Text(item.shortTitle).lineLimit(1) }.font(.callout)
                 Text(item.isResult ? item.note : item.competition).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
@@ -324,6 +352,7 @@ extension BoardItem {
     }
     var isResult: Bool { switch self { case .cricket(let match): match.ended; case .football(let score): score.isFinished; case .game(let score): score.isFinished; case .session: false } }
     var shortTitle: String { if case .game(let score) = self { "\(score.game.home.nick) v \(score.game.away.nick)" } else { title } }
+    var codes: String { if case .session = self { title } else { sides.map(\.short).joined(separator: " v ") } }
     var title: String { if case .session(let session) = self { session.meetingName } else { sides.map(\.name).joined(separator: " v ") } }
     var competition: String {
         switch self {

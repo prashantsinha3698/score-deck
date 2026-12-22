@@ -24,6 +24,8 @@ public struct FootballScore: Sendable, Identifiable {
     public var updated: Date?
     public var note: String?
     public var hasScore: Bool { home != nil && away != nil }
+    /// "4–3 on penalties"
+    public var pens: String? { match.homePens.flatMap { home in match.awayPens.map { "\(home)–\($0) on penalties" } } }
 }
 
 /// A match that can be opened for its scorecard or line-ups.
@@ -228,7 +230,11 @@ extension BoardItem {
         switch self {
         case .football(let score):
             guard let home = score.home, let away = score.away else { return nil }
-            if home == away { return .draw }
+            if home == away {
+                // A shoot-out decides who goes through, which is what people remember.
+                guard let mine = score.match.homePens, let theirs = score.match.awayPens, mine != theirs else { return .draw }
+                return (Catalogue.club(score.match.home)?.id == team.id) == (mine > theirs) ? .win : .loss
+            }
             return (Catalogue.club(score.match.home)?.id == team.id) == (home > away) ? .win : .loss
         case .cricket(let match):
             let status = match.status

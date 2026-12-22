@@ -19,6 +19,7 @@ package enum Badge: Hashable, Sendable {
     /// League logos are made for white paper, apart from the PSL's. So are the Jazz's and the 76ers'.
     package init(_ entry: CatalogueEntry) {
         switch entry.kind {
+        case .team where entry.isFootballNation: self = Badge(country: entry.country)
         case .team where entry.sport == .formula1: self = F1Team(entry)?.badge ?? .none
         case .team: self = entry.sport == .cricket ? Badge(cricketer: entry.name) : ["UTA", "PHI"].contains(entry.short) && entry.sport == .basketball ? entry.crest.map { .tile($0, colour: "FFFFFF") } ?? .none : entry.crest.map(Badge.init(club:)) ?? .none
         case .league: self = entry.crest.map { .tile($0, colour: entry.short == "PSL" ? "14382A" : "FFFFFF") } ?? .none
@@ -63,13 +64,17 @@ private struct ShieldShape: Shape {
 package enum Flags {
     /// Names that differ from Apple's English region names, plus the home nations.
     private static let special = ["england": "gb-eng", "scotland": "gb-sct", "wales": "gb-wls", "great britain": "gb", "uk": "gb", "usa": "us", "united states of america": "us", "uae": "ae", "u.a.e.": "ae",
-                                  "monte carlo": "mc", "holland": "nl", "turkey": "tr", "türkiye": "tr", "hong kong": "hk", "korea": "kr", "ireland": "ie", "china": "cn", "macau": "mo", "czech republic": "cz", "ivory coast": "ci"]
+                                  "monte carlo": "mc", "holland": "nl", "turkey": "tr", "türkiye": "tr", "hong kong": "hk", "korea": "kr", "ireland": "ie", "china": "cn", "macau": "mo", "czech republic": "cz", "ivory coast": "ci",
+                                  "northern ireland": "gb-nir", "republic of ireland": "ie", "bosnia and herzegovina": "ba", "antigua and barbuda": "ag", "bonaire": "bq", "st. kitts and nevis": "kn", "st. vincent and the grenadines": "vc",
+                                  "trinidad and tobago": "tt", "turks and caicos islands": "tc", "congo": "cg", "dr congo": "cd", "são tomé and príncipe": "st", "myanmar": "mm", "palestine": "ps", "tahiti": "pf"]
     private static let regions: [String: String] = {
         let english = Locale(identifier: "en_US")
         return Dictionary(Locale.Region.isoRegions.filter { $0.identifier.count == 2 }.compactMap { region in
             english.localizedString(forRegionCode: region.identifier).map { ($0.lowercased(), region.identifier.lowercased()) }
         }, uniquingKeysWith: { first, _ in first })
     }()
+    /// Its teams play under a flag of their own.
+    static let taipei = URL(string: "https://a.espncdn.com/i/teamlogos/countries/500/tpe.png")
     /// Nil for sides with no national flag, such as the West Indies.
     package static func url(_ country: String) -> URL? {
         let name = country.lowercased().replacing(" women", with: "").trimmingCharacters(in: .whitespaces)
@@ -86,12 +91,12 @@ extension F1Team {
 
 extension Badge {
     package init(_ team: CricketTeam) { self.init(cricketer: team.name, image: team.image) }
-    package init(_ team: FootballTeam) { self = team.image.map(Badge.init(club:)) ?? .none }
+    package init(_ team: FootballTeam) { self = Catalogue.club(team).flatMap { $0.isFootballNation ? Badge($0) : nil } ?? team.image.map(Badge.init(club:)) ?? .none }
     package init(_ side: Game.Side) { self.init(team: side.team) }
     package init(team id: String) { self = Catalogue.entry(id).map(Badge.init) ?? .none }
     /// Juventus and Tottenham wear black and navy, which would vanish on a dark page.
     private init(club: URL) { self = ["109.png", "109.svg", "73.png", "73.svg"].contains(club.lastPathComponent) ? .tile(club, colour: "FFFFFF") : .crest(club) }
-    package init(country: String) { self = Flags.url(country).map(Badge.flag) ?? .none }
+    package init(country: String) { self = (country == "Chinese Taipei" ? Flags.taipei : Flags.url(country)).map(Badge.flag) ?? .none }
 }
 
 /// Where the app keeps each downloaded picture, named after its address.

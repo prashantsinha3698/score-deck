@@ -26,6 +26,17 @@ import UniformTypeIdentifiers
             try? await Task.sleep(for: .seconds(wait))
             window.save(folder.appending(path: name))
         }
+        // A country's page has only flags and our own trophies.
+        if let country = store.data.following.map(\.entry).first(where: { $0.sport == .cricket && $0.isCountry }) {
+            for (look, name) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+                NSApp.appearance = NSAppearance(named: name)
+                for tab in [PageTab.honours, .rankings] {
+                    let other = OffScreenWindow(EntryScreen(entry: country, tab: tab).environment(store), size: CGSize(width: 850, height: 1000))
+                    try? await Task.sleep(for: .seconds(2))
+                    other.save(folder.appending(path: "\(tab)-\(look).png"))
+                }
+            }
+        }
         for dark in [false, true] {
             let look = dark ? "dark" : "light"
             await page("overview-\(look).png", "Overview", dark: dark)

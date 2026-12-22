@@ -21,25 +21,29 @@ struct PageTabs<Value: Hashable>: View {
     @Namespace private var pill
     @Environment(\.accessibilityReduceMotion) private var still
     var body: some View {
+        // Six tabs with symbols are wider than a narrow window.
+        if items.count > 4, !fills { ViewThatFits(in: .horizontal) { strip(showsSymbols: true); strip(showsSymbols: false); strip(showsSymbols: false, inset: 8) } } else { strip(showsSymbols: true) }
+    }
+    private func strip(showsSymbols: Bool, inset: CGFloat = 14) -> some View {
         HStack(spacing: 2) {
             ForEach(items) { item in
                 let isOn = item.value == selection
                 Button { withAnimation(still ? nil : .spring(duration: 0.35, bounce: 0.25)) { selection = item.value } } label: {
                     let layout = isStacked ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 6))
                     layout {
-                        if let symbol = item.symbol { Image(systemName: symbol).symbolEffect(.bounce, value: still ? false : isOn).foregroundStyle(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(item.colour)).frame(height: isStacked ? 18 : nil).overlay(alignment: .leading) { if isStacked { count(item, isOn).fixedSize().offset(x: 24) } } }
+                        if showsSymbols, let symbol = item.symbol { Image(systemName: symbol).symbolEffect(.bounce, value: still ? false : isOn).foregroundStyle(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(item.colour)).frame(height: isStacked ? 18 : nil).overlay(alignment: .leading) { if isStacked { count(item, isOn).fixedSize().offset(x: 24) } } }
                         Text(item.title).font(isStacked ? .callout : .body).fontWeight(isOn ? .semibold : .regular).lineLimit(1)
                         if !isStacked { count(item, isOn) }
                     }
                     .foregroundStyle(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                    .padding(.horizontal, isStacked ? 4 : 14).padding(.vertical, 6).frame(maxWidth: fills ? .infinity : nil)
+                    .padding(.horizontal, isStacked ? 4 : inset).padding(.vertical, 6).frame(maxWidth: fills ? .infinity : nil)
                     .background { if isOn { RoundedRectangle(cornerRadius: isStacked ? 14 : 30).fill(item.colour.mix(with: .black, by: 0.18).gradient).matchedGeometryEffect(id: "pill", in: pill) } }
                     .contentShape(.capsule)
                 }
                 .buttonStyle(.plain).pointerStyle(.link).accessibilityAddTraits(isOn ? [.isSelected, .isButton] : .isButton)
             }
         }
-        .padding(3).background(Theme.card, in: .rect(cornerRadius: isStacked ? 17 : 30)).overlay { RoundedRectangle(cornerRadius: isStacked ? 17 : 30).strokeBorder(Theme.line) }
+        .padding(3).background(Theme.card, in: .rect(cornerRadius: 17)).overlay { RoundedRectangle(cornerRadius: 17).strokeBorder(Theme.line) }
         .accessibilityElement(children: .contain)
     }
     @ViewBuilder private func count(_ item: Item, _ isOn: Bool) -> some View {

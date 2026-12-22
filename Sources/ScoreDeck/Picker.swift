@@ -8,6 +8,8 @@ struct FollowPicker: View {
     @State private var words = ""
     @State private var sport = Sport.cricket
     @State private var open: String?
+    /// The continent whose football teams are listed.
+    @State private var continent = "UEFA"
     /// The last one followed, which gets a little confetti.
     @State private var cheered: String?
     /// For drawing the pages from a script.
@@ -30,7 +32,8 @@ struct FollowPicker: View {
                     if !words.isEmpty { results } else {
                         switch sport {
                         case .cricket: nations; ForEach(leagues) { league($0) }
-                        case .football, .basketball: ForEach(leagues) { league($0) }
+                        case .football: countries; ForEach(leagues) { league($0) }
+                        case .basketball: ForEach(leagues) { league($0) }
                         case .formula1: formula1
                         }
                     }
@@ -74,16 +77,40 @@ struct FollowPicker: View {
             picked(Catalogue.all.filter(\.isNation))
         } content: {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 215), spacing: 8)], spacing: 8) {
-                ForEach(men) { team in
-                    HStack(spacing: 8) {
-                        EntryBadge(entry: team, size: 28)
-                        Text(team.name).lineLimit(1).minimumScaleFactor(0.85)
-                        Spacer(minLength: 2)
-                        chip("Men", team)
-                        if let women = Catalogue.entry(team.id + "-women") { chip("Women", women) }
+                ForEach(men) { country($0) }
+            }
+        }
+    }
+    private func country(_ team: CatalogueEntry) -> some View {
+        HStack(spacing: 8) {
+            EntryBadge(entry: team, size: 28)
+            Text(team.name).lineLimit(1).minimumScaleFactor(0.7).help(team.name)
+            Spacer(minLength: 2)
+            chip("Men", team)
+            if let women = Catalogue.entry(team.id + "-women") { chip("Women", women) }
+        }
+        .padding(8).background(.quaternary.opacity(0.3), in: .rect(cornerRadius: 10))
+    }
+    /// Two hundred football teams, a continent at a time.
+    private var countries: some View {
+        let all = Catalogue.all.filter(\.isFootballNation)
+        return Fold(isOpen: $open.opens("countries")) {
+            Image(systemName: "globe.europe.africa.fill").font(.title2).foregroundStyle(Theme.sky).frame(width: 34, height: 34)
+            title("National teams", "\(all.count { !$0.isWomen }) countries, men and women")
+            picked(all)
+        } content: {
+            VStack(spacing: 10) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 6)], spacing: 6) {
+                    ForEach(Catalogue.confederations, id: \.code) { place in
+                        let isOn = place.code == continent
+                        Button { withAnimation(.snappy(duration: 0.2)) { continent = place.code } } label: {
+                            Text(place.name).font(.callout.weight(isOn ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8).padding(.horizontal, 8).padding(.vertical, 5).frame(maxWidth: .infinity)
+                                .foregroundStyle(isOn ? AnyShapeStyle(Theme.sky) : AnyShapeStyle(.primary)).background(isOn ? AnyShapeStyle(Theme.sky.opacity(0.16)) : AnyShapeStyle(.quaternary.opacity(0.3)), in: .capsule).contentShape(.capsule)
+                        }
+                        .buttonStyle(.plain).pointerStyle(.link).accessibilityAddTraits(isOn ? .isSelected : [])
                     }
-                    .padding(8).background(.quaternary.opacity(0.3), in: .rect(cornerRadius: 10))
                 }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 215), spacing: 8)], spacing: 8) { ForEach(Catalogue.footballNations(in: continent).sorted { $0.name.localizedCompare($1.name) == .orderedAscending }) { country($0) } }
             }
         }
     }
@@ -144,7 +171,7 @@ struct FollowPicker: View {
     @ViewBuilder private var results: some View {
         let found = Catalogue.search(words)
         if found.isEmpty {
-            ContentUnavailableView("No team called “\(words)”", systemImage: "magnifyingglass", description: Text("ScoreDeck covers 15 cricket nations, 12 T20 leagues, 10 football leagues and their clubs, the NBA, and Formula 1 and its teams."))
+            ContentUnavailableView("No team called “\(words)”", systemImage: "magnifyingglass", description: Text("ScoreDeck covers 15 cricket nations, 12 T20 leagues, 217 football nations, 10 football leagues and their clubs, the NBA, and Formula 1 and its teams."))
         } else {
             VStack(spacing: 0) {
                 ForEach(Array(found.prefix(60).enumerated()), id: \.element.id) { index, entry in

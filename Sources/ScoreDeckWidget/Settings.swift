@@ -10,9 +10,11 @@ struct ChooseScores: WidgetConfigurationIntent {
     @Parameter(title: "Teams and leagues") var only: [FollowedThing]?
     @Parameter(title: "When several are live", default: .mine) var order: LiveOrder
     @Parameter(title: "When nothing is live", default: .next) var idle: IdleView
+    @Parameter(title: "Style", default: .standard) var style: WidgetStyle
+    @Parameter(title: "Theme", default: .auto) var theme: WidgetTheme
 
     static var parameterSummary: some ParameterSummary {
-        When(\.$show, .equalTo, .chosen) { Summary("Show \(\.$show)") { \.$only; \.$order; \.$idle } } otherwise: { Summary("Show \(\.$show)") { \.$order; \.$idle } }
+        When(\.$show, .equalTo, .chosen) { Summary("Show \(\.$show)") { \.$only; \.$order; \.$idle; \.$style; \.$theme } } otherwise: { Summary("Show \(\.$show)") { \.$order; \.$idle; \.$style; \.$theme } }
     }
 
     var choice: WidgetChoice {

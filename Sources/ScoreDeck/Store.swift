@@ -269,8 +269,8 @@ final class Store {
         guard Date.now.timeIntervalSince(lastManual) > 20, !isRefreshing else { return }
         lastManual = .now
         forgetNetworkFailures()
-        let clubs = data.following.filter { $0.entry.sport == .football && $0.entry.kind == .team }.map(\.id)
-        var jobs = Set(clubs.flatMap { [Job.clubMatches($0), usesESPN ? .espnCups($0) : .cups($0)] })
+        let clubs = data.following.map(\.entry).filter { $0.sport == .football && $0.kind == .team }
+        var jobs = Set(clubs.flatMap { ($0.isFootballNation ? [] : [Job.clubMatches($0.id)]) + [usesESPN ? .espnCups($0.id) : .cups($0.id)] })
         if !data.footballCodes.isEmpty { jobs.insert(.leagueMatches) }
         if (data.quota?.remaining(.now) ?? 100) > RefreshRules.reserve {
             for match in data.cricket(.now) where match.inWindow(.now) && (!usesESPN || retry[.card(match.id)] != nil) && (data.cricketFetched(match).map { Date.now.timeIntervalSince($0) > 60 } ?? true) {
@@ -695,6 +695,12 @@ final class Store {
         case .espnCups(let id):
             guard let club = Catalogue.entry(id) else { return }
             data.cupMatches[id] = Cached(try await ESPNProvider(http: http).cups(club), at: .now)
+        case .groupTable(let cup): data.groupTables = (data.groupTables ?? [:]).merging([cup: Cached(try await espn.groups(cup), at: .now)]) { $1 }
+        case .rankings: data.keep(try await RankingsProvider(http: http).tables(), at: .now)
+        case .honours:
+            // Without it the built-in list serves, so a failure is not worth a second try before next week.
+            let text = try? await http.get(Honours.address, headers: [:])
+            data.honoursText = Cached(text.flatMap { String(data: $0, encoding: .utf8) } ?? data.honoursText?.value ?? "", at: .now)
         case .cups(let id):
             guard let club = Catalogue.entry(id) else { return }
             // The free feed returns one past and one future match, so keep earlier results we have already seen.

@@ -256,7 +256,7 @@ struct BoardRow: View {
     private var subtitle: String {
         switch item {
         case .cricket(let m): m.ended ? "\(m.title) · \(m.status)" : "\(m.title) · \(m.venue)"
-        case .football(let f): f.isFinished ? f.match.competition + (showsDay ? " · \(When.day(f.match.kickoff, now: store.now))" : "") : [f.match.competition, f.note].compactMap { $0 }.joined(separator: " · ")
+        case .football(let f): f.isFinished ? f.match.competition + (f.pens.map { " · \($0)" } ?? "") + (showsDay ? " · \(When.day(f.match.kickoff, now: store.now))" : "") : [f.match.competition, f.note].compactMap { $0 }.joined(separator: " · ")
         case .game(let g):
             g.isFinished ? ([g.game.overtimes > 0 ? g.game.clockText : "", g.game.note, showsDay ? When.day(g.game.start, now: store.now) : ""].filter { !$0.isEmpty }.joined(separator: " · ").nonEmpty ?? Catalogue.entry(g.game.league)?.name ?? "")
                 : g.game.phase == .playing ? "\(Catalogue.entry(g.game.league)?.name ?? "") · \(g.game.clockText)" : [Catalogue.entry(g.game.league)?.name, g.note, g.game.venue.nonEmpty].compactMap { $0 }.joined(separator: " · ")

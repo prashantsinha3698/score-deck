@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CONFIG=${CONFIG:-release}
-VERSION=2.4.2
-BUILD=30
+VERSION=2.5.0
+BUILD=31
 PROCESSOR=$(xcrun --find appintentsmetadataprocessor 2>/dev/null) || { echo "Building needs Xcode from the App Store. If you have it, run: sudo xcode-select -s /Applications/Xcode.app" >&2; exit 1; }
 RELEASE=${RELEASE:-}
 APP=build/ScoreDeck.app
@@ -35,7 +35,7 @@ find "$PWD/Sources/ScoreDeckWidget" -name '*.swift' > "$LISTS/sources"
 "$PROCESSOR" --output "$WIDGET/Contents/Resources" --toolchain-dir "${PROCESSOR%/usr/bin/*}" --module-name ScoreDeckWidget --sdk-root "$(xcrun --show-sdk-path)" \
   --xcode-version "$(xcodebuild -version | awk '/Build/ { print $3 }')" --platform-family macOS --deployment-target 15.0 --target-triple "$ARCH-apple-macos15.0" \
   --source-file-list "$LISTS/sources" --swift-const-vals-list "$LISTS/values" --force > "$LISTS/log" 2>&1 || true
-grep -q ChooseScores "$WIDGET/Contents/Resources/Metadata.appintents/extract.actionsdata" 2>/dev/null || { cat "$LISTS/log" >&2; echo "The widget's settings could not be read, so the build stopped." >&2; exit 1; }
+for SETTINGS in ChooseScores ChooseTeam ChooseCountdown ChooseRankings; do grep -q $SETTINGS "$WIDGET/Contents/Resources/Metadata.appintents/extract.actionsdata" 2>/dev/null || { cat "$LISTS/log" >&2; echo "The widget's settings could not be read, so the build stopped." >&2; exit 1; }; done
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

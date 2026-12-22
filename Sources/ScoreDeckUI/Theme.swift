@@ -10,7 +10,7 @@ package enum Theme {
     package static let line = dynamic("E6E0EE", "3A2D4D")
     package static let accent = dynamic("6A3FC8", "B99BFF")
 
-    /// The pink ball. Only for play happening now, wickets and the umpire's backdrop.
+    /// The pink ball. Only for play happening now, wickets, the umpire's backdrop and the stars of a T20 World Cup.
     package static let ball = dynamic("DB2158", "E8316A")
     package static let sun = dynamic("B86A00", "FFB73B")
     package static let field = dynamic("1F7A52", "4FCB94")
@@ -21,9 +21,7 @@ package enum Theme {
     // The umpire looks the same day and night.
     package static let pink = Color(hex: "FF3D6E"), marigold = Color(hex: "FFB73B"), plum = Color(hex: "2A1745"), cream = Color(hex: "FFF6E3")
 
-    private static func dynamic(_ light: String, _ dark: String) -> Color {
-        Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(Color(hex: dark)) : NSColor(Color(hex: light)) })
-    }
+    private static func dynamic(_ light: String, _ dark: String) -> Color { Color(day: light, night: dark) }
 }
 
 package enum Appearance: String, CaseIterable, Identifiable {
@@ -41,6 +39,10 @@ extension Sport {
 }
 
 extension Color {
+    /// One colour by day and another by night, following the Mac or the view around it.
+    package init(day: String, night: String) {
+        self.init(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(Color(hex: night)) : NSColor(Color(hex: day)) })
+    }
     package init(hex: String) {
         let value = UInt32(hex.trimmingCharacters(in: CharacterSet(charactersIn: "#")), radix: 16) ?? 0x888888
         self.init(red: Double(value >> 16 & 255) / 255, green: Double(value >> 8 & 255) / 255, blue: Double(value & 255) / 255)
