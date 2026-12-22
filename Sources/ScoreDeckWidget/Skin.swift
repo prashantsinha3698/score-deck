@@ -18,7 +18,8 @@ enum WidgetTheme: String, AppEnum, CaseIterable {
 
 /// How one copy of a widget looks. Every colour is one of the app's own, or a darker or paler step of it.
 ///
-/// Classic is the painted board at a cricket ground, with numbers hung on it. Retro is a station board with flaps that turn.
+/// Classic is the painted board at a cricket ground, with numbers hung on it. Retro is a station board with flaps that turn:
+/// dark flaps on cream paper by day, and cream flaps on walnut by night.
 /// Minimal is type alone. Transparent lets the desktop through.
 struct Skin: Equatable {
     var style = WidgetStyle.standard
@@ -28,7 +29,7 @@ struct Skin: Equatable {
     /// macOS is drawing the widget in one colour, over its own glass, so ours would only get in the way.
     var isPlain = false
 
-    private func tone(_ day: String, _ night: String) -> Color {
+    fileprivate func tone(_ day: String, _ night: String) -> Color {
         switch theme { case .auto: Color(day: day, night: night); case .day: Color(hex: day); case .night: Color(hex: night) }
     }
     var scheme: ColorScheme? { switch theme { case .auto: nil; case .day: .light; case .night: .dark } }
@@ -53,7 +54,7 @@ struct Skin: Equatable {
     }
     /// Keeps words readable over a busy wallpaper. It grows as the background fades.
     var halo: Color { isPlain || style != .transparent ? .clear : tone("FFFFFF", "120C19").opacity(min(0.9, clear)) }
-    var live: Color { isPlain ? .primary : tone("DB2158", "E8316A") }
+    var live: Color { isPlain ? .primary : tone("DB2158", style == .retro ? "FF6A8E" : "E8316A") }
     var waiting: Color {
         if isPlain { return .primary }
         return switch style { case .classic: Theme.marigold; case .retro: tone("8F5200", "FFB73B"); default: tone("B86A00", "FFB73B") }
@@ -84,7 +85,7 @@ struct Skin: Equatable {
             LinearGradient(colors: [tone("22694B", "173B2D"), tone("185039", "0F271F")], startPoint: .top, endPoint: .bottom)
                 .overlay { ContainerRelativeShape().inset(by: 5).stroke(Theme.cream.opacity(0.2), lineWidth: 1) }
         case .retro:
-            LinearGradient(colors: [tone("FFF6E3", "2A1745"), tone("F7E8CC", "1D0F32")], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [tone("FFF6E3", "3A2416"), tone("F7E8CC", "24150C")], startPoint: .top, endPoint: .bottom)
                 .overlay(alignment: .bottomTrailing) { Stripes(colours: [tone("DB2158", "E8316A"), Theme.marigold, tone("1F7A52", "4FCB94")]) }
         }
     }
@@ -160,7 +161,7 @@ struct PlateLook {
         if skin.isPlain { ink = .primary; top = .primary.opacity(0.14); bottom = top; edge = .primary.opacity(0.18); return }
         switch skin.style {
         case .classic: ink = Theme.cream; top = Color(hex: "10291E"); bottom = Color(hex: "0B1E16"); edge = Theme.cream.opacity(0.28)
-        case .retro: ink = Theme.marigold; top = Color(hex: "43295F"); bottom = Theme.plum; edge = .white.opacity(0.14)
+        case .retro: ink = skin.tone("FFB73B", "3A2416"); top = skin.tone("43295F", "F6E8CB"); bottom = skin.tone("2A1745", "DFCBA3"); edge = .white.opacity(0.14)
         default: ink = Theme.cream; top = Color(hex: "3E2A59"); bottom = Theme.plum; edge = .white.opacity(0.12)
         }
     }
@@ -173,7 +174,7 @@ struct PlateBack: ViewModifier {
         let look = PlateLook(skin), shape = RoundedRectangle(cornerRadius: skin.style == .classic ? 1.5 : skin.style == .retro ? size * 0.16 : size * 0.38)
         content.background(LinearGradient(colors: [look.top, look.bottom], startPoint: .top, endPoint: .bottom), in: shape).clipShape(shape)
             // The gap a flap turns on.
-            .overlay { if skin.style == .retro { Color.black.opacity(skin.isPlain ? 0.12 : 0.4).frame(height: max(0.5, size * 0.05)) } }
+            .overlay { if skin.style == .retro { (skin.isPlain ? Color.black.opacity(0.12) : skin.tone("000000", "3A2416").opacity(0.4)).frame(height: max(0.5, size * 0.05)) } }
             // The nail a plate hangs from.
             .overlay(alignment: .top) { if skin.style == .classic, size >= 18 { Circle().fill(look.edge).frame(width: 2, height: 2).padding(.top, 2) } }
             .overlay { shape.strokeBorder(look.edge, lineWidth: 0.5) }

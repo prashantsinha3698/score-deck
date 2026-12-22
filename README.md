@@ -210,7 +210,7 @@ Open ScoreDeck once. Then Control-click the desktop, choose **Edit Widgets**, an
 
 | Setting | Choices |
 |---|---|
-| Style | **Default**, **Classic** (a green wooden scoreboard with number plates), **Retro** (cream or plum, with flip numbers), **Minimal** (words and numbers only), **Transparent** (your wallpaper shows through, with a slider for how much) |
+| Style | **Default**, **Classic** (a green wooden scoreboard with number plates), **Retro** (cream paper by day, dark walnut by night, with flip numbers), **Minimal** (words and numbers only), **Transparent** (your wallpaper shows through, with a slider for how much) |
 | Theme | Match my Mac, day or night |
 
 If macOS shows your widgets clear or tinted, it removes their colours, so the styles differ only in lettering and number plates. The Scores widget has these too:
