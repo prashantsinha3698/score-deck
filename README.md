@@ -9,7 +9,7 @@ The live score in your menu bar, big moments at the notch, and widgets on your d
 <p><sub>For macOS 15 Sequoia or later.</sub></p>
 
 <p>
-<img src="https://img.shields.io/badge/version-2.4.0-6A3FC8?style=for-the-badge" alt="Version 2.4.0">
+<img src="https://img.shields.io/badge/version-2.4.1-6A3FC8?style=for-the-badge" alt="Version 2.4.1">
 <img src="https://img.shields.io/badge/macOS-15%2B-2A1745?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 15 or later">
 <img src="https://img.shields.io/badge/Swift-6.2-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6.2">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-1F7A52?style=for-the-badge&logo=gnu&logoColor=white" alt="Licence: GPL-3.0"></a>
@@ -244,7 +244,8 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 
 | Version | What changed |
 |---|---|
-| <img src="https://img.shields.io/badge/2.4.0-latest-6A3FC8?style=flat-square" alt="2.4.0, latest"> | **Follow a Formula 1 team:** its own page, its drivers' places at the notch, its news, and its row marked in the standings and widgets. A driver who changed teams is listed with the right one |
+| <img src="https://img.shields.io/badge/2.4.1-latest-6A3FC8?style=flat-square" alt="2.4.1, latest"> | A catch no longer plays the bowled animation at the notch. A wicket waits until the feed says how it fell, and is put right if that changes. Hit wicket has its own drawing |
+| <img src="https://img.shields.io/badge/2.4.0-Formula_1_teams-DB2158?style=flat-square" alt="2.4.0"> | **Follow a Formula 1 team:** its own page, its drivers' places at the notch, its news, and its row marked in the standings and widgets. A driver who changed teams is listed with the right one |
 | <img src="https://img.shields.io/badge/2.3.1-pictures-2D6BD0?style=flat-square" alt="2.3.1"> | The racing Formula 1 cars take less work to draw. A new banner and pictures here, and an `.env.example` with every key |
 | <img src="https://img.shields.io/badge/2.3.0-basketball-DB2158?style=flat-square" alt="2.3.0"> | **Basketball:** every NBA team, with live scores, box scores, tables, notch moments and widgets.<br>**Formula 1:** cars race around the real circuit, the last race has a podium, and the standings are a race.<br>**Football:** photos, shirt numbers and managers in line-ups.<br>**Cricket:** the umpire moves |
 | <img src="https://img.shields.io/badge/2.2.0-Sequoia-2D6BD0?style=flat-square" alt="2.2.0"> | Runs on macOS 15 Sequoia as well as macOS 26 |

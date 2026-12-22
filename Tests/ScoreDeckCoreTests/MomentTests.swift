@@ -80,7 +80,7 @@ import Testing
         #expect(Moment.all(old, own, match: "m").map(\.detail) == ["\(goal.player) scores an own goal"])
     }
     @Test(arguments: [("b Silat", Moment.Dismissal.bowled), ("c Koduv b Silat", .caught), ("c & b Jusako", .caught), ("c †Raton b Silat", .caught), ("lbw b Bebeme", .lbw),
-                      ("run out (Jusako)", .runOut), ("st †Raton b Jusako", .stumped), ("hit wicket b Silat", .other), ("out", .other)])
+                      ("run out (Jusako)", .runOut), ("st †Raton b Jusako", .stumped), ("hit wicket b Silat", .hitWicket), ("c sub (Koduv) b Silat", .caught), ("run out (Jusako/†Raton)", .runOut), ("obstructing the field", .other), ("timed out", .other)])
     func dismissals(text: String, expected: Moment.Dismissal) { #expect(Moment.Dismissal(text) == expected) }
 
     @Test func wicketsSayWhoAndHow() throws {
@@ -105,6 +105,34 @@ import Testing
         var hurt = start; hurt.innings[0].batters[index].out = true; hurt.innings[0].batters[index].dismissal = "retired hurt"
         #expect(Moment.all(start, hurt, match: "m").isEmpty)
     }
+    /// The feed can mark a batter out while the line still says "not out", and fill in the catch later.
+    @Test(arguments: ["not out", "out", ""]) func aWicketWaitsForHowItFell(unfinished: String) throws {
+        var old = try cricket(); let index = try #require(old.innings[0].batters.firstIndex { !$0.out })
+        old.innings[0].batters[index].dismissal = "not out"
+        var marked = old; marked.innings[0].batters[index].out = true; marked.innings[0].batters[index].dismissal = unfinished
+        #expect(Moment.all(old, marked, match: "m").isEmpty)
+        var full = marked; full.innings[0].batters[index].dismissal = "c Koduv b Silat"
+        let all = Moment.all(marked, full, match: "m")
+        #expect(all.map(\.kind) == [.wicket] && all[0].dismissal == .caught && all[0].score.hasPrefix("c Koduv b Silat"))
+        #expect(Moment.all(full, full, match: "m").isEmpty)
+    }
+    /// "b Silat" first, and the catcher's name a moment later.
+    @Test func aWicketIsPutRight() throws {
+        let start = try cricket(), index = try #require(start.innings[0].batters.firstIndex { !$0.out })
+        func out(_ how: String) -> CricketCard { var card = start; card.innings[0].batters[index].out = true; card.innings[0].batters[index].dismissal = how; return card }
+        let first = Moment.all(start, out("b Silat"), match: "m"), second = Moment.all(out("b Silat"), out("c Koduv b Silat"), match: "m")
+        #expect(first.map(\.corrects) == [false] && second.map(\.corrects) == [true] && second.first?.dismissal == .caught && second.first?.key == first.first?.key)
+        #expect(Moment.all(out("c Koduv b Silat"), out("c Raton b Silat"), match: "m").isEmpty) // only the catcher changed
+        // It takes the place of the one waiting, and is not news once that has been shown.
+        var queue = MomentQueue(); let now = Date.now
+        queue.add(first, at: now); queue.add(second, at: now)
+        #expect(queue.next(now, blocked: false)?.dismissal == .caught && queue.isEmpty)
+        queue.add(second, at: now)
+        #expect(queue.isEmpty)
+    }
+    @Test(arguments: [("c", "c Koduv b Silat", true), ("bowled", "b Silat", true), ("st", "st †Raton b Silat", true), ("run out", "run out (Jusako)", true), ("hit wicket", "hit wicket b Silat", true), ("not out", "not out", true),
+                      ("c", "b Silat", false), ("bowled", "c Koduv b Silat", false), ("c", "not out", false), ("not out", "b Silat", false), ("obstruct field", "obstructing the field", true)])
+    func aHalfWrittenLineIsNotBelieved(label: String, how: String, agree: Bool) { #expect(ESPNProvider.agree(label, how) == agree) }
     @Test func aCorrectedBallCounts() throws {
         var old = try cricket(); bowl(&old, .runs, "1")
         var new = old; new.balls[new.balls.count - 1].kind = .extra; new.balls[new.balls.count - 1].label = "NB"
@@ -116,7 +144,8 @@ import Testing
         #expect(Moment.all(old, new, match: "m")[0].cheers)
         old.innings[0].team = "Sri Lanka"; new.innings[0].team = "Sri Lanka"
         #expect(!Moment.all(old, new, match: "m")[0].cheers)
-        new.innings[0].batters[try #require(new.innings[0].batters.firstIndex { !$0.out })].out = true
+        let index = try #require(new.innings[0].batters.firstIndex { !$0.out })
+        new.innings[0].batters[index].out = true; new.innings[0].batters[index].dismissal = "b Malenofet"
         #expect(Moment.all(old, new, match: "m")[1].cheers)
         // Nobody to favour, as in an IPL match.
         old.teams = ["Mumbai Indians", "Chennai Super Kings"]; new.teams = old.teams

@@ -25,11 +25,13 @@ package struct MomentScene: View {
             case .noBall: stage.noBall()
             case .wicket:
                 switch moment.dismissal ?? .other {
-                case .bowled, .other: stage.bowled()
+                case .bowled: stage.bowled()
                 case .caught: stage.caught()
                 case .lbw: stage.lbw()
                 case .runOut: stage.runOut()
                 case .stumped: stage.stumped()
+                case .hitWicket: stage.hitWicket()
+                case .other: stage.given()
                 }
             case .fifty, .hundred: stage.batRaised(stars: moment.kind == .hundred)
             case .goal: stage.goal(keeper: false)
@@ -247,6 +249,24 @@ private struct Stage {
         ball(time < 0.42 ? place(run(0, 0.42)) : CGPoint(x: hands.x - 1, y: hands.y - 2))
         glove(hands, mirrored: false, degrees: -70); glove(CGPoint(x: hands.x + 1, y: hands.y + 3), mirrored: true, degrees: -70)
         flash(CGPoint(x: 70, y: 34), from: hit)
+    }
+    /// The batter's own bat comes back into the stumps.
+    func hitWicket() {
+        turf()
+        let hit = 0.6, swing = run(0.1, hit)
+        stumps(86, hit: hit, lean: 0.7)
+        bat(hand: CGPoint(x: 36, y: 50), degrees: mix(-20, 88, swing * swing) - easeOut(run(hit, hit + 0.5)) * 14)
+        flash(CGPoint(x: 82, y: 46), from: hit)
+    }
+    /// An umpire's raised finger, for the rare ways of being out that have no drawing of their own.
+    func given() {
+        let up = easeOut(run(0.1, 0.6)), y = mix(74, 0, up) + wobble(0.6, speed: 16) * 3, skin = Color(hex: "C98A5E")
+        context.fill(Path(roundedRect: CGRect(x: 49, y: 50 + y, width: 22, height: 60), cornerRadius: 5), with: .color(white))
+        context.fill(Path(roundedRect: CGRect(x: 47, y: 48 + y, width: 26, height: 7), cornerRadius: 3), with: .color(Theme.sky))
+        context.fill(Path(roundedRect: CGRect(x: 49, y: 28 + y, width: 22, height: 21), cornerRadius: 7), with: .color(skin))
+        context.fill(Path(roundedRect: CGRect(x: 50, y: 8 + y, width: 7, height: 28), cornerRadius: 3.5), with: .color(skin))
+        for finger in 0..<3 { context.fill(Path(roundedRect: CGRect(x: 58 + Double(finger) * 4.4, y: 29 + y, width: 1, height: 9), cornerRadius: 0.5), with: .color(.black.opacity(0.3))) }
+        flash(CGPoint(x: 53.5, y: 8), from: 0.55, colour: Theme.pink)
     }
     func four() {
         turf()

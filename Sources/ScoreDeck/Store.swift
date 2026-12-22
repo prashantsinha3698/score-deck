@@ -495,7 +495,7 @@ final class Store {
         if all.isEmpty { return }
         let covering = data.covering(match: match, .now).map(\.follow)
         if covering.contains(where: \.notch) { showAtNotch(all) }
-        guard celebrates, covering.contains(where: \.overview), let new = Moment.main(all) else { return }
+        guard celebrates, covering.contains(where: \.overview), let new = Moment.main(all.filter { !$0.corrects || $0.key == moment?.key }) else { return }
         moment = new
         Task {
             try? await Task.sleep(for: .seconds(5))

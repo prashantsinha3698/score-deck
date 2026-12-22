@@ -175,6 +175,12 @@ public struct ESPNProvider: Sendable {
         return total == 0 ? (.dot, "0") : (.runs, "\(total)")
     }
 
+    static func agree(_ label: String, _ how: String) -> Bool {
+        let kinds: [String: Moment.Dismissal] = ["bowled": .bowled, "b": .bowled, "c": .caught, "lbw": .lbw, "run out": .runOut, "st": .stumped, "hit wicket": .hitWicket], label = label.lowercased()
+        if label == "not out" || how == "not out" { return label == how }
+        return kinds[label].map { $0 == Moment.Dismissal(how) } ?? true
+    }
+
     public static func cricket(_ root: JSON) throws -> CricketCard {
         let header = root["header"], game = header["competitions"][0]
         guard let event = header["id"].string, let state = game["status"]["type"]["state"].string.flatMap(MatchState.init) else { throw FetchError.badData }
@@ -196,7 +202,10 @@ public struct ESPNProvider: Sendable {
                 let active = entry["active"].bool ? entry["activeName"].string ?? "" : ""
                 for period in entry["linescores"].array {
                     for line in period["linescores"].array {
-                        let how = line["statistics"]["batting"]["outDetails"]["shortText"].string?.replacing("&dagger;", with: "†").replacing("&amp;", with: "&").trimmingCharacters(in: .whitespaces) ?? ""
+                        let details = line["statistics"]["batting"]["outDetails"]
+                        var how = details["shortText"].string?.replacing("&dagger;", with: "†").replacing("&amp;", with: "&").trimmingCharacters(in: .whitespaces) ?? ""
+                        // The label beside it says "c" or "bowled". While the two differ, the scorer is still filling it in.
+                        if !how.isEmpty, let label = details["dismissalCard"].string, !Self.agree(label, how) { how = "" }
                         lines.append(Line(player: player, active: active, period: period["period"].int ?? 0, order: line["order"].int ?? 0, stats: figures(line["statistics"]), how: how))
                     }
                 }

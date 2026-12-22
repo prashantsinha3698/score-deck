@@ -9,7 +9,8 @@ public struct MomentQueue: Sendable {
     public var isEmpty: Bool { waiting.isEmpty }
 
     public mutating func add(_ moments: [Moment], at now: Date) {
-        for moment in moments where seen.insert(moment.key).inserted { waiting.append((moment, now)) }
+        for moment in moments where moment.corrects { if let place = waiting.firstIndex(where: { $0.moment.key == moment.key }) { waiting[place].moment = moment } }
+        for moment in moments where !moment.corrects && seen.insert(moment.key).inserted { waiting.append((moment, now)) }
     }
     /// The next one to show, or nil when there is none or another island is open.
     public mutating func next(_ now: Date, blocked: Bool) -> Moment? {

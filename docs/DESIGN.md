@@ -280,3 +280,14 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - **Widgets:** a team's table is the constructors' championship. When all of Formula 1 comes first in your order, it is the drivers' with your team's marked.
 
 **How it was checked.** 219 tests. Pages for four of the teams were drawn with real 2026 results, by day and night, wide and narrow. There is no race until March, so the places of two drivers at the notch have only been tried with made-up races.
+
+# Version 2.4.1 (22 December 2026): the right animation for a wicket
+
+**Reported:** a catch in a live match played the bowled animation.
+
+- **Why.** A wicket whose method was not known was drawn as bowled. The app waited while the scorecard line was missing, but not while it was empty or still said "not out", and a wicket is shown once, so the full line changed nothing. The unfinished line itself was not recorded: the three catches watched afterwards all arrived complete. So the fix covers each way it could have been wrong.
+- **Waiting.** A wicket is announced once its line says how. ESPN also sends a label ("c", "bowled", "lbw", "run out", "st", "hit wicket"). It agreed with the line for every wicket in seven matches, so while the two differ the line is not believed.
+- **Putting right.** If the method changes after that, `Moment.corrects` swaps the one waiting or on screen. One that has closed does not open again.
+- **No borrowed drawings.** Hit wicket has its own. Anything rarer, such as obstructing the field, gets an umpire's raised finger.
+
+**How it was checked.** 222 tests. 84 real wickets were replayed with an unfinished line first: none was announced early and each got its own drawing. The swap was tried on an open card. Every other notch drawing was compared with its event. A penalty can still open as a plain goal if the score arrives before the word "penalty".

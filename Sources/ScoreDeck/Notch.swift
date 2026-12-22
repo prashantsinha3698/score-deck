@@ -95,10 +95,12 @@ final class NotchStage {
     /// Called with the match when someone clicks a moment.
     var onOpen: (Moment) -> Void = { _ in }
     private var queue = MomentQueue()
+    private var current: NotchAppearance?
     private var player: Task<Void, Never>?
     private lazy var panel = NotchPanel()
 
     func play(_ moments: [Moment]) {
+        if let current, let better = moments.last(where: { $0.corrects && $0.key == current.moment.key }) { current.moment = better }
         queue.add(moments, at: .now)
         guard player == nil, !queue.isEmpty else { return }
         player = Task { [weak self] in
@@ -135,15 +137,19 @@ final class NotchStage {
         panel.contentView = ClickableHost(rootView: NotchCard(stage: stage) { [weak self] in stage.isShown = false; self?.onOpen(moment) })
         panel.orderFrontRegardless()
         stage.isShown = true
-        let end = Date.now.addingTimeInterval(Self.length(moment))
+        current = stage
+        var end = Date.now.addingTimeInterval(Self.length(moment)), playing = moment.id
         while Date.now < end, stage.isShown {
             try? await Task.sleep(for: .milliseconds(100))
+            // Put right while it was open, so it plays again.
+            if stage.moment.id != playing { playing = stage.moment.id; end = Date.now.addingTimeInterval(Self.length(stage.moment)) }
             // The other island opens on hover, so get out of its way at once.
             guard let (_, now) = Self.place(), !now.isBusy else { stage.isShown = false; break }
             // It may also widen for a notice. Make room on both sides.
             if now.width != stage.growsFrom.width { stage.growsFrom.width = now.width }
         }
         stage.isShown = false
+        current = nil
         try? await Task.sleep(for: .milliseconds(450))
         panel.orderOut(nil)
         panel.contentView = nil // stops its animations
@@ -202,7 +208,7 @@ private final class ClickableHost: NSHostingView<NotchCard> {
 
 @MainActor @Observable
 final class NotchAppearance {
-    let moment: Moment
+    var moment: Moment
     /// The notch, or the island around it.
     var growsFrom: CGSize
     var isShown = false
@@ -272,6 +278,7 @@ struct NotchCard: View {
         }
         .frame(width: Self.canvas.width, height: Self.canvas.height, alignment: .top)
         .onChange(of: shown, initial: true) { _, shown in if frozen == nil { move(shown) } }
+        .onChange(of: moment.id) { start = .now; page = 0 }
         .animation(.spring(duration: 0.4, bounce: 0.15), value: stage.growsFrom.width)
         .environment(\.colorScheme, .dark)
     }
@@ -387,7 +394,8 @@ extension Moment {
         }
         let game = "India v Sri Lanka", madrid = "Real Madrid 2–1 Osasuna"
         let wickets: [(String, Dismissal, String, String)] = [("Bowled", .bowled, "Pathum Nissanka is out for 42 off 51", "b Siraj"), ("Caught", .caught, "Kusal Mendis is out for 18 off 22", "c Gill b Bumrah"), ("LBW", .lbw, "Charith Asalanka is out for 30 off 41", "lbw b Jadeja"),
-                                                      ("Run out", .runOut, "Dunith Wellalage is out for 9 off 12", "run out (Jadeja)"), ("Stumped", .stumped, "Dasun Shanaka is out for 24 off 30", "st †Rahul b Jadeja")]
+                                                      ("Run out", .runOut, "Dunith Wellalage is out for 9 off 12", "run out (Jadeja)"), ("Stumped", .stumped, "Dasun Shanaka is out for 24 off 30", "st †Rahul b Jadeja"),
+                                                      ("Hit wicket", .hitWicket, "Dushmantha Chameera is out for a duck", "hit wicket b Siraj"), ("Out another way", .other, "Asitha Fernando is out for 3 off 5", "obstructing the field")]
         let pauses: [(String, Pause, String, String)] = [("Rain", .rain, "India 149/5", "29 overs"), ("Wet ground", .wetGround, "India 149/5", "29 overs"), ("Bad light", .badLight, "India 260/3", "71.3 overs"), ("Delay", .delay, "India 0/0", ""),
                                                  ("Drinks", .drinks, "India 112/0", "16 overs"), ("Lunch or tea", .lunch, "India 109/1", "29 overs"), ("Innings break", .innings, "India 397/8", "50 overs"), ("Stumps", .stumps, "India 312/4", "90 overs")]
         let before = [

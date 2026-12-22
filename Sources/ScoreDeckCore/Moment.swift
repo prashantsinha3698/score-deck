@@ -56,11 +56,11 @@ public struct Moment: Identifiable, Equatable, Sendable {
         }
     }
     public enum Dismissal: String, CaseIterable, Sendable {
-        case bowled, caught, lbw, runOut, stumped, other
+        case bowled, caught, lbw, runOut, stumped, hitWicket, other
         /// Reads a scorecard's "c Rathnayake b Chameera".
         public init(_ text: String) {
             let text = text.lowercased()
-            self = text.hasPrefix("b ") ? .bowled : text.hasPrefix("c ") ? .caught : text.hasPrefix("lbw") ? .lbw : text.hasPrefix("run out") ? .runOut : text.hasPrefix("st ") ? .stumped : .other
+            self = text.hasPrefix("b ") ? .bowled : text.hasPrefix("c ") ? .caught : text.hasPrefix("lbw") ? .lbw : text.hasPrefix("run out") ? .runOut : text.hasPrefix("st ") ? .stumped : text.hasPrefix("hit wicket") ? .hitWicket : .other
         }
     }
     public let id = UUID()
@@ -86,6 +86,8 @@ public struct Moment: Identifiable, Equatable, Sendable {
     public var begins = "Match\nbegins!"
     /// Good for a team the user follows, or a big hit in a match without one.
     public var cheers = false
+    /// Puts right one already announced, such as a catch first given as bowled. It has the same key.
+    public var corrects = false
     /// Names the event itself, so a feed that repeats it does not show it twice.
     public var key: String
     public init(match: String, kind: Kind, title: String, detail: String, score: String = "", dismissal: Dismissal? = nil, cheers: Bool = false, key: String = UUID().uuidString) {
@@ -111,9 +113,11 @@ public struct Moment: Identifiable, Equatable, Sendable {
             let ours = followed.isEmpty || (hasSide && mine.has(now.team)), theirs = hasSide && !ours, score = "\(now.team) \(now.runs)/\(now.wickets)"
             // The feed sends a wicket's ball and its scorecard line up to several seconds apart, in either order.
             // The line says who and how, so that is the one to wait for.
-            func isGone(_ batter: CricketCard.Batter) -> Bool { batter.out && batter.dismissal != "out" && !batter.dismissal.hasPrefix("retired") }
+            // Until it does it can be empty or still read "not out", though the figures beside it already count the wicket.
+            func isGone(_ batter: CricketCard.Batter) -> Bool { batter.out && !["", "out", "not out"].contains(batter.dismissal) && !batter.dismissal.hasPrefix("retired") }
             func place(_ batter: CricketCard.Batter) -> Int { now.falls.firstIndex { $0.name == batter.player.name } ?? .max }
-            let gone = now.batters.filter { batter in isGone(batter) && before.batters.first { $0.id == batter.id }.map(isGone) != true }
+            func was(_ batter: CricketCard.Batter) -> CricketCard.Batter? { before.batters.first { $0.id == batter.id && isGone($0) } }
+            let gone = now.batters.filter { batter in isGone(batter) && was(batter).map { Dismissal($0.dismissal) != Dismissal(batter.dismissal) } != false }
             // Ball numbers start with the innings.
             let last = old.balls.last?.id ?? .max
             for ball in new.balls where ball.id / 10_000_000 == now.number {
@@ -134,8 +138,10 @@ public struct Moment: Identifiable, Equatable, Sendable {
                 }
             }
             for batter in gone.sorted(by: { place($0) < place($1) }) {
-                moments.append(Moment(match: match, kind: .wicket, title: "Wicket!", detail: "\(batter.player.name) is out for \(batter.runs == 0 ? "a duck" : "\(batter.runs) off \(batter.balls)")", score: "\(batter.dismissal) · \(score)",
-                                      dismissal: Dismissal(batter.dismissal), cheers: theirs, key: "\(match)-\(now.number)-\(batter.id)-out"))
+                var moment = Moment(match: match, kind: .wicket, title: "Wicket!", detail: "\(batter.player.name) is out for \(batter.runs == 0 ? "a duck" : "\(batter.runs) off \(batter.balls)")", score: "\(batter.dismissal) · \(score)",
+                                    dismissal: Dismissal(batter.dismissal), cheers: theirs, key: "\(match)-\(now.number)-\(batter.id)-out")
+                moment.corrects = was(batter) != nil
+                moments.append(moment)
             }
             for bowler in now.bowlers where bowler.wickets >= 5 && (before.bowlers.first { $0.id == bowler.id }?.wickets ?? 0) < 5 {
                 var moment = Moment(match: match, kind: .fiveWickets, title: "Five wickets!", detail: "\(bowler.player.name) has \(bowler.wickets) for \(bowler.runs)", score: score, cheers: theirs, key: "\(match)-\(now.number)-\(bowler.id)-five")

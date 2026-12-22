@@ -119,7 +119,7 @@ import Testing
         #expect(next { _ in } == nil)
         #expect(next { bowl(.six, &$0) } == .six)
         #expect(next { bowl(.dot, &$0) } == nil)
-        #expect(next { bowl(.wicket, &$0); $0.innings[0].batters[4].out = true } == .wicket)
+        #expect(next { bowl(.wicket, &$0); $0.innings[0].batters[4].out = true; $0.innings[0].batters[4].dismissal = "b Silat" } == .wicket)
         #expect(next { bowl(.four, &$0); $0.innings[0].batters[4].runs = 51 } == .fifty)
         #expect(next { $0.innings[0].batters[1].runs = 102 } == .hundred)
         #expect(next { $0.state = .over; $0.summary = "India won by 20 runs" } == .win)
