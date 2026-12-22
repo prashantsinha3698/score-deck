@@ -291,3 +291,11 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - **No borrowed drawings.** Hit wicket has its own. Anything rarer, such as obstructing the field, gets an umpire's raised finger.
 
 **How it was checked.** 222 tests. 84 real wickets were replayed with an unfinished line first: none was announced early and each got its own drawing. The swap was tried on an open card. Every other notch drawing was compared with its event. A penalty can still open as a plain goal if the score arrives before the word "penalty".
+
+# Version 2.4.2 (22 December 2026): a menu bar panel that fits
+
+**Reported:** a live match ended and the panel floated below the menu bar, with empty space above and below.
+
+- **Cause.** The panel's window stayed 776 points tall around 527 points of content, which SwiftUI centres. Since 2.2.0 the package targets macOS 15, and `swift build` then marks the app as made with the macOS 15 SDK. macOS runs such an app the older way, where a `MenuBarExtra` window grows with its content but never shrinks. A small test app behaves the same: marked 15 it stays tall, marked 26 or 27 it shrinks.
+- **Fix.** `WindowFit` lies behind the panel's content and sets the window's height to match, keeping the top edge still. It works with either mark, so it should also cover a real macOS 15 Mac, which was not tried.
+- **How it was checked.** The real panel, in a separate copy with saved scores: a match ending while open, while closed, during its celebration, together with it, just before opening, and 12 quick changes in a row. Before the fix the window stayed tall every time. After it, the height matched every time, with both marks.

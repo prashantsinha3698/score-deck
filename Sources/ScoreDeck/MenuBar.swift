@@ -53,7 +53,31 @@ struct MenuBarPanel: View {
             }
             .buttonStyle(.borderless)
         }
-        .padding(14).frame(width: 360).tint(Theme.accent)
+        .padding(14).frame(width: 360).fixedSize(horizontal: false, vertical: true).tint(Theme.accent).background(WindowFit())
     }
     private func open(_ route: MatchRoute) { store.path = [route]; store.openMain(); dismiss() }
+}
+
+/// Keeps the panel's window as tall as what is in it, with the top edge still.
+/// On macOS 15, and for an app built to run there, the window grows when a match starts but keeps that height when it ends.
+private struct WindowFit: NSViewRepresentable {
+    func makeNSView(context: Context) -> FitView { FitView() }
+    func updateNSView(_ view: FitView, context: Context) {}
+
+    /// It lies behind the content, so it always has the content's size.
+    final class FitView: NSView {
+        override func setFrameSize(_ size: NSSize) { super.setFrameSize(size); fitSoon() }
+        override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); fitSoon() }
+        /// Not during layout, which is when the size changes.
+        private func fitSoon() { DispatchQueue.main.async { [weak self] in self?.fit() } }
+        private func fit() {
+            guard let window, bounds.height > 0 else { return }
+            var frame = window.frame
+            let height = window.frameRect(forContentRect: bounds).height.rounded(.up)
+            guard abs(frame.height - height) >= 1 else { return }
+            frame.origin.y += frame.height - height
+            frame.size.height = height
+            window.setFrame(frame, display: true)
+        }
+    }
 }
