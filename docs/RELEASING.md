@@ -3,7 +3,7 @@
 `scripts/release.sh` makes the files. You check them and upload them. Nothing is sent anywhere by the script.
 
 ## 1. Set the version
-In `scripts/build-app.sh`, change `VERSION` (for example `2.1.0`) and raise `BUILD` by one. In `README.md`, update the version badge at the top and add a row to **What's new**.
+In `scripts/build-app.sh`, change `VERSION` (for example `2.1.0`) and raise `BUILD` by one. In `README.md`, update the version badge at the top, add a row to **What's new** for new features and to **Bug fixes** for anything put right, and move the "latest" badge.
 
 Check these as well, because they are easy to forget:
 
@@ -44,7 +44,7 @@ git push origin main v2.01.0
 ## 5. Publish it on GitHub
 1. On the repository page, open **Releases**, then **Draft a new release**.
 2. Choose the tag `v2.01.0` and use the title `ScoreDeck 2.1.0`.
-3. Say in a few lines what changed. Mention **Open Anyway** for new people.
+3. Say in a few lines what changed, under **New features** and **Bug fixes**. Mention **Open Anyway** for new people.
 4. Drag in the three files from `build/release`.
 5. Choose **Publish release**. The README's download link always leads to the newest one.
 

@@ -15,7 +15,7 @@ The live score in your menu bar, big moments at the notch, and widgets on your d
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-1F7A52?style=for-the-badge&logo=gnu&logoColor=white" alt="Licence: GPL-3.0"></a>
 </p>
 
-[Install](#install) · [Features](#features) · [What's new](#whats-new) · [Data sources](#data-sources) · [Privacy](#privacy) · [Build it](#build-it-yourself) · [Help](#help)
+[Install](#install) · [Features](#features) · [What's new](#whats-new) · [Bug fixes](#bug-fixes) · [Data sources](#data-sources) · [Privacy](#privacy) · [Build it](#build-it-yourself) · [Help](#help)
 
 </div>
 
@@ -242,18 +242,25 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 
 ## What's new
 
-| Version | What changed |
+| Version | New features |
 |---|---|
-| <img src="https://img.shields.io/badge/2.4.1-latest-6A3FC8?style=flat-square" alt="2.4.1, latest"> | A catch no longer plays the bowled animation at the notch. A wicket waits until the feed says how it fell, and is put right if that changes. Hit wicket has its own drawing |
-| <img src="https://img.shields.io/badge/2.4.0-Formula_1_teams-DB2158?style=flat-square" alt="2.4.0"> | **Follow a Formula 1 team:** its own page, its drivers' places at the notch, its news, and its row marked in the standings and widgets. A driver who changed teams is listed with the right one |
-| <img src="https://img.shields.io/badge/2.3.1-pictures-2D6BD0?style=flat-square" alt="2.3.1"> | The racing Formula 1 cars take less work to draw. A new banner and pictures here, and an `.env.example` with every key |
+| <img src="https://img.shields.io/badge/2.4.1-latest-6A3FC8?style=flat-square" alt="2.4.1, latest"> | **Two new notch drawings:** hit wicket, and an umpire's raised finger for rare ways of being out, such as obstructing the field |
+| <img src="https://img.shields.io/badge/2.4.0-Formula_1_teams-DB2158?style=flat-square" alt="2.4.0"> | **Follow a Formula 1 team:** its own page with its drivers, points, calendar and last race. Both drivers' places at the notch, its news, and its row marked in the standings and widgets |
 | <img src="https://img.shields.io/badge/2.3.0-basketball-DB2158?style=flat-square" alt="2.3.0"> | **Basketball:** every NBA team, with live scores, box scores, tables, notch moments and widgets.<br>**Formula 1:** cars race around the real circuit, the last race has a podium, and the standings are a race.<br>**Football:** photos, shirt numbers and managers in line-ups.<br>**Cricket:** the umpire moves |
 | <img src="https://img.shields.io/badge/2.2.0-Sequoia-2D6BD0?style=flat-square" alt="2.2.0"> | Runs on macOS 15 Sequoia as well as macOS 26 |
-| <img src="https://img.shields.io/badge/2.1.4-fix-1F7A52?style=flat-square" alt="2.1.4"> | Widgets keep updating after the app is updated, and follow live matches once a minute instead of every ten. Formula 1 widgets show the top three and the lap |
 | <img src="https://img.shields.io/badge/2.1.3-icon-2D6BD0?style=flat-square" alt="2.1.3"> | A new icon: a scoreboard |
-| <img src="https://img.shields.io/badge/2.1.1-fix-1F7A52?style=flat-square" alt="2.1.1"> | A button that asks macOS for notifications, with a green tick when it is allowed |
-| <img src="https://img.shields.io/badge/2.1.0-feature-DB2158?style=flat-square" alt="2.1.0"> | A step-by-step welcome and a tour of the window |
+| <img src="https://img.shields.io/badge/2.1.1-notifications-2D6BD0?style=flat-square" alt="2.1.1"> | A button that asks macOS for notifications, with a green tick when it is allowed |
+| <img src="https://img.shields.io/badge/2.1.0-welcome-DB2158?style=flat-square" alt="2.1.0"> | A step-by-step welcome and a tour of the window |
 | <img src="https://img.shields.io/badge/2.0.0-first-B86A00?style=flat-square" alt="2.0.0, the first release"> | Open source, with news and transfer stories |
+
+## Bug fixes
+
+| Version | What was wrong, and what happens now |
+|---|---|
+| <img src="https://img.shields.io/badge/2.4.1-fix-1F7A52?style=flat-square" alt="2.4.1"> | **A catch could play the bowled animation at the notch.** A wicket now waits until the feed says how it fell, and is put right if that changes |
+| <img src="https://img.shields.io/badge/2.4.0-fix-1F7A52?style=flat-square" alt="2.4.0"> | **A driver who changed Formula 1 teams during the season could be listed with the wrong one.** The last race now decides |
+| <img src="https://img.shields.io/badge/2.3.1-fix-1F7A52?style=flat-square" alt="2.3.1"> | The racing Formula 1 cars take less work to draw |
+| <img src="https://img.shields.io/badge/2.1.4-fix-1F7A52?style=flat-square" alt="2.1.4"> | Widgets keep updating after the app is updated, and follow live matches once a minute instead of every ten. Formula 1 widgets show the top three and the lap |
 
 The reasons behind each one are in [docs/DESIGN.md](docs/DESIGN.md).
 
