@@ -4,7 +4,7 @@ import SwiftUI
 import WidgetKit
 
 struct ScoresView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.boardSize) private var family
     let entry: ScoresEntry
     var body: some View {
         if entry.board.isEmpty { EmptyBoard(isOpenNeeded: !entry.board.hasNoFollows) } else {

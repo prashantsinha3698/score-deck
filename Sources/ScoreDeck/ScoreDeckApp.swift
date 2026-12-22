@@ -188,6 +188,7 @@ private struct Officials: View {
             await draw("record-cups-\(look).png", width: 900, height: 260, HStack(spacing: 20) { ForEach([Honours.Cup.globe, .twist, .tall, .eared, .bowl, .urn, .plate, .ball, .wheel], id: \.self) { CupMark($0, height: 96) } }.padding().background(Theme.card))
             NSApp.appearance = nil
         }
+        await draw("desktop.png", height: 480, DesktopSettings())
         await draw("following.png", height: 480, FollowingSettings())
         for (name, sport, open) in [("closed", Sport.cricket, nil), ("nations", .cricket, "nations"), ("bbl", .cricket, "cricket/bbl"), ("football", .football, nil), ("pl", .football, "football/PL"), ("nba", .basketball, "basketball/nba"), ("f1", .formula1, nil)] as [(String, Sport, String?)] {
             await draw("picker-\(name).png", width: 560, height: 620, FollowPicker(chosen: .constant(store.follows), sport: sport, open: open))

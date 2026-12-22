@@ -9,6 +9,7 @@ struct SettingsView: View {
             Tab("General", systemImage: "gearshape") { GeneralSettings() }
             Tab("Following", systemImage: "star") { FollowingSettings() }
             Tab("Notch", systemImage: "macbook") { NotchSettings() }
+            Tab("Desktop", systemImage: "menubar.dock.rectangle") { DesktopSettings() }
             Tab("Reminders", systemImage: "bell") { ReminderSettings() }
             Tab("Keys", systemImage: "key") { KeySettings() }
             Tab("Sources", systemImage: "antenna.radiowaves.left.and.right") { SourceSettings() }

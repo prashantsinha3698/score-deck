@@ -25,7 +25,7 @@ The live score in your menu bar, big moments at the notch, and widgets on your d
 <tr>
 <td width="33%" valign="top"><img src="docs/images/icons/menubar.svg" width="44" alt=""><br><br><b>Menu bar</b><br>The live score is always in sight. Click it for every match that is on and what comes next.</td>
 <td width="33%" valign="top"><img src="docs/images/icons/notch.svg" width="44" alt=""><br><br><b>Notch moments</b><br>Wickets, goals, lead changes and race starts open from the notch, each with its own animation.</td>
-<td width="33%" valign="top"><img src="docs/images/icons/widgets.svg" width="44" alt=""><br><br><b>Desktop widgets</b><br>Four widgets in five styles, from a wooden scoreboard to clear glass. Each copy has its own team and look.</td>
+<td width="33%" valign="top"><img src="docs/images/icons/widgets.svg" width="44" alt=""><br><br><b>Desktop widgets</b><br>Four widgets in five styles, from a wooden scoreboard to a flip board, and a card your wallpaper shows through.</td>
 </tr>
 <tr>
 <td valign="top"><img src="docs/images/icons/reminders.svg" width="44" alt=""><br><br><b>Reminders</b><br>Know before the start, count down the last 10 seconds, or add matches to your calendar.</td>
@@ -210,7 +210,7 @@ Open ScoreDeck once. Then Control-click the desktop, choose **Edit Widgets**, an
 
 | Setting | Choices |
 |---|---|
-| Style | **Default**, **Classic** (a green wooden scoreboard with number plates), **Retro** (cream paper by day, dark walnut by night, with flip numbers), **Minimal** (words and numbers only), **Transparent** (your wallpaper shows through, with a slider for how much; macOS makes it solid while you edit widgets) |
+| Style | **Default**, **Classic** (a green wooden scoreboard with number plates), **Retro** (cream paper by day, dark walnut by night, with flip numbers), **Minimal** (words and numbers only), **Transparent** (a thin tint with a slider; macOS can put its own solid layer behind any widget, so for one that is really see-through use the card below) |
 | Theme | Match my Mac, day or night |
 
 If macOS shows your widgets clear or tinted, it removes their colours, so the styles differ only in lettering and number plates. The Scores widget has these too:
@@ -222,6 +222,12 @@ If macOS shows your widgets clear or tinted, it removes their colours, so the st
 | When nothing is live | Next match, latest result, or a table |
 
 During play, ScoreDeck asks macOS to redraw the widgets at once for a goal or a wicket, and about once a minute otherwise. macOS has the last word, so every score shows its age. **Keep ScoreDeck running**, because widgets read its saved scores and never use the internet.
+
+#### A card your wallpaper shows through
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop-card-dark.png"><img src="docs/images/desktop-card-light.png" alt="Three things the see-through desktop card can show: a countdown, a team or the ICC rankings"></picture></p>
+
+macOS can put a solid layer behind any widget, so ScoreDeck can also draw one card itself. Turn it on in **Settings > Desktop**. Choose what it shows, its size, day or night, and how much of your wallpaper comes through, from 0 to 100%. Drag it anywhere, or Control-click it to change its look or hide it. It is not in the widget gallery, and it is there only while ScoreDeck is running.
 
 ### <img src="docs/images/icons/reminders.svg" width="26" alt=""> Reminders and calendar
 
@@ -442,6 +448,7 @@ The test data in `Tests/ScoreDeckCoreTests/Fixtures` has the shape of each servi
 | `Sources/ScoreDeckCore` | Models, services, refresh rules. Everything that is tested |
 | `Sources/ScoreDeckUI` | Colours, the umpire and the badges, shared by the app and widgets |
 | `Sources/ScoreDeck` | The app |
+| `Sources/ScoreDeckBoards` | What the widgets and the desktop card draw |
 | `Sources/ScoreDeckWidget` | The widgets |
 | `data` | The list of winners |
 | `docs/DESIGN.md` | Why things are the way they are, version by version |

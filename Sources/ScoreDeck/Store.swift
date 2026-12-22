@@ -55,6 +55,9 @@ final class Store {
     var showsNotch = UserDefaults.standard.object(forKey: "showsNotch") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showsNotch, forKey: "showsNotch") }
     }
+    /// The see-through card on the desktop.
+    var card = CardChoice.saved { didSet { card.save(); desktopCard.update() } }
+    @ObservationIgnored private(set) lazy var desktopCard = DesktopCard(self)
     /// What someone chose not to see at the notch, so anything added later starts switched on.
     var notchHidden = Set((UserDefaults.standard.stringArray(forKey: "notchHidden") ?? []).compactMap(NotchChoice.init)) {
         didSet { UserDefaults.standard.set(notchHidden.map(\.rawValue).sorted(), forKey: "notchHidden") }

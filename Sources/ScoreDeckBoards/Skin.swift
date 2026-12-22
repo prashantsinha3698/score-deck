@@ -1,35 +1,27 @@
-import AppIntents
 import ScoreDeckCore
 import ScoreDeckUI
 import SwiftUI
 import WidgetKit
 
-enum WidgetStyle: String, AppEnum, CaseIterable {
-    case standard, classic, retro, minimal, transparent
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Style"
-    static let caseDisplayRepresentations: [WidgetStyle: DisplayRepresentation] = [.standard: "Default", .classic: "Classic", .retro: "Retro", .minimal: "Minimal", .transparent: "Transparent"]
-}
-
-enum WidgetTheme: String, AppEnum, CaseIterable {
-    case auto, day, night
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Theme"
-    static let caseDisplayRepresentations: [WidgetTheme: DisplayRepresentation] = [.auto: "Match my Mac", .day: "Day", .night: "Night"]
-}
+package enum BoardStyle: String, CaseIterable { case standard, classic, retro, minimal, transparent }
+package enum BoardTheme: String, Codable, CaseIterable { case auto, day, night }
 
 /// How one copy of a widget looks. Every colour is one of the app's own, or a darker or paler step of it.
 ///
 /// Classic is the painted board at a cricket ground, with numbers hung on it. Retro is a station board with flaps that turn:
 /// dark flaps on cream paper by day, and cream flaps on walnut by night.
 /// Minimal is type alone. Transparent lets the desktop through.
-struct Skin: Equatable {
-    var style = WidgetStyle.standard
-    var theme = WidgetTheme.auto
+package struct Skin: Equatable {
+    package var style = BoardStyle.standard
+    package var theme = BoardTheme.auto
     /// How much of the desktop Transparent lets through, from 0 to 1.
-    var clear = 0.6
+    package var clear = 0.6
     /// macOS is drawing the widget in one colour, over its own glass, so ours would only get in the way.
     var isPlain = false
     /// The widget is drawn as a picture, which cannot run a clock.
     var isPicture = false
+
+    package init(style: BoardStyle = .standard, theme: BoardTheme = .auto, clear: Double = 0.6) { self.style = style; self.theme = theme; self.clear = clear }
 
     fileprivate func tone(_ day: String, _ night: String) -> Color {
         switch theme { case .auto: Color(day: day, night: night); case .day: Color(hex: day); case .night: Color(hex: night) }
@@ -111,12 +103,47 @@ private struct Stripes: View {
 
 extension EnvironmentValues { @Entry var skin = Skin() }
 
-extension View {
-    /// Puts a widget on its board.
-    func skinned(_ entry: ScoresEntry) -> some View {
-        let skin = Skin(style: entry.style, theme: entry.theme, clear: entry.clear)
-        return modifier(Skinned(look: skin)).containerBackground(for: .widget) { skin.base }
+/// How much room a board has. Widgets take it from macOS, and the desktop card from its settings.
+extension EnvironmentValues { @Entry var boardSize = WidgetFamily.systemMedium }
+
+/// Which board to draw.
+package enum BoardKind: String, Codable, CaseIterable { case scores, team, countdown, rankings }
+
+struct BoardView: View {
+    let kind: BoardKind
+    let entry: ScoresEntry
+    var body: some View {
+        switch kind { case .scores: ScoresView(entry: entry); case .team: TeamView(entry: entry); case .countdown: CountdownView(entry: entry); case .rankings: RankingsBoard(entry: entry) }
     }
+}
+
+/// A board as one of macOS's widgets.
+package struct WidgetBoardView: View {
+    @Environment(\.widgetFamily) private var family
+    let kind: BoardKind
+    let entry: ScoresEntry
+    package init(_ kind: BoardKind, entry: ScoresEntry) { self.kind = kind; self.entry = entry }
+    package var body: some View {
+        BoardView(kind: kind, entry: entry).environment(\.boardSize, family).modifier(Skinned(look: entry.look)).containerBackground(for: .widget) { entry.look.base }
+    }
+}
+
+/// A board in ScoreDeck's own window. Nothing lies behind it but the desktop, so its background is exactly as thin as asked.
+package struct CardBoardView: View {
+    let kind: BoardKind
+    let entry: ScoresEntry
+    let size: WidgetFamily
+    package init(_ kind: BoardKind, entry: ScoresEntry, size: WidgetFamily) { self.kind = kind; self.entry = entry; self.size = size }
+    package var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous), room = size.room
+        BoardView(kind: kind, entry: entry).environment(\.boardSize, size).padding(18).frame(width: room.width, height: room.height).modifier(Dressed(look: entry.look))
+            .background { entry.look.ground }.clipShape(shape).containerShape(shape)
+    }
+}
+
+extension WidgetFamily {
+    /// The sizes macOS gives widgets on a desktop.
+    package var room: CGSize { switch self { case .systemSmall: CGSize(width: 164, height: 164); case .systemLarge: CGSize(width: 344, height: 344); default: CGSize(width: 344, height: 164) } }
 }
 
 struct Skinned: ViewModifier {
