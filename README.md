@@ -129,7 +129,7 @@ Every team's page has an **Honours** tab with a drawn trophy for each major comp
 
 | Team | A star for each |
 |---|---|
-| Cricket country | ODI World Cup (gold) and T20 World Cup (a pink four-pointed star) |
+| Cricket country | ODI World Cup (deep gold) and T20 World Cup (smaller, in champagne gold) |
 | Cricket franchise | Its league, such as the IPL |
 | Football country | FIFA World Cup. Clubs have no stars |
 | NBA team | NBA championship |

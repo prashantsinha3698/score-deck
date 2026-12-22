@@ -33,6 +33,8 @@ package struct TitleStars: View {
     private var words: String { stars.map { $0.years.count > 8 ? "\($0.years.count) times: \($0.title)" : "\($0.title) \($0.years.joined(separator: ", "))" }.joined(separator: ". ") + "." }
 }
 
+/// A star cut like metal, each point with a bright side and a shaded one.
+/// The deep gold one is the greatest prize. The smaller champagne one is a T20 World Cup.
 package struct StarMark: View {
     let star: Honours.Star
     let size: CGFloat
@@ -40,30 +42,38 @@ package struct StarMark: View {
     package var body: some View {
         Group {
             switch star {
-            case .gold: StarShape(points: 5, waist: 0.46).fill(LinearGradient(colors: [Theme.marigold, Theme.sun], startPoint: .top, endPoint: .bottom)).overlay { StarShape(points: 5, waist: 0.46).stroke(Theme.sun, style: .init(lineWidth: size * 0.06, lineJoin: .round)) }
-            // Longer points, so that it is as heavy to the eye as the five-pointed one.
-            case .spark: StarShape(points: 4, waist: 0.36).fill(LinearGradient(colors: [Theme.pink, Theme.ball], startPoint: .top, endPoint: .bottom)).scaleEffect(1.12)
-            case .outline: StarShape(points: 5, waist: 0.46).stroke(Theme.sun, style: .init(lineWidth: max(1, size * 0.11), lineJoin: .round)).padding(size * 0.05)
+            case .gold: cut(Theme.goldLight, Theme.goldShade)
+            case .champagne: cut(Theme.champagneLight, Theme.champagneShade)
+            case .outline: StarShape().stroke(Theme.sun, style: .init(lineWidth: max(1, size * 0.11), lineJoin: .round)).padding(size * 0.05)
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: size * Self.scale(star), height: size * Self.scale(star))
     }
-    static func colour(_ star: Honours.Star) -> Color { star == .spark ? Theme.ball : Theme.sun }
+    private func cut(_ light: Color, _ shade: Color) -> some View { StarShape().fill(light).overlay { StarShade().fill(shade) } }
+    private static func scale(_ star: Honours.Star) -> CGFloat { star == .champagne ? 0.84 : 1 }
+    static func colour(_ star: Honours.Star) -> Color { star == .champagne ? Theme.champagne : Theme.sun }
 }
 
 private struct StarShape: Shape {
-    let points: Int
-    let waist: Double
-    func path(in box: CGRect) -> Path {
-        let middle = CGPoint(x: box.midX, y: box.midY + (points == 5 ? box.height * 0.04 : 0)), radius = min(box.width, box.height) / 2
-        var path = Path()
-        for step in 0..<points * 2 {
-            let angle = Double(step) * .pi / Double(points) - .pi / 2, length = radius * (step.isMultiple(of: 2) ? 1 : waist)
-            let point = CGPoint(x: middle.x + cos(angle) * length, y: middle.y + sin(angle) * length)
-            if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
+    func path(in box: CGRect) -> Path { Path { $0.addLines(Self.corners(box)); $0.closeSubpath() } }
+    /// Ten corners from the top, clockwise: a point, then a dip.
+    static func corners(_ box: CGRect) -> [CGPoint] {
+        let middle = middle(box), radius = min(box.width, box.height) / 2
+        return (0..<10).map { step in
+            let angle = Double(step) * .pi / 5 - .pi / 2, length = radius * (step.isMultiple(of: 2) ? 1 : 0.46)
+            return CGPoint(x: middle.x + cos(angle) * length, y: middle.y + sin(angle) * length)
         }
-        path.closeSubpath()
-        return path
+    }
+    static func middle(_ box: CGRect) -> CGPoint { CGPoint(x: box.midX, y: box.midY + box.height * 0.04) }
+}
+
+/// The side of each point that is turned from the light.
+private struct StarShade: Shape {
+    func path(in box: CGRect) -> Path {
+        let corners = StarShape.corners(box)
+        return Path { path in
+            for point in stride(from: 0, to: 10, by: 2) { path.addLines([StarShape.middle(box), corners[point], corners[point + 1]]); path.closeSubpath() }
+        }
     }
 }
 

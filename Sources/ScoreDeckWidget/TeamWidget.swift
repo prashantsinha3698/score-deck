@@ -46,6 +46,15 @@ struct TeamView: View {
     }
 }
 
+/// The Classic board is dark green all day, so its stars always take their brighter night colours.
+private struct WidgetStars: View {
+    @Environment(\.skin) private var skin
+    @Environment(\.colorScheme) private var scheme
+    let facts: TeamFacts
+    let size: CGFloat
+    var body: some View { TitleStars(facts.stars, size: size).environment(\.colorScheme, skin.style == .classic && !skin.isPlain ? .dark : scheme).widgetAccentable() }
+}
+
 struct SmallTeam: View {
     @Environment(\.skin) private var skin
     let entry: ScoresEntry
@@ -56,7 +65,7 @@ struct SmallTeam: View {
                 TeamPicture(name: facts.entry.name, short: facts.entry.short, entry: entry, size: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(facts.entry.name).font(.callout.weight(.bold)).lineLimit(facts.stars.isEmpty ? 2 : 1).minimumScaleFactor(0.75)
-                    TitleStars(facts.stars, size: 8).widgetAccentable()
+                    WidgetStars(facts: facts, size: 9)
                 }
             }
             Spacer(minLength: 0)
@@ -95,7 +104,7 @@ struct MediumTeam: View {
             VStack(alignment: .leading, spacing: 5) {
                 TeamPicture(name: facts.entry.name, short: facts.entry.short, entry: entry, size: 42)
                 Text(facts.entry.name).font(skin.style == .minimal ? .title2.weight(.light) : .headline).lineLimit(2).minimumScaleFactor(0.75)
-                TitleStars(facts.stars, size: 10).widgetAccentable()
+                WidgetStars(facts: facts, size: 11)
                 Spacer(minLength: 0)
                 Form(results: facts.form)
             }

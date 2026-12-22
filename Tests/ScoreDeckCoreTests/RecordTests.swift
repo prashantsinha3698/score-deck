@@ -35,7 +35,7 @@ private func entry(_ id: String) throws -> CatalogueEntry { try #require(Catalog
     }
     @Test func starsAreForTheGreatestPrizeOnly() throws {
         func stars(_ id: String) throws -> [String] { try list.stars(of: #require(Catalogue.entry(id))).map { "\($0.star) \($0.years.count)" } }
-        #expect(try stars("cricket/india") == ["gold 2", "spark 3"])
+        #expect(try stars("cricket/india") == ["gold 2", "champagne 3"])
         #expect(try stars("cricket/new-zealand").isEmpty)
         #expect(try stars("cricket/ipl/royal-challengers-bengaluru") == ["gold 2"])
         #expect(try stars("football/nation/argentina") == ["gold 3"] && stars("football/nation/portugal").isEmpty)
@@ -44,7 +44,7 @@ private func entry(_ id: String) throws -> CatalogueEntry { try #require(Catalog
         #expect(try stars("basketball/nba/boston-celtics") == ["gold 18"] && stars("f1/mclaren") == ["gold 10"])
         #expect(list.stars(driver: "Lewis Hamilton").first?.years.count == 7 && list.stars(driver: "Max Verstappen").first?.star == .outline && list.stars(driver: "Nobody").isEmpty)
         // A country's cricketers do not take its footballers' titles.
-        #expect(try stars("cricket/england") == ["gold 1", "spark 2"] && stars("football/nation/england") == ["gold 1"])
+        #expect(try stars("cricket/england") == ["gold 1", "champagne 2"] && stars("football/nation/england") == ["gold 1"])
     }
     @Test func aBrokenListNeverReplacesTheBuiltInOne() {
         #expect(Honours.newest(nil).count == list.count && Honours.newest("").count == list.count && Honours.newest("404: Not Found").count == list.count)

@@ -22,8 +22,8 @@ public struct Honours: Sendable {
         /// Rain ended the 2002 Champions Trophy, and both finalists hold it.
         public var isShared = false
     }
-    /// Two kinds, told apart by shape as well as colour: a solid five-pointed star, a four-pointed one, and an outline for a driver.
-    public enum Star: Sendable { case gold, spark, outline }
+    /// Three kinds, told apart by size as well as colour: deep gold, a smaller champagne one, and an outline for a driver.
+    public enum Star: Sendable { case gold, champagne, outline }
     public struct Stars: Identifiable, Hashable, Sendable {
         public var star: Star
         /// "ODI World Cup"
@@ -60,7 +60,7 @@ public struct Honours: Sendable {
     /// The stars beside a team's name, for its sport's greatest prize only.
     public func stars(of entry: CatalogueEntry) -> [Stars] {
         let wanted: [(String, Star)] = switch entry.sport {
-        case .cricket: entry.isNation ? [("cricket/odi-world-cup", .gold), ("cricket/t20-world-cup", .spark)] : entry.league.map { [($0, .gold)] } ?? []
+        case .cricket: entry.isNation ? [("cricket/odi-world-cup", .gold), ("cricket/t20-world-cup", .champagne)] : entry.league.map { [($0, .gold)] } ?? []
         case .football: entry.isFootballNation ? [("football/world-cup", .gold)] : []
         case .basketball: [("basketball/nba", .gold)]
         case .formula1: [("f1/constructors", .gold)]

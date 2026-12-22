@@ -216,7 +216,7 @@ import Testing
         let facts = try #require(TeamFacts(d, id: nil, now: now))
         #expect(facts.entry.id == "cricket/india")
         #expect(facts.form == [.win])
-        #expect(facts.stars.map(\.star) == [.gold, .spark])
+        #expect(facts.stars.map(\.star) == [.gold, .champagne])
         #expect(facts.places == [.init(name: "T20", place: 2)])
         #expect(facts.tournament?.name == "Asia Cup")
         #expect(facts.next.first?.id == "next")
