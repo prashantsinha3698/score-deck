@@ -57,9 +57,14 @@ public struct WidgetTable: Sendable {
     init?(_ data: AppData) {
         for entry in data.following.map(\.entry) {
             let league = entry.kind == .league ? entry : entry.league.flatMap(Catalogue.entry)
+            if entry.sport == .formula1, entry.kind == .team, let standings = data.f1Season?.value.constructors, !standings.rows.isEmpty {
+                title = "\(standings.season) teams"
+                rows = standings.rows.map { Row(position: $0.position, name: $0.name, short: $0.name, points: $0.points, isMine: data.isMine(racing: $0.name), picture: .driver(team: $0.name)) }
+                return
+            }
             if entry.sport == .formula1, let standings = data.f1Season?.value.drivers, !standings.rows.isEmpty {
                 title = "\(standings.season) drivers"
-                rows = standings.rows.map { Row(position: $0.position, name: $0.name, short: $0.name.split(separator: " ").last.map(String.init) ?? $0.name, points: $0.points, isMine: false, picture: .driver(team: $0.detail)) }
+                rows = standings.rows.map { Row(position: $0.position, name: $0.name, short: $0.name.split(separator: " ").last.map(String.init) ?? $0.name, points: $0.points, isMine: data.isMine(racing: $0.detail), picture: .driver(team: $0.detail)) }
                 return
             }
             if let league, let table = data.gameTables?[league.id]?.value, !table.isEmpty {

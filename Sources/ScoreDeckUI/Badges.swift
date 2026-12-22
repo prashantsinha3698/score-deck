@@ -19,6 +19,7 @@ package enum Badge: Hashable, Sendable {
     /// League logos are made for white paper, apart from the PSL's. So are the Jazz's and the 76ers'.
     package init(_ entry: CatalogueEntry) {
         switch entry.kind {
+        case .team where entry.sport == .formula1: self = F1Team(entry)?.badge ?? .none
         case .team: self = entry.sport == .cricket ? Badge(cricketer: entry.name) : ["UTA", "PHI"].contains(entry.short) && entry.sport == .basketball ? entry.crest.map { .tile($0, colour: "FFFFFF") } ?? .none : entry.crest.map(Badge.init(club:)) ?? .none
         case .league: self = entry.crest.map { .tile($0, colour: entry.short == "PSL" ? "14382A" : "FFFFFF") } ?? .none
         case .sport: self = .none
@@ -79,27 +80,8 @@ package enum Flags {
     }
 }
 
-package enum F1Team: String, CaseIterable {
-    case mclaren, mercedes, redbullracing, ferrari, williams, alpine, astonmartin, haasf1team, audi, cadillac, racingbulls
-    package init?(_ name: String) {
-        let text = name.lowercased()
-        let match: F1Team? = if text.contains("racing bulls") || text.hasPrefix("rb ") || text == "rb" { .racingbulls }
-            else if text.contains("red bull") { .redbullracing }
-            else if text.contains("haas") { .haasf1team }
-            else if text.contains("aston") { .astonmartin }
-            else { Self.allCases.first { text.contains($0.rawValue) } }
-        guard let match else { return nil }
-        self = match
-    }
-    package var colour: String {
-        switch self {
-        case .mclaren: "F47600"; case .mercedes: "00A894"; case .redbullracing: "2B4C9B"; case .ferrari: "D40E1F"; case .williams: "1868DB"; case .alpine: "0090D0"
-        case .astonmartin: "1E7A68"; case .haasf1team: "6E7376"; case .audi: "D9202A"; case .cadillac: "4A4A4D"; case .racingbulls: "4C74D9"
-        }
-    }
-    package var badge: Badge {
-        URL(string: "https://media.formula1.com/image/upload/c_lfill,w_128/q_auto/v1740000001/common/f1/2026/\(rawValue)/2026\(rawValue)logowhite.webp").map { .tile($0, colour: colour) } ?? .none
-    }
+extension F1Team {
+    package var badge: Badge { picture.map { .tile($0, colour: colour) } ?? .none }
 }
 
 extension Badge {

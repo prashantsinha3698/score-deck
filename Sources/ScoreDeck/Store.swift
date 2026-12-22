@@ -661,7 +661,7 @@ final class Store {
             let card = try await ESPNProvider(http: http).formulaOne(session)
             data.f1Live = Cached(card, at: .now)
             let length = data.f1Laps?.value[session.meetingName]
-            let news = f1Watch.read(card, at: .now, driver: favouriteDriver.isEmpty ? nil : favouriteDriver, laps: length)
+            let news = f1Watch.read(card, at: .now, drivers: data.driversAtNotch(favourite: favouriteDriver, .now), laps: length)
             if f1AtNotch { showAtNotch(news) }
         case .news(let feed):
             let stories = try await NewsProvider(http: http).stories(feed)
@@ -722,7 +722,7 @@ final class Store {
 
     /// "20261218" as "2026-12-18"
     private static func dashed(_ day: String) -> String { "\(day.prefix(4))-\(day.dropFirst(4).prefix(2))-\(day.suffix(2))" }
-    private var f1AtNotch: Bool { follows.contains { $0.id == Catalogue.formula1.id && $0.notch } }
+    private var f1AtNotch: Bool { data.following.contains { $0.entry.sport == .formula1 && $0.follow.notch } }
     /// Keeps a season's last table when the source has taken it away.
     private func keep(_ rows: [CricketRow], for league: String, _ season: CricketSeries, isFromESPN: Bool) {
         if rows.isEmpty, let old = data.cricketTables[league]?.value, old.season == season.id { data.cricketTables[league] = Cached(old, at: .now); return }

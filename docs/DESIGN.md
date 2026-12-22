@@ -266,3 +266,17 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - **The umpire** signals four and then six when a page opens, and again when the pointer is over them. Each signal has its own movement.
 
 **2.3.1, tidying up.** The README, its pictures and the `.env.example` had fallen behind 2.3: the banner named three sports, and nothing showed the line-ups. The circuit is now drawn 40 times a second, not as often as the screen can, which looks the same and takes less work.
+
+# Version 2.4 (22 December 2026): Formula 1 teams
+
+**Asked for:** following one Formula 1 team. Until now it was all of Formula 1, with a favourite driver for the notch.
+
+- **A team is a follow like any other.** It has its own switches for Overview, the notch and reminders, and sits under Formula 1 in the sidebar. It brings every session, because a team races in all of them. Following Formula 1 as well shows nothing twice.
+- **Who drives for it.** The people in this year's last race, so a stand-in counts and someone who only drove in practice does not. Before a year's first race it is whoever was in the latest session.
+- **One name for a team.** Jolpica says "RB F1 Team", OpenF1 "Racing Bulls". `F1Team` reads all of them. It also puts right a driver who raced for two teams in a year: the standings can list the wrong one last, and the last race knows.
+- **At the notch,** both drivers' places are news, with the favourite driver's. When none of them reaches the podium, the result card says where they finished instead of who was second and third. Confetti is for a win.
+- **The page** opens with the team's car driving in. A click sends it round again. With Reduce Motion on, it is parked.
+- **News** is matched by the team's name and its drivers' surnames in the headline. Both publishers have one list for all of Formula 1.
+- **Widgets:** a team's table is the constructors' championship. When all of Formula 1 comes first in your order, it is the drivers' with your team's marked.
+
+**How it was checked.** 219 tests. Pages for four of the teams were drawn with real 2026 results, by day and night, wide and narrow. There is no race until March, so the places of two drivers at the notch have only been tried with made-up races.

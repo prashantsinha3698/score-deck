@@ -177,6 +177,7 @@ private struct Streamers: View {
 
 /// The championship as a race: every car drives as far as its points have taken it.
 struct TitleRace: View {
+    @Environment(Store.self) private var store
     let rows: [F1Standing]
     let isTeams: Bool
     @State private var away = false
@@ -187,9 +188,9 @@ struct TitleRace: View {
             Card {
                 VStack(spacing: 9) {
                     ForEach(Array(rows.prefix(isTeams ? 11 : 10).enumerated()), id: \.element.id) { index, row in
-                        let colour = Color(hex: F1Team(isTeams ? row.name : row.detail)?.colour ?? "888888")
+                        let team = isTeams ? row.name : row.detail, colour = Color(hex: F1Team(team)?.colour ?? "888888"), isMine = store.data.isMine(racing: team)
                         HStack(spacing: 10) {
-                            Text(isTeams ? row.name : row.name.split(separator: " ").last.map(String.init) ?? row.name).lineLimit(1).frame(width: 104, alignment: .trailing)
+                            Text(isTeams ? row.name : row.name.split(separator: " ").last.map(String.init) ?? row.name).fontWeight(isMine ? .bold : nil).lineLimit(1).frame(width: 104, alignment: .trailing)
                             GeometryReader { space in
                                 let length = max(0, space.size.width - 40) * (Double(row.points) ?? 0) / most * (away || still ? 1 : 0)
                                 ZStack(alignment: .leading) {
@@ -203,6 +204,7 @@ struct TitleRace: View {
                             .frame(height: 20)
                             Text(row.points).fontWeight(.semibold).monospacedDigit().frame(width: 38, alignment: .trailing)
                         }
+                        .background { if isMine { RoundedRectangle(cornerRadius: 8).fill(colour.opacity(0.2)).padding(.horizontal, -8).padding(.vertical, -3) } }
                         .accessibilityElement(children: .ignore).accessibilityLabel("\(row.name), \(row.points) points")
                     }
                 }

@@ -65,8 +65,8 @@ public struct NewsFeed: Hashable, Sendable {
                     if let id = entry.espn { add(.espn, .basketball, "\(league)/news?limit=30&team=\(id)", owner: entry.id) }
                 } else { add(.espn, .basketball, "\(league)/news?limit=30", owner: league) }
             case .formula1:
-                add(.guardian, .formula1, "sport/formulaone", owner: entry.id)
-                add(.espn, .formula1, "racing/f1/news?limit=30", owner: entry.id)
+                add(.guardian, .formula1, "sport/formulaone", owner: Catalogue.formula1.id)
+                add(.espn, .formula1, "racing/f1/news?limit=30", owner: Catalogue.formula1.id)
             }
         }
         if follows.contains(where: { $0.sport == .football }) {
@@ -269,6 +269,15 @@ extension AppData {
                 if story.kind.rawValue > known.kind.rawValue { known.kind = story.kind }
                 found[key] = known
             } else { found[key] = story }
+        }
+        // Who drives for whom changes, so this is worked out when reading.
+        let racing = racingWords(now)
+        if !racing.isEmpty {
+            for (key, story) in found where story.sport == .formula1 {
+                let headline = story.title.replacing(/['’]s\b/, with: "") // "Ferrari’s" is Ferrari
+                let title = " \(Catalogue.plain(headline)) "
+                found[key]!.about += racing.filter { $0.words.contains(where: title.contains) }.map(\.id)
+            }
         }
         return found.values.sorted { ($0.published, $0.title) > ($1.published, $1.title) }
     }

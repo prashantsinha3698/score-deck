@@ -40,6 +40,7 @@ public struct CatalogueEntry: Identifiable, Hashable, Sendable {
     /// A club's or league's badge. Nil for most national teams, which have a flag, and for the few with no picture anywhere.
     public var crest: URL? {
         if kind == .league { return Catalogue.picture(league: id) }
+        if sport == .formula1 { return F1Team(self)?.picture }
         if let badge { return URL(string: "https://r2.thesportsdb.com/images/media/team/badge/\(badge).png/small") }
         return sport == .cricket ? Catalogue.picture(cricketer: name) : footballData.flatMap { URL(string: "https://crests.football-data.org/\($0).png") }
     }
@@ -57,7 +58,7 @@ public struct CatalogueEntry: Identifiable, Hashable, Sendable {
 }
 
 public enum Catalogue {
-    public static let all: [CatalogueEntry] = cricketTeams + cricketLeagues + franchises + footballLeagues + footballClubs + [nba] + nbaTeams + [formula1]
+    public static let all: [CatalogueEntry] = cricketTeams + cricketLeagues + franchises + footballLeagues + footballClubs + [nba] + nbaTeams + [formula1] + racingTeams
     private static let byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
     public static func entry(_ id: String) -> CatalogueEntry? { byID[id] }
 

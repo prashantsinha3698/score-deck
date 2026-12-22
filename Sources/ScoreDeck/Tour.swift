@@ -8,7 +8,7 @@ enum TourStop: CaseIterable {
     /// The first thing followed, as it is listed in the sidebar.
     @MainActor static func team(_ store: Store) -> Place? {
         guard let entry = store.data.following.first?.entry else { return nil }
-        return entry.sport == .formula1 ? .screen(.formula1) : .entry(entry.id)
+        return entry.kind == .sport ? .screen(.formula1) : .entry(entry.id)
     }
     @MainActor static func all(_ store: Store) -> [TourStop] { allCases.filter { $0 != .team || team(store) != nil } }
 
@@ -16,6 +16,7 @@ enum TourStop: CaseIterable {
         switch self {
         case .overview: ("Start here", "Overview shows what is on now, what is next and the latest results, for everything you follow. Click a match to open it.")
         case .team where TourStop.team(store) == .screen(.formula1): ("Formula 1", "The race weekend, both championships and the calendar each have a tab.")
+        case .team where TourStop.team(store)?.entry?.sport == .formula1: ("Every team has a page", "Its drivers, the calendar, the last race, the championship and news. Options, at the top right, chooses where the team may appear.")
         case .team: ("Every team has a page", "Fixtures, results, its table and news each have a tab. Options, at the top right, chooses where the team may appear.")
         case .refresh: ("Scores update by themselves", "Use this only when you cannot wait. The menu bar, notch and widgets stay up to date after you close this window.")
         case .settings: ("Change anything here", "Teams and their order, keys, the notch, reminders and sources. The tour is also here, and in the Help menu.")

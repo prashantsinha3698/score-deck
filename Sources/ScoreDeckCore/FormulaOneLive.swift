@@ -57,7 +57,7 @@ public struct F1Watch: Sendable {
     /// A change counts once it has lasted this long, so a pit stop does not set off a string of cards.
     static let hold: TimeInterval = 10
     private var last: (card: F1Card, at: Date)?
-    private var leader = Held<String>(), place = Held<Int>()
+    private var leader = Held<String>(), places: [String: Held<Int>] = [:]
     public init() {}
 
     /// A value that changes only when the new one has lasted.
@@ -76,13 +76,15 @@ public struct F1Watch: Sendable {
     }
 
     /// - Parameters:
-    ///   - driver: the surname of the driver to follow, if any.
+    ///   - drivers: the surnames of the drivers to follow.
     ///   - laps: the length of the race, if known.
-    public mutating func read(_ card: F1Card, at now: Date, driver: String? = nil, laps: Int? = nil) -> [Moment] {
+    public mutating func read(_ card: F1Card, at now: Date, drivers: [String] = [], laps: Int? = nil) -> [Moment] {
         let before = last; last = (card, now)
-        let names = card.order.map(Self.surname), spot = driver.flatMap { driver in card.order.firstIndex { Self.same($0, driver) } }.map { $0 + 1 }
+        let names = card.order.map(Self.surname)
+        let spots = drivers.compactMap { driver in card.order.firstIndex { Self.same($0, driver) }.map { (driver: driver, place: $0 + 1) } }, isAhead = spots.contains { $0.place == 1 }
+        func settle() { leader.settle(card.order.first); places = [:]; for spot in spots { places[spot.driver, default: Held()].settle(spot.place) } }
         // Only what happens while watching, not what was missed.
-        guard let before, before.card.session.id == card.session.id, now.timeIntervalSince(before.at) < 75 else { leader.settle(card.order.first); place.settle(spot); return [] }
+        guard let before, before.card.session.id == card.session.id, now.timeIntervalSince(before.at) < 75 else { settle(); return [] }
         let session = card.session, event = session.meetingName
         func make(_ kind: Moment.Kind, _ title: String, _ detail: String, _ score: String = "", key: String, change: (inout Moment) -> Void = { _ in }) -> Moment {
             var moment = Moment(match: session.match, kind: kind, title: title, detail: detail, score: score, key: "\(session.match)-\(key)")
@@ -91,29 +93,34 @@ public struct F1Watch: Sendable {
             return moment
         }
         func has(_ index: Int) -> Bool { names.indices.contains(index) }
-        var others: String { [1, 2].filter(has).map { "\(names[$0]) \(Self.ordinal($0 + 1))" }.joined(separator: " · ") }
+        /// Second and third, or your own drivers when neither got that far.
+        var others: String {
+            let mine = spots.sorted { $0.place < $1.place }.prefix(2).map { $0.place - 1 }
+            return (mine.first.map { $0 > 2 } ?? false ? mine : [1, 2].filter(has)).map { "\(names[$0]) \(Self.ordinal($0 + 1))" }.joined(separator: " · ")
+        }
 
         if card.state == .over {
             guard before.card.state == .playing, has(0) else { return [] }
             if session.hasLaps {
-                return [make(.chequered, "Winner!", "\(names[0]) wins the \(session.name == "Sprint" ? "sprint" : event)", others, key: "end") { $0.cheers = spot == 1 }]
+                return [make(.chequered, "Winner!", "\(names[0]) wins the \(session.name == "Sprint" ? "sprint" : event)", others, key: "end") { $0.cheers = isAhead }]
             }
-            return [make(.pole, "Pole!", "\(names[0]) takes \(session.name == "Qualifying" ? "pole position" : "sprint pole")", others, key: "end") { $0.cheers = spot == 1 }]
+            return [make(.pole, "Pole!", "\(names[0]) takes \(session.name == "Qualifying" ? "pole position" : "sprint pole")", others, key: "end") { $0.cheers = isAhead }]
         }
         // The cars do a formation lap at the published time, and the race starts after it.
         func isUnderWay(_ card: F1Card) -> Bool { card.state == .playing && (card.lap > 0 || !card.session.hasLaps) }
         guard isUnderWay(card) else { return [] }
         guard isUnderWay(before.card) else {
-            leader.settle(card.order.first); place.settle(spot)
+            settle()
             return [make(.lightsOut, session.hasLaps ? "Lights out!" : "Green light!", "\(session.name == "Race" ? "The race" : session.name == "Sprint" ? "The sprint" : session.name) has started", event, key: "start") { $0.succeeded = !session.hasLaps }]
         }
         guard session.hasLaps else { return [] }
 
         var moments: [Moment] = []
         let newLeader = leader.read(card.order.first, at: now) != nil
-        if newLeader, has(1) { moments.append(make(.newLeader, "New leader!", "\(names[0]) takes the lead", "\(names[1]) is second · Lap \(card.lap)", key: "lead-\(card.lap)-\(names[0])") { $0.cheers = spot == 1 }) }
+        if newLeader, has(1) { moments.append(make(.newLeader, "New leader!", "\(names[0]) takes the lead", "\(names[1]) is second · Lap \(card.lap)", key: "lead-\(card.lap)-\(names[0])") { $0.cheers = isAhead }) }
         // Taking or losing the lead is already on the card above.
-        if let was = place.read(spot, at: now), let spot, let driver, spot != 1, was != 1 {
+        for (driver, spot) in spots.sorted(by: { $0.place < $1.place }) {
+            guard let was = places[driver, default: Held()].read(spot, at: now), spot != 1, was != 1 else { continue }
             let up = spot < was
             moments.append(make(.position, "\(up ? "Up" : "Down") to \(Self.ordinal(spot))", "\(driver) \(up ? "moves up" : "drops") to \(Self.word(spot))", "Lap \(card.lap) · \(names[0]) leads", key: "place-\(card.lap)-\(spot)") { $0.succeeded = up; $0.figure = "\(spot)" })
         }

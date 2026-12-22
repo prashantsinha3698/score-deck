@@ -13,28 +13,38 @@ struct EntryScreen: View {
         Page {
             EntryHeader(entry: entry, results: done)
             SourceNotice(lanes: [], providers: store.neededKeys.filter { $0.sport == entry.sport })
+            if let racing { RacingCrew(team: racing) }
             if !on.isEmpty { LiveCards(items: on) } else if let first = next.first { NextUp(item: first) }
             VStack(alignment: .leading, spacing: 14) {
-                PageTabs(items: [.init(value: .fixtures, title: "Fixtures", symbol: "calendar", colour: entry.sport.colour), .init(value: .results, title: "Results", symbol: "checkmark.seal", colour: entry.sport.colour)]
-                         + (hasTable ? [.init(value: .tables, title: "Table", symbol: "list.number", colour: entry.sport.colour)] : [])
+                PageTabs(items: [.init(value: .fixtures, title: racing == nil ? "Fixtures" : "Calendar", symbol: "calendar", colour: entry.sport.colour), .init(value: .results, title: racing == nil ? "Results" : "Last race", symbol: "checkmark.seal", colour: entry.sport.colour)]
+                         + (hasTable ? [.init(value: .tables, title: racing == nil ? "Table" : "Championship", symbol: "list.number", colour: entry.sport.colour)] : [])
                          + (stories.isEmpty ? [] : [.init(value: .news, title: "News", symbol: "newspaper", colour: entry.sport.colour, count: stories.count { $0.published > store.now.addingTimeInterval(-86400) })]), selection: $tab)
                 switch tab {
                 case .tables where hasTable: table
+                case .results where racing != nil: lastRace
                 case .news where !stories.isEmpty: StoryDays(stories: Array(stories.prefix(20)), showsBadge: entry.kind == .league)
                 case .results: if done.isEmpty { EmptyNote(text: store.isRefreshing ? "Loading results…" : "No recent results.") } else { DayList(items: Array(done.prefix(20))) }
+                case .fixtures where racing != nil: RaceCalendar()
                 default: if next.isEmpty { EmptyNote(text: store.isRefreshing ? "Loading fixtures…" : "No fixtures yet.") } else { DayList(items: Array(next.prefix(20))) }
                 }
             }
         }
     }
+    private var racing: F1Team? { F1Team(entry) }
+    @ViewBuilder private var lastRace: some View {
+        if let race = store.data.f1Season?.value.lastRace { Section(title: race.name, note: When.day(race.date, now: store.now)) { RaceTable(race: race) } } else { EmptyNote(text: "The last race has not loaded yet.") }
+    }
     private var league: CatalogueEntry? { entry.kind == .league ? entry : entry.league.flatMap(Catalogue.entry) }
     private var hasTable: Bool {
+        if racing != nil { return store.data.f1Season != nil }
         guard let league else { return false }
         if entry.sport == .basketball { return store.data.gameTables?[league.id]?.value.isEmpty == false }
         return league.code.map { store.data.footballTables[$0] != nil } ?? (store.data.cricketTables[league.id]?.value.rows.isEmpty == false)
     }
     @ViewBuilder private var table: some View {
-        if let league, let table = store.data.gameTables?[league.id] {
+        if racing != nil, let season = store.data.f1Season?.value {
+            Section(title: "\(season.constructors.season) constructors", note: "After round \(season.constructors.round)") { TitleRace(rows: season.constructors.rows, isTeams: true); StandingsTable(rows: season.constructors.rows) }
+        } else if let league, let table = store.data.gameTables?[league.id] {
             // A team's own conference, or both on the league's page.
             let groups = Dictionary(grouping: table.value, by: \.group).sorted { $0.key < $1.key }.filter { entry.group == nil || entry.group == $0.key }
             ForEach(groups, id: \.key) { group, rows in Section(title: "\(group) Conference") { Card { GameTable(rows: rows, open: entry) } } }
@@ -57,36 +67,42 @@ private struct EntryHeader: View {
     @State private var arrived = false
     var body: some View {
         @Bindable var store = store
-        HStack(spacing: 18) {
-            EntryBadge(entry: entry, size: 78).scaleEffect(arrived || still ? 1 : 0.6).rotationEffect(.degrees(arrived || still ? 0 : -10))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(entry.name).font(.system(.largeTitle, design: .rounded).weight(.bold)).lineLimit(2).minimumScaleFactor(0.7)
-                Text(entry.about).foregroundStyle(.secondary)
-                if !form.isEmpty { FormDots(results: form).padding(.top, 4) }
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 18) {
+                EntryBadge(entry: entry, size: 78).scaleEffect(arrived || still ? 1 : 0.6).rotationEffect(.degrees(arrived || still ? 0 : -10))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(entry.name).font(.system(.largeTitle, design: .rounded).weight(.bold)).lineLimit(2).minimumScaleFactor(0.7)
+                    Text(entry.about).foregroundStyle(.secondary)
+                    if !form.isEmpty { FormDots(results: form).padding(.top, 4) }
+                }
+                Spacer(minLength: 0)
+                if let follow = $store.follows.first(where: { $0.wrappedValue.id == entry.id }) {
+                    Menu {
+                        Toggle("Show on Overview", isOn: follow.overview)
+                        Toggle("Show at the notch", isOn: follow.notch)
+                        Toggle(racing == nil ? "Remind me before matches" : "Remind me before races", isOn: follow.reminders)
+                        Divider()
+                        Button("Stop following", systemImage: "minus.circle", role: .destructive) { store.follows.removeAll { $0.id == entry.id } }
+                    } label: { Label("Options", systemImage: "slider.horizontal.3") }
+                        .menuStyle(.button).buttonStyle(.bordered).fixedSize().frame(maxHeight: .infinity, alignment: .top)
+                }
             }
-            Spacer(minLength: 0)
-            if let follow = $store.follows.first(where: { $0.wrappedValue.id == entry.id }) {
-                Menu {
-                    Toggle("Show on Overview", isOn: follow.overview)
-                    Toggle("Show at the notch", isOn: follow.notch)
-                    Toggle("Remind me before matches", isOn: follow.reminders)
-                    Divider()
-                    Button("Stop following", systemImage: "minus.circle", role: .destructive) { store.follows.removeAll { $0.id == entry.id } }
-                } label: { Label("Options", systemImage: "slider.horizontal.3") }
-                    .menuStyle(.button).buttonStyle(.bordered).fixedSize().frame(maxHeight: .infinity, alignment: .top)
-            }
+            if let racing { RacingHeader(team: racing).padding(.leading, 96) }
         }
-        .padding(20).fixedSize(horizontal: false, vertical: true)
+        .padding(20).padding(.bottom, racing == nil ? 0 : 36).fixedSize(horizontal: false, vertical: true)
+        .overlay(alignment: .bottom) { if racing != nil { RacingRoad(colour: colour) } }
         .background {
             ZStack(alignment: .trailing) {
-                LinearGradient(colors: [entry.sport.colour.opacity(0.28), entry.sport.colour.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(colors: [colour.opacity(0.28), colour.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing)
                 // A league's logo sits on a tile, which would look like a box here.
-                if entry.kind == .team { EntryBadge(entry: entry, size: 230).opacity(0.1).rotationEffect(.degrees(-12)).offset(x: 10) }
+                if entry.kind == .team, racing == nil { EntryBadge(entry: entry, size: 230).opacity(0.1).rotationEffect(.degrees(-12)).offset(x: 10) }
             }
         }
         .background(Theme.card).clipShape(.rect(cornerRadius: 16)).overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.line) }
         .onAppear { withAnimation(.spring(duration: 0.6, bounce: 0.5)) { arrived = true } }
     }
+    private var racing: F1Team? { F1Team(entry) }
+    private var colour: Color { racing.map { Color(hex: $0.colour) } ?? entry.sport.colour }
     private var form: [(item: BoardItem, outcome: Outcome)] { results.compactMap { item in item.outcome(for: entry).map { (item, $0) } }.prefix(5).reversed() }
 }
 

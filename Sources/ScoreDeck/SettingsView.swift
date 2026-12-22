@@ -86,7 +86,7 @@ struct NotchSettings: View {
                     ForEach(group.choices) { choice in
                         Toggle(choice.name, isOn: Binding { !store.notchHidden.contains(choice) } set: { if $0 { store.notchHidden.remove(choice) } else { store.notchHidden.insert(choice) } })
                     }
-                } header: { Text(group.name) } footer: { if group.name == "Formula 1" { Text("From qualifying, sprints and races. A new leader or place shows once it has lasted about 10 seconds, so pit stops do not set off a string of cards.") } }
+                } header: { Text(group.name) } footer: { if group.name == "Formula 1" { Text("From qualifying, sprints and races. Places are for your driver and the drivers of teams you follow. A new leader or place shows once it has lasted about 10 seconds, so pit stops do not set off a string of cards.") } }
                 .disabled(!store.showsNotch)
             }
         }

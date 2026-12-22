@@ -64,8 +64,17 @@ public struct JolpicaProvider: Sendable {
         func get(_ path: String) async throws -> Data { try await http.get(URL(string: "https://api.jolpi.ca/ergast/f1/\(year)/\(path).json")!, headers: [:]) }
         guard let drivers = try Self.parseStandings(await get("driverstandings")) else { return nil }
         guard let constructors = try Self.parseStandings(await get("constructorstandings")) else { return nil }
-        return Season(drivers: drivers, constructors: constructors, lastRace: try Self.parseRace(await get("last/results")))
+        return Self.placed(Season(drivers: drivers, constructors: constructors, lastRace: try Self.parseRace(await get("last/results"))))
     }
+    /// The standings list every team a driver has raced for this year, not always the current one last. The last race knows.
+    static func placed(_ season: Season) -> Season {
+        var season = season
+        let teams = Dictionary((season.lastRace?.rows ?? []).map { ($0.id, $0.team) }, uniquingKeysWith: { first, _ in first })
+        for index in season.drivers.rows.indices { if let team = teams[season.drivers.rows[index].id], !team.isEmpty { season.drivers.rows[index].detail = team } }
+        return season
+    }
+    /// "RB F1 Team" is Racing Bulls everywhere in the app.
+    private static func team(_ name: String?) -> String { name.map { F1Team($0)?.name ?? $0 } ?? "" }
 
     struct Root<T: Decodable>: Decodable { var MRData: T }
     struct Driver: Decodable { var driverId: String; var givenName: String; var familyName: String }
@@ -89,15 +98,15 @@ public struct JolpicaProvider: Sendable {
         guard let list = try decode(Root<StandingsDTO>.self, data).MRData.StandingsTable.StandingsLists.first else { return nil }
         let rows = (list.DriverStandings ?? list.ConstructorStandings ?? []).enumerated().map { index, row in
             F1Standing(id: row.Driver?.driverId ?? row.Constructor?.constructorId ?? "\(index)", position: row.position.flatMap(Int.init) ?? index + 1,
-                       name: row.Driver.map { "\($0.givenName) \($0.familyName)" } ?? row.Constructor?.name ?? "",
-                       detail: row.Constructors?.last?.name ?? "", points: row.points, wins: row.wins)
+                       name: row.Driver.map { "\($0.givenName) \($0.familyName)" } ?? team(row.Constructor?.name),
+                       detail: team(row.Constructors?.last?.name), points: row.points, wins: row.wins)
         }
         return rows.isEmpty ? nil : F1Standings(season: list.season, round: list.round, rows: rows)
     }
     public static func parseRace(_ data: Data) throws -> F1RaceResult? {
         guard let race = try decode(Root<RaceDTO>.self, data).MRData.RaceTable.Races.first, let date = Dates.day(race.date) else { return nil }
         return F1RaceResult(name: race.raceName, circuit: race.Circuit.circuitName, date: date, rows: (race.Results ?? []).map {
-            .init(id: $0.Driver.driverId, position: Int($0.positionText) == nil ? "–" : $0.positionText, driver: "\($0.Driver.givenName) \($0.Driver.familyName)", team: $0.Constructor?.name ?? "", outcome: $0.Time?.time ?? $0.status ?? "", points: $0.points)
+            .init(id: $0.Driver.driverId, position: Int($0.positionText) == nil ? "–" : $0.positionText, driver: "\($0.Driver.givenName) \($0.Driver.familyName)", team: team($0.Constructor?.name), outcome: $0.Time?.time ?? $0.status ?? "", points: $0.points)
         })
     }
 }

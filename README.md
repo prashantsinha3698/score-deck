@@ -9,7 +9,7 @@ The live score in your menu bar, big moments at the notch, and widgets on your d
 <p><sub>For macOS 15 Sequoia or later.</sub></p>
 
 <p>
-<img src="https://img.shields.io/badge/version-2.3.1-6A3FC8?style=for-the-badge" alt="Version 2.3.1">
+<img src="https://img.shields.io/badge/version-2.4.0-6A3FC8?style=for-the-badge" alt="Version 2.4.0">
 <img src="https://img.shields.io/badge/macOS-15%2B-2A1745?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 15 or later">
 <img src="https://img.shields.io/badge/Swift-6.2-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6.2">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-1F7A52?style=for-the-badge&logo=gnu&logoColor=white" alt="Licence: GPL-3.0"></a>
@@ -66,7 +66,7 @@ shasum -a 256 ~/Downloads/ScoreDeck-*.dmg
 
 The welcome takes you through it one step at a time:
 
-1. **Choose what you follow**: national sides, clubs, NBA teams, leagues or Formula 1.
+1. **Choose what you follow**: national sides, clubs, NBA teams, Formula 1 teams, leagues or all of Formula 1.
 2. **Choose how live it should be.** ESPN is off.
 3. **Add your free keys**, only the ones your choices need. Formula 1 needs none.
 4. **Try where scores appear** by clicking a small picture of a Mac.
@@ -131,11 +131,15 @@ All 30 NBA teams, or the whole league: live scores, who led and when, box scores
 
 <p><img src="docs/images/notch-f1.gif" width="100%" alt="A race start, a new leader, pole position and a race winner at the notch"></p>
 
-The lights go out and the cars race around the next circuit, the last race ends on its podium, and the standings are a race of their own. The notch shows lights out, lead changes and the podium. Choose your driver in Settings, **Notch**.
+The lights go out and the cars race around the next circuit, the last race ends on its podium, and the standings are a race of their own. The notch shows lights out, lead changes and the podium.
+
+Follow all of Formula 1, or one team. A team has a page of its own with its drivers, the gap to the team ahead, the calendar, the last race, the championship and its news. The notch then tells you when either of its drivers gains or loses a place. To follow one driver, choose them in Settings, **Notch**.
 
 | | |
 |---|---|
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/race-dark.png"><img src="docs/images/race-light.png" alt="The next race weekend, with cars racing around a map of the circuit"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/f1-dark.png"><img src="docs/images/f1-light.png" alt="The drivers' standings, drawn as a race between their cars"></picture> |
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/racing-dark.png"><img src="docs/images/racing-light.png" width="100%" alt="A Formula 1 team's page, with its points, its two drivers and the calendar"></picture></p>
 
 > [!NOTE]
 > The notch moments for Formula 1 and the NBA have not been tried during a real race or NBA game yet. If one looks wrong, please open an issue.
@@ -159,7 +163,7 @@ Moments open for 4 to 6 seconds: a drawing on one side of the camera, what happe
 - **Cricket:** fours, sixes, wickets by type, no-balls, fifties, hundreds, five-wicket hauls, partnerships, team hundreds and umpire reviews.
 - **Football:** goals and goals ruled out, penalties given, scored, saved and missed, yellow and red cards, substitutions with shirt numbers, corners, added time, extra time, and every kick of a shoot-out with the score so far.
 - **Basketball:** tip-off, the end of each quarter, half-time, overtime, a player reaching 40, 50 or 60 points, a lead change in the last five minutes, and a finish within three points in the last minute.
-- **Formula 1:** the start of races, sprints and qualifying, a new race leader, your driver gaining or losing places, pole position, the last five laps, the winner and podium, and a new championship leader.
+- **Formula 1:** the start of races, sprints and qualifying, a new race leader, your driver or a followed team's drivers gaining or losing places, pole position, the last five laps, the winner and podium, and a new championship leader.
 
 Settings, **Notch** lets you choose which appear, and preview each animation.
 
@@ -218,7 +222,7 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 | Cricket | 15 national sides, men and women, and T20 franchises | IPL, WPL, Big Bash (men and women), PSL, SA20, The Hundred (men and women), CPL, ILT20, Major League Cricket, BPL |
 | Football | The 176 clubs in the leagues beside, except the Champions League | Premier League, Championship, La Liga, Bundesliga, Serie A, Ligue 1, Eredivisie, Primeira Liga, Brasileirão, Champions League |
 | Basketball | The 30 NBA teams | NBA |
-| Formula 1 | | All races |
+| Formula 1 | The 11 teams of 2026 | All races |
 
 </details>
 
@@ -240,7 +244,8 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 
 | Version | What changed |
 |---|---|
-| <img src="https://img.shields.io/badge/2.3.1-latest-6A3FC8?style=flat-square" alt="2.3.1, latest"> | The racing Formula 1 cars take less work to draw. A new banner and pictures here, and an `.env.example` with every key |
+| <img src="https://img.shields.io/badge/2.4.0-latest-6A3FC8?style=flat-square" alt="2.4.0, latest"> | **Follow a Formula 1 team:** its own page, its drivers' places at the notch, its news, and its row marked in the standings and widgets. A driver who changed teams is listed with the right one |
+| <img src="https://img.shields.io/badge/2.3.1-pictures-2D6BD0?style=flat-square" alt="2.3.1"> | The racing Formula 1 cars take less work to draw. A new banner and pictures here, and an `.env.example` with every key |
 | <img src="https://img.shields.io/badge/2.3.0-basketball-DB2158?style=flat-square" alt="2.3.0"> | **Basketball:** every NBA team, with live scores, box scores, tables, notch moments and widgets.<br>**Formula 1:** cars race around the real circuit, the last race has a podium, and the standings are a race.<br>**Football:** photos, shirt numbers and managers in line-ups.<br>**Cricket:** the umpire moves |
 | <img src="https://img.shields.io/badge/2.2.0-Sequoia-2D6BD0?style=flat-square" alt="2.2.0"> | Runs on macOS 15 Sequoia as well as macOS 26 |
 | <img src="https://img.shields.io/badge/2.1.4-fix-1F7A52?style=flat-square" alt="2.1.4"> | Widgets keep updating after the app is updated, and follow live matches once a minute instead of every ten. Formula 1 widgets show the top three and the lap |

@@ -131,8 +131,10 @@ struct FollowPicker: View {
             VStack(spacing: 14) {
                 Image(systemName: "flag.checkered").font(.system(size: 44)).foregroundStyle(Theme.sun).symbolEffect(.bounce, value: isChosen(f1))
                 VStack(spacing: 2) { Text("Formula 1").font(.title2.weight(.semibold)); Text("Every race, sprint and qualifying session, with both championships.").foregroundStyle(.secondary) }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], spacing: 10) { ForEach(F1Team.allCases, id: \.self) { TeamBadge(badge: $0.badge, short: $0.rawValue.uppercased(), size: 38) } }
                 FollowButton(isOn: isChosen(f1), name: f1.name) { toggle(f1) }.controlSize(.large).modifier(Cheer(isOn: cheered == f1.id))
+                Divider()
+                Text("Or follow a team. It brings every session too, with its own page and its drivers at the notch.").font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) { ForEach(Catalogue.racingTeams) { team in TeamTile(entry: team, isOn: isChosen(team)) { toggle(team) }.modifier(Cheer(isOn: cheered == team.id)) } }
                 Text("Choose a favourite driver in Settings, Notch.").font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
@@ -142,7 +144,7 @@ struct FollowPicker: View {
     @ViewBuilder private var results: some View {
         let found = Catalogue.search(words)
         if found.isEmpty {
-            ContentUnavailableView("No team called “\(words)”", systemImage: "magnifyingglass", description: Text("ScoreDeck covers 15 cricket nations, 12 T20 leagues, 10 football leagues and their clubs, the NBA, and Formula 1."))
+            ContentUnavailableView("No team called “\(words)”", systemImage: "magnifyingglass", description: Text("ScoreDeck covers 15 cricket nations, 12 T20 leagues, 10 football leagues and their clubs, the NBA, and Formula 1 and its teams."))
         } else {
             VStack(spacing: 0) {
                 ForEach(Array(found.prefix(60).enumerated()), id: \.element.id) { index, entry in

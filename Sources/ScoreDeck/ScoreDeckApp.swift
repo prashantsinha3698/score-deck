@@ -180,6 +180,12 @@ private struct Officials: View {
         for (name, sport, open) in [("closed", Sport.cricket, nil), ("nations", .cricket, "nations"), ("bbl", .cricket, "cricket/bbl"), ("football", .football, nil), ("pl", .football, "football/PL"), ("nba", .basketball, "basketball/nba"), ("f1", .formula1, nil)] as [(String, Sport, String?)] {
             await draw("picker-\(name).png", width: 560, height: 620, FollowPicker(chosen: .constant(store.follows), sport: sport, open: open))
         }
+        for team in store.data.following.compactMap({ F1Team($0.entry) }) {
+            guard let entry = Catalogue.entry(team.id) else { continue }
+            for tab in [PageTab.fixtures, .results, .tables, .news] { await draw("racing-\(team.rawValue)-\(tab).png", width: 850, height: 1100, EntryScreen(entry: entry, tab: tab)) }
+            await draw("racing-\(team.rawValue)-narrow.png", width: 530, height: 1000, EntryScreen(entry: entry))
+            NSApp.appearance = NSAppearance(named: .aqua); await draw("racing-\(team.rawValue)-light.png", width: 850, height: 1100, EntryScreen(entry: entry, tab: .tables)); NSApp.appearance = nil
+        }
         await draw("badges.png", width: 1100, height: 1900, AllBadges())
         await draw("overview.png", width: 850, height: 1100, OverviewScreen())
         for tab in [PageTab.fixtures, .results, .tables] {

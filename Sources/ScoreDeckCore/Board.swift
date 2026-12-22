@@ -156,7 +156,7 @@ public struct Board: Sendable {
         case .cricket: cricketMatches.filter(entry.plays).map(BoardItem.cricket).sorted { $0.date < $1.date }
         case .football: data.allFootball.filter { entry.plays($0.match) }.map { .football(score($0.match, fetched: $0.fetched)) }.sorted { $0.date < $1.date }
         case .basketball: allGames.filter { entry.plays($0.game) }.map(BoardItem.game)
-        case .formula1: []
+        case .formula1: (data.f1Sessions?.value ?? []).filter { !$0.cancelled && !$0.isTesting }.map(BoardItem.session)
         }
     }
     public func isOn(_ item: BoardItem) -> Bool {

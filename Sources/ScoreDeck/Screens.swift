@@ -29,6 +29,7 @@ struct MainWindow: View {
     @AppStorage("cricketOpen") private var cricketOpen = true
     @AppStorage("footballOpen") private var footballOpen = true
     @AppStorage("basketballOpen") private var basketballOpen = true
+    @AppStorage("formula1Open") private var formula1Open = true
     @State private var columns = NavigationSplitViewVisibility.automatic
     var body: some View {
         @Bindable var store = store
@@ -36,7 +37,7 @@ struct MainWindow: View {
             List(selection: Binding(get: { Optional(place) }, set: { open($0 ?? .screen(.overview)) })) {
                 ForEach(Screen.shown(store)) { screen in
                     let entries = entries(screen)
-                    let isOpen = screen == .cricket ? $cricketOpen : screen == .basketball ? $basketballOpen : $footballOpen
+                    let isOpen = screen == .cricket ? $cricketOpen : screen == .basketball ? $basketballOpen : screen == .formula1 ? $formula1Open : $footballOpen
                     label(screen, isOpen: entries.isEmpty ? nil : isOpen)
                     if isOpen.wrappedValue { ForEach(entries) { label($0) } }
                 }
@@ -68,7 +69,7 @@ struct MainWindow: View {
             // Each stop needs what it points at to be on screen.
             switch stop {
             case .overview: columns = .all; open(.screen(.overview)); store.path = []
-            case .team: if let team = TourStop.team(store) { withAnimation(.snappy) { cricketOpen = true; footballOpen = true; basketballOpen = true }; open(team) }
+            case .team: if let team = TourStop.team(store) { withAnimation(.snappy) { cricketOpen = true; footballOpen = true; basketballOpen = true; formula1Open = true }; open(team) }
             default: break
             }
         }
@@ -76,10 +77,10 @@ struct MainWindow: View {
         .tint(Theme.accent)
         .onAppear { store.isWindowOpen = true }.onDisappear { store.isWindowOpen = false }
     }
-    /// The teams and leagues under a sport. Formula 1 is one thing, so it has none.
+    /// The teams and leagues under a sport. Following all of Formula 1 is its own page above them.
     private func entries(_ screen: Screen) -> [CatalogueEntry] {
-        guard let sport = screen.sport, sport != .formula1 else { return [] }
-        return store.data.following.map(\.entry).filter { $0.sport == sport }
+        guard let sport = screen.sport else { return [] }
+        return store.data.following.map(\.entry).filter { $0.sport == sport && $0.kind != .sport }
     }
     /// Choosing a sport also shows its teams. Only the arrow folds them away.
     private func open(_ new: Place) {
@@ -88,6 +89,7 @@ struct MainWindow: View {
             if new == .screen(.cricket) { cricketOpen = true }
             if new == .screen(.football) { footballOpen = true }
             if new == .screen(.basketball) { basketballOpen = true }
+            if new == .screen(.formula1) { formula1Open = true }
         }
     }
     // Plain rows, not a DisclosureGroup: clicking the name of one folds it and never opens the page.
@@ -329,11 +331,15 @@ extension View {
     func showsMarkedRow(_ colour: Color) -> some View {
         backgroundPreferenceValue(MarkedRow.self) { cells in
             GeometryReader { space in
-                let row = cells.map { space[$0] }.reduce(CGRect.null) { $0.union($1) }
-                if !row.isNull {
+                // The cells of one row have the same middle.
+                let rows = cells.map { space[$0] }.sorted { $0.midY < $1.midY }.reduce(into: [CGRect]()) { rows, cell in
+                    if let last = rows.last, abs(last.midY - cell.midY) < 6 { rows[rows.count - 1] = last.union(cell) } else { rows.append(cell) }
+                }
+                let left = rows.map(\.minX).min() ?? 0, width = (rows.map(\.maxX).max() ?? 0) - left
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     RoundedRectangle(cornerRadius: 8).fill(LinearGradient(colors: [colour.opacity(0.38), colour.opacity(0.14)], startPoint: .leading, endPoint: .trailing))
                         .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(colour.opacity(0.55)) }
-                        .frame(width: row.width + 20, height: row.height + 6).position(x: row.midX, y: row.midY)
+                        .frame(width: width + 20, height: row.height + 6).position(x: left + width / 2, y: row.midY)
                 }
             }
         }
@@ -450,7 +456,6 @@ struct FormulaOneScreen: View {
     @Environment(Store.self) private var store
     private enum Tab: String { case race = "Race weekend", drivers = "Drivers", teams = "Teams", calendar = "Calendar" }
     @AppStorage("f1Tab") private var tab = Tab.race
-    @State private var open: String?
     var body: some View {
         Page {
             SourceNotice(lanes: [.openF1, .jolpica], providers: [])
@@ -464,25 +469,9 @@ struct FormulaOneScreen: View {
             case .drivers, .teams:
                 if let season { Section(title: "\(season.drivers.season) \(tab == .drivers ? "drivers" : "constructors")", note: "After round \(season.drivers.round)") { TitleRace(rows: tab == .drivers ? season.drivers.rows : season.constructors.rows, isTeams: tab == .teams).id(tab); StandingsTable(rows: tab == .drivers ? season.drivers.rows : season.constructors.rows) } }
                 else { EmptyNote(text: "The standings have not loaded yet.") }
-            case .calendar: calendar
+            case .calendar: RaceCalendar()
             }
             Text("Free sources do not include live timing. Results appear after each session.").font(.caption).foregroundStyle(.secondary)
-        }
-    }
-    /// Each race weekend opens to show its sessions.
-    @ViewBuilder private var calendar: some View {
-        let weekends = store.weekends.filter { $0.end > store.now }
-        if weekends.isEmpty { EmptyNote(text: "No races are left on the calendar.") }
-        VStack(spacing: 8) {
-            ForEach(weekends) { weekend in
-                Fold(isOpen: $open.opens("\(weekend.id)")) {
-                    TeamBadge(badge: Badge(country: weekend.country), short: weekend.country, size: 30)
-                    VStack(alignment: .leading, spacing: 1) { Text(weekend.name).fontWeight(.medium); Text(weekend.circuit).font(.caption).foregroundStyle(.secondary) }
-                    Spacer()
-                    if let circuit = Circuit.named(weekend.circuit) { TrackOutline(circuit: circuit).frame(width: 46, height: 30) }
-                    Text(When.day(weekend.sessions.last(where: \.isRace)?.start ?? weekend.start, now: store.now)).foregroundStyle(.secondary).monospacedDigit().frame(minWidth: 84, alignment: .trailing)
-                } content: { SessionList(weekend: weekend) }
-            }
         }
     }
 }
@@ -505,24 +494,28 @@ struct SessionList: View {
 }
 
 struct RaceTable: View {
+    @Environment(Store.self) private var store
     let race: F1RaceResult
     @State private var showsAll = false
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 7) {
-                    ForEach(race.rows.prefix(showsAll ? .max : 10)) { row in
+                    // Your own drivers are always listed, however far down they finished.
+                    ForEach(race.rows.enumerated().filter { showsAll || $0.offset < 10 || store.data.isMine(racing: $0.element.team) }.map(\.element)) { row in
+                        let isMine = store.data.isMine(racing: row.team)
                         GridRow {
-                            Text(row.position).foregroundStyle(.secondary).gridColumnAlignment(.trailing)
-                            DriverName(name: row.driver, team: row.team)
+                            Text(row.position).foregroundStyle(.secondary).marksRow(isMine).gridColumnAlignment(.trailing)
+                            DriverName(name: row.driver, team: row.team).marksRow(isMine)
                             HStack(spacing: 8) { TeamBadge(badge: F1Team(row.team)?.badge ?? .none, short: row.team, size: 20); Text(row.team).foregroundStyle(.secondary).lineLimit(1) }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             Text(row.outcome).foregroundStyle(.secondary).gridColumnAlignment(.trailing)
-                            Text(row.points).fontWeight(.semibold).gridColumnAlignment(.trailing)
+                            Text(row.points).fontWeight(.semibold).marksRow(isMine).gridColumnAlignment(.trailing)
                         }
+                        .fontWeight(isMine ? .bold : nil)
                     }
                 }
-                .monospacedDigit()
+                .monospacedDigit().showsMarkedRow(Theme.sun)
                 if race.rows.count > 10 { Button(showsAll ? "Show top 10" : "Show all \(race.rows.count)") { showsAll.toggle() }.buttonStyle(.plain).foregroundStyle(Theme.accent).pointerStyle(.link) }
             }
         }
@@ -544,26 +537,29 @@ struct DriverName: View {
 }
 
 struct StandingsTable: View {
+    @Environment(Store.self) private var store
     let rows: [F1Standing]
     var body: some View {
         Card {
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 7) {
                 ForEach(rows) { row in
+                    let isMine = store.data.isMine(racing: row.detail.isEmpty ? row.name : row.detail)
                     GridRow {
-                        Text("\(row.position)").foregroundStyle(.secondary).gridColumnAlignment(.trailing)
+                        Text("\(row.position)").foregroundStyle(.secondary).marksRow(isMine).gridColumnAlignment(.trailing)
                         if row.detail.isEmpty {
-                            HStack(spacing: 10) { TeamBadge(badge: F1Team(row.name)?.badge ?? .none, short: row.name, size: 28); Text(row.name).lineLimit(1) }
-                        } else { DriverName(name: row.name, team: row.detail) }
+                            HStack(spacing: 10) { TeamBadge(badge: F1Team(row.name)?.badge ?? .none, short: row.name, size: 28); Text(row.name).lineLimit(1) }.marksRow(isMine)
+                        } else { DriverName(name: row.name, team: row.detail).marksRow(isMine) }
                         HStack(spacing: 8) {
                             if !row.detail.isEmpty { TeamBadge(badge: F1Team(row.detail)?.badge ?? .none, short: row.detail, size: 20); Text(row.detail).foregroundStyle(.secondary).lineLimit(1) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         Text(row.wins == "0" ? "" : "\(row.wins) \(row.wins == "1" ? "win" : "wins")").foregroundStyle(.secondary).gridColumnAlignment(.trailing)
-                        Text(row.points).fontWeight(.semibold).gridColumnAlignment(.trailing)
+                        Text(row.points).fontWeight(.semibold).marksRow(isMine).gridColumnAlignment(.trailing)
                     }
+                    .fontWeight(isMine ? .bold : nil)
                 }
             }
-            .monospacedDigit()
+            .monospacedDigit().showsMarkedRow(Theme.sun)
         }
     }
 }

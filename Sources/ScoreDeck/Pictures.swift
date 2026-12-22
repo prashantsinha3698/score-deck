@@ -35,6 +35,7 @@ import UniformTypeIdentifiers
             if let game = store.allGames.last(where: { $0.isFinished && store.data.gameCards?[$0.id] != nil }) { await page("game-\(look).png", "Basketball", dark: dark, route: .game(game.id)) }
             if store.data.follows(.basketball) { await page("nba-\(look).png", "Basketball", dark: dark, keys: ["basketballTab": PageTab.tables.rawValue]) }
             await page("f1-\(look).png", "Formula 1", dark: dark, keys: ["f1Tab": "Drivers"])
+            if let team = store.data.following.first(where: { $0.entry.sport == .formula1 && $0.entry.kind == .team }) { await page("racing-\(look).png", team.id, dark: dark, wait: 3) }
             await page("race-\(look).png", "Formula 1", dark: dark, keys: ["f1Tab": "Race weekend"], wait: 9)
             await page("news-\(look).png", "News", dark: dark, keys: ["newsTab": "Your teams"])
             let panel = OffScreenWindow(MenuBarPanel().environment(store).fixedSize().background(Color(nsColor: .windowBackgroundColor)).clipShape(.rect(cornerRadius: 14)), size: nil)

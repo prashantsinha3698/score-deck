@@ -12,9 +12,9 @@ import Testing
         F1Card(session: session(name), state: state, lap: lap, order: order.split(separator: " ").map { ["NOR": "Luneb Nidora", "VER": "Malo Vamomekut", "HAM": "Limid Hagodopu", "PIA": "Oniri Pudefep", "ANT": "Kive Adiketego"][$0]! })
     }
     /// Reads a list of cards 15 seconds apart.
-    private func follow(_ cards: [F1Card], driver: String? = nil, laps: Int? = nil, every gap: TimeInterval = 15) -> [Moment] {
+    private func follow(_ cards: [F1Card], drivers: [String] = [], laps: Int? = nil, every gap: TimeInterval = 15) -> [Moment] {
         var watch = F1Watch()
-        return cards.enumerated().flatMap { watch.read($1, at: lights + Double($0) * gap, driver: driver, laps: laps) }
+        return cards.enumerated().flatMap { watch.read($1, at: lights + Double($0) * gap, drivers: drivers, laps: laps) }
     }
 
     @Test func readsTheRightSession() throws {
@@ -42,15 +42,15 @@ import Testing
         #expect(follow([card(10, "VER NOR PIA"), card(11, "NOR VER PIA"), card(11, "VER NOR PIA"), card(12, "VER NOR PIA")]).isEmpty)
     }
     @Test func followsYourDriver() {
-        let all = follow([card(10, "VER NOR PIA HAM"), card(11, "VER NOR HAM PIA"), card(11, "VER NOR HAM PIA"), card(12, "VER NOR PIA HAM"), card(12, "VER NOR PIA HAM")], driver: "Hagodopu")
+        let all = follow([card(10, "VER NOR PIA HAM"), card(11, "VER NOR HAM PIA"), card(11, "VER NOR HAM PIA"), card(12, "VER NOR PIA HAM"), card(12, "VER NOR PIA HAM")], drivers: ["Hagodopu"])
         #expect(all.map(\.title) == ["Up to 3rd", "Down to 4th"] && all.map(\.detail) == ["Hagodopu moves up to third", "Hagodopu drops to fourth"] && all.map(\.succeeded) == [true, false] && all[0].figure == "3")
         #expect(follow([card(10, "VER NOR HAM"), card(11, "VER HAM NOR"), card(11, "VER HAM NOR")]).isEmpty)
         // Taking the lead has a card of its own.
-        #expect(follow([card(10, "VER HAM"), card(11, "HAM VER"), card(11, "HAM VER")], driver: "Hagodopu").map(\.kind) == [.newLeader])
-        #expect(follow([card(10, "HAM VER"), card(11, "VER HAM"), card(11, "VER HAM")], driver: "Hagodopu").map(\.kind) == [.newLeader])
+        #expect(follow([card(10, "VER HAM"), card(11, "HAM VER"), card(11, "HAM VER")], drivers: ["Hagodopu"]).map(\.kind) == [.newLeader])
+        #expect(follow([card(10, "HAM VER"), card(11, "VER HAM"), card(11, "VER HAM")], drivers: ["Hagodopu"]).map(\.kind) == [.newLeader])
     }
     @Test func theLastLapsAndTheWinner() {
-        let all = follow([card(52, "VER NOR PIA"), card(53, "VER NOR PIA"), card(54, "VER NOR PIA"), card(58, "VER NOR PIA"), card(58, "VER NOR PIA", state: .over)], driver: "Vamomekut", laps: 58)
+        let all = follow([card(52, "VER NOR PIA"), card(53, "VER NOR PIA"), card(54, "VER NOR PIA"), card(58, "VER NOR PIA"), card(58, "VER NOR PIA", state: .over)], drivers: ["Vamomekut"], laps: 58)
         #expect(all.map(\.kind) == [.lastLaps, .chequered])
         #expect(all[0].title == "5 laps to go" && all[0].detail == "Vamomekut leads, Nidora is second")
         #expect(all[1].title == "Winner!" && all[1].detail == "Vamomekut wins the Abu Dhabi Grand Prix" && all[1].score == "Nidora 2nd · Pudefep 3rd" && all[1].cheers)
