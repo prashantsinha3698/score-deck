@@ -12,9 +12,14 @@ struct ChooseScores: WidgetConfigurationIntent {
     @Parameter(title: "When nothing is live", default: .next) var idle: IdleView
     @Parameter(title: "Style", default: .standard) var style: WidgetStyle
     @Parameter(title: "Theme", default: .auto) var theme: WidgetTheme
+    @Parameter(title: "Transparency", default: 60, controlStyle: .slider, inclusiveRange: (0, 100)) var clear: Double
 
     static var parameterSummary: some ParameterSummary {
-        When(\.$show, .equalTo, .chosen) { Summary("Show \(\.$show)") { \.$only; \.$order; \.$idle; \.$style; \.$theme } } otherwise: { Summary("Show \(\.$show)") { \.$order; \.$idle; \.$style; \.$theme } }
+        When(\.$style, .equalTo, .transparent) {
+            When(\.$show, .equalTo, .chosen) { Summary("Show \(\.$show)") { \.$only; \.$order; \.$idle; \.$style; \.$theme; \.$clear } } otherwise: { Summary("Show \(\.$show)") { \.$order; \.$idle; \.$style; \.$theme; \.$clear } }
+        } otherwise: {
+            When(\.$show, .equalTo, .chosen) { Summary("Show \(\.$show)") { \.$only; \.$order; \.$idle; \.$style; \.$theme } } otherwise: { Summary("Show \(\.$show)") { \.$order; \.$idle; \.$style; \.$theme } }
+        }
     }
 
     var choice: WidgetChoice {

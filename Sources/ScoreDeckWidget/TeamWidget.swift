@@ -10,11 +10,16 @@ struct ChooseTeam: WidgetConfigurationIntent {
     @Parameter(title: "Team") var team: FollowedThing?
     @Parameter(title: "Style", default: .standard) var style: WidgetStyle
     @Parameter(title: "Theme", default: .auto) var theme: WidgetTheme
+    @Parameter(title: "Transparency", default: 60, controlStyle: .slider, inclusiveRange: (0, 100)) var clear: Double
+
+    static var parameterSummary: some ParameterSummary {
+        When(\.$style, .equalTo, .transparent) { Summary("Show \(\.$team)") { \.$style; \.$theme; \.$clear } } otherwise: { Summary("Show \(\.$team)") { \.$style; \.$theme } }
+    }
 }
 
 struct TeamWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "team", intent: ChooseTeam.self, provider: TeamScores()) { entry in TeamView(entry: entry).skinned(entry.style, entry.theme) }
+        AppIntentConfiguration(kind: "team", intent: ChooseTeam.self, provider: TeamScores()) { entry in TeamView(entry: entry).skinned(entry) }
             .configurationDisplayName("My team")
             .description("One team's score, next match, form, stars and ranking. Right-click it and choose Edit to pick the team and a style.")
             .supportedFamilies([.systemSmall, .systemMedium])
@@ -26,7 +31,7 @@ struct TeamScores: AppIntentTimelineProvider {
         let first = dates.first ?? .now, facts = TeamFacts(data, id: settings.team?.id, now: first), choice = Self.choice(settings, data)
         let boards = dates.map { WidgetBoard(data, now: $0, readAt: first, choice: choice) }
         let pictures = Pictures(data, boards, items: facts?.next ?? [], teams: [facts?.entry].compactMap { $0 }, folder: Scores.pictures)
-        return boards.map { ScoresEntry(date: $0.now, board: $0, pictures: pictures, style: settings.style, theme: settings.theme, facts: facts) }
+        return boards.map { ScoresEntry(date: $0.now, board: $0, pictures: pictures, style: settings.style, theme: settings.theme, clear: settings.clear / 100, facts: facts) }
     }
     private static func choice(_ settings: ChooseTeam, _ data: AppData) -> WidgetChoice { WidgetChoice(only: [TeamFacts(data, id: settings.team?.id, now: .now)?.entry.id ?? ""]) }
     func placeholder(in context: Context) -> ScoresEntry { ScoresEntry() }

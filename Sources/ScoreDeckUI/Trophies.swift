@@ -49,7 +49,8 @@ package struct StarMark: View {
         }
         .frame(width: size * Self.scale(star), height: size * Self.scale(star))
     }
-    private func cut(_ light: Color, _ shade: Color) -> some View { StarShape().fill(light).overlay { StarShade().fill(shade) } }
+    /// One group, so that a glow behind the star does not fall between its two sides.
+    private func cut(_ light: Color, _ shade: Color) -> some View { StarShape().fill(light).overlay { StarShade().fill(shade) }.compositingGroup() }
     private static func scale(_ star: Honours.Star) -> CGFloat { star == .champagne ? 0.84 : 1 }
     static func colour(_ star: Honours.Star) -> Color { star == .champagne ? Theme.champagne : Theme.sun }
 }

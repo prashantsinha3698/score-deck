@@ -10,6 +10,11 @@ struct ChooseRankings: WidgetConfigurationIntent {
     @Parameter(title: "Ranking", default: .t20) var kind: RankingChoice
     @Parameter(title: "Style", default: .standard) var style: WidgetStyle
     @Parameter(title: "Theme", default: .auto) var theme: WidgetTheme
+    @Parameter(title: "Transparency", default: 60, controlStyle: .slider, inclusiveRange: (0, 100)) var clear: Double
+
+    static var parameterSummary: some ParameterSummary {
+        When(\.$style, .equalTo, .transparent) { Summary("Show \(\.$kind)") { \.$style; \.$theme; \.$clear } } otherwise: { Summary("Show \(\.$kind)") { \.$style; \.$theme } }
+    }
 }
 
 enum RankingChoice: String, AppEnum {
@@ -21,7 +26,7 @@ enum RankingChoice: String, AppEnum {
 
 struct RankingsWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "rankings", intent: ChooseRankings.self, provider: Rankings()) { entry in RankingsBoard(entry: entry).skinned(entry.style, entry.theme) }
+        AppIntentConfiguration(kind: "rankings", intent: ChooseRankings.self, provider: Rankings()) { entry in RankingsBoard(entry: entry).skinned(entry) }
             .configurationDisplayName("ICC rankings")
             .description("The best Test, ODI or T20 sides, with the countries you follow picked out. Right-click it and choose Edit to pick one and a style.")
             .supportedFamilies([.systemMedium, .systemLarge])
@@ -47,7 +52,7 @@ struct Rankings: AppIntentTimelineProvider {
     private func entry(_ settings: ChooseRankings) -> ScoresEntry {
         let data = Scores.read(), kind = settings.kind.kind, nations = data.following.map(\.entry).filter(\.isNation)
         let ranking = Ranking(kind: kind, table: data.rankings?.value[kind], mine: Set(nations.filter { $0.isWomen == kind.isWomens }.map(\.country)))
-        return ScoresEntry(date: .now, pictures: Pictures(data, [], cricketers: ranking.rows(10).map(\.team), folder: Scores.pictures), style: settings.style, theme: settings.theme, ranking: ranking, hasNoFollows: nations.isEmpty)
+        return ScoresEntry(date: .now, pictures: Pictures(data, [], cricketers: ranking.rows(10).map(\.team), folder: Scores.pictures), style: settings.style, theme: settings.theme, clear: settings.clear / 100, ranking: ranking, hasNoFollows: nations.isEmpty)
     }
     func placeholder(in context: Context) -> ScoresEntry { ScoresEntry() }
     func snapshot(for settings: ChooseRankings, in context: Context) async -> ScoresEntry { entry(settings) }

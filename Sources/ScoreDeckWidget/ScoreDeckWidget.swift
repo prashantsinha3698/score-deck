@@ -13,7 +13,7 @@ struct ScoreDeckWidgets: WidgetBundle {
 struct ScoresWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "scores", intent: ChooseScores.self, provider: Scores()) { entry in
-            ScoresView(entry: entry).skinned(entry.style, entry.theme)
+            ScoresView(entry: entry).skinned(entry)
         }
         .configurationDisplayName("Scores")
         .description("The teams and leagues you follow. Right-click it and choose Edit to pick a sport, teams, a table and a style.")
@@ -28,6 +28,8 @@ struct ScoresEntry: TimelineEntry {
     var pictures = Pictures()
     var style = WidgetStyle.standard
     var theme = WidgetTheme.auto
+    /// How much of the desktop Transparent lets through, from 0 to 1.
+    var clear = 0.6
     var facts: TeamFacts?
     var countdown: CountdownBoard?
     var ranking: Ranking?
@@ -45,7 +47,7 @@ struct Scores: AppIntentTimelineProvider {
         guard let first = dates.first else { return [] }
         let boards = dates.map { WidgetBoard(data, now: $0, readAt: first, choice: settings.choice) }
         let pictures = Pictures(data, boards, folder: Self.pictures)
-        return boards.map { ScoresEntry(date: $0.now, board: $0, pictures: pictures, style: settings.style, theme: settings.theme) }
+        return boards.map { ScoresEntry(date: $0.now, board: $0, pictures: pictures, style: settings.style, theme: settings.theme, clear: settings.clear / 100) }
     }
     func placeholder(in context: Context) -> ScoresEntry { ScoresEntry() }
     func snapshot(for settings: ChooseScores, in context: Context) async -> ScoresEntry {

@@ -23,6 +23,8 @@ enum WidgetTheme: String, AppEnum, CaseIterable {
 struct Skin: Equatable {
     var style = WidgetStyle.standard
     var theme = WidgetTheme.auto
+    /// How much of the desktop Transparent lets through, from 0 to 1.
+    var clear = 0.6
     /// macOS is drawing the widget in one colour, over its own glass, so ours would only get in the way.
     var isPlain = false
 
@@ -39,7 +41,7 @@ struct Skin: Equatable {
     }
     var soft: Color {
         if isPlain { return .secondary }
-        return switch style { case .classic: Theme.cream.opacity(0.74); case .retro: ink.opacity(0.7); default: .secondary }
+        return switch style { case .classic: Theme.cream.opacity(0.74); case .retro: ink.opacity(0.7); case .transparent: .primary.opacity(0.7 + 0.25 * clear); default: .secondary }
     }
     var line: Color {
         if isPlain { return .primary.opacity(0.2) }
@@ -49,6 +51,8 @@ struct Skin: Equatable {
         if isPlain { return .primary }
         return switch style { case .classic: Theme.marigold; case .retro: tone("B51F4B", "FFB73B"); case .minimal: ink; default: tone("6A3FC8", "B99BFF") }
     }
+    /// Keeps words readable over a busy wallpaper. It grows as the background fades.
+    var halo: Color { isPlain || style != .transparent ? .clear : tone("FFFFFF", "120C19").opacity(min(0.9, clear)) }
     var live: Color { isPlain ? .primary : tone("DB2158", "E8316A") }
     var waiting: Color {
         if isPlain { return .primary }
@@ -74,7 +78,8 @@ struct Skin: Equatable {
         switch style {
         case .standard: tone("F8F6FB", "17101F")
         case .minimal: tone("FFFFFF", "120C19")
-        case .transparent: if let scheme { Rectangle().fill(.ultraThinMaterial).environment(\.colorScheme, scheme) } else { Rectangle().fill(.ultraThinMaterial) }
+        // A plain colour, because a material is drawn inside the widget, cannot see the desktop and so comes out solid.
+        case .transparent: tone("F8F6FB", "17101F").opacity(1 - clear)
         case .classic:
             LinearGradient(colors: [tone("22694B", "173B2D"), tone("185039", "0F271F")], startPoint: .top, endPoint: .bottom)
                 .overlay { ContainerRelativeShape().inset(by: 5).stroke(Theme.cream.opacity(0.2), lineWidth: 1) }
@@ -101,16 +106,21 @@ extension EnvironmentValues { @Entry var skin = Skin() }
 
 extension View {
     /// Puts a widget on its board.
-    func skinned(_ style: WidgetStyle, _ theme: WidgetTheme) -> some View { modifier(Skinned(style: style, theme: theme)).containerBackground(for: .widget) { Skin(style: style, theme: theme).ground } }
+    func skinned(_ entry: ScoresEntry) -> some View {
+        let skin = Skin(style: entry.style, theme: entry.theme, clear: entry.clear)
+        return modifier(Skinned(look: skin)).containerBackground(for: .widget) { skin.ground }
+    }
 }
 
 struct Skinned: ViewModifier {
     @Environment(\.widgetRenderingMode) private var mode
     @Environment(\.colorScheme) private var scheme
-    let style: WidgetStyle, theme: WidgetTheme
+    let look: Skin
     func body(content: Content) -> some View {
-        let skin = Skin(style: style, theme: theme, isPlain: mode != .fullColor)
+        var skin = look
+        let _ = skin.isPlain = mode != .fullColor
         content.environment(\.skin, skin).foregroundStyle(skin.ink, skin.soft).fontDesign(skin.design).fontWidth(skin.width)
+            .shadow(color: skin.halo, radius: 0.8).shadow(color: skin.halo, radius: 3)
             // In one colour macOS picks light or dark to suit the glass behind.
             .environment(\.colorScheme, skin.isPlain ? scheme : skin.scheme ?? scheme)
     }
