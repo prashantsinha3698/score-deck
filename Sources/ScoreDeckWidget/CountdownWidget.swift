@@ -80,7 +80,7 @@ private struct Left: View {
     let target: Date
     var body: some View {
         if board.isOn { Text("On now").font(.title2.weight(.bold)).foregroundStyle(skin.accent).widgetAccentable() }
-        else if board.item != nil, board.days == 0, !skin.isOnGlass {
+        else if board.item != nil, board.days == 0, !skin.isPicture {
             let clock = Text(timerInterval: board.now...target, countsDown: true).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             if isTiled { clock.font(.system(size: 23, weight: .bold, design: numbers)).foregroundStyle(PlateLook(skin).ink).padding(.horizontal, 9).padding(.vertical, 6).modifier(PlateBack(size: 20)).widgetAccentable() }
             else { clock.font(.system(size: 34, weight: skin.style == .minimal ? .thin : .bold)).widgetAccentable() }

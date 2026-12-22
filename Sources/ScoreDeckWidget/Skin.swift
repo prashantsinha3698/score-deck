@@ -28,8 +28,8 @@ struct Skin: Equatable {
     var clear = 0.6
     /// macOS is drawing the widget in one colour, over its own glass, so ours would only get in the way.
     var isPlain = false
-    /// The widget is a picture on the desktop's own glass. Anywhere else macOS puts black behind it, so Transparent has to be solid.
-    var isOnGlass = false
+    /// The widget is drawn as a picture, which cannot run a clock.
+    var isPicture = false
 
     fileprivate func tone(_ day: String, _ night: String) -> Color {
         switch theme { case .auto: Color(day: day, night: night); case .day: Color(hex: day); case .night: Color(hex: night) }
@@ -44,7 +44,7 @@ struct Skin: Equatable {
     }
     var soft: Color {
         if isPlain { return .secondary }
-        return switch style { case .classic: Theme.cream.opacity(0.74); case .retro: ink.opacity(0.7); case .transparent: isOnGlass ? .primary.opacity(0.7 + 0.25 * clear) : .secondary; default: .secondary }
+        return switch style { case .classic: Theme.cream.opacity(0.74); case .retro: ink.opacity(0.7); case .transparent: .primary.opacity(0.7 + 0.25 * clear); default: .secondary }
     }
     var line: Color {
         if isPlain { return .primary.opacity(0.2) }
@@ -55,7 +55,7 @@ struct Skin: Equatable {
         return switch style { case .classic: Theme.marigold; case .retro: tone("B51F4B", "FFB73B"); case .minimal: ink; default: tone("6A3FC8", "B99BFF") }
     }
     /// Keeps words readable over a busy wallpaper. It grows as the background fades.
-    var halo: Color { !isOnGlass || style != .transparent ? .clear : tone("FFFFFF", "120C19").opacity(min(0.9, clear)) }
+    var halo: Color { isPlain || style != .transparent ? .clear : tone("FFFFFF", "120C19").opacity(min(0.9, clear)) }
     var live: Color { isPlain ? .primary : tone("DB2158", style == .retro ? "FF6A8E" : "E8316A") }
     var waiting: Color {
         if isPlain { return .primary }
@@ -77,12 +77,16 @@ struct Skin: Equatable {
 
     // MARK: Background
 
+    /// Lies under `ground`, and only where macOS keeps a widget's background: in the gallery and while widgets are being edited. It would put black there.
+    /// macOS takes it away at rest but says that it is still there, so the widget cannot choose between the two by itself.
+    var base: Color { style == .minimal ? tone("FFFFFF", "120C19") : tone("F8F6FB", "17101F") }
+
     @ViewBuilder var ground: some View {
         switch style {
         case .standard: tone("F8F6FB", "17101F")
         case .minimal: tone("FFFFFF", "120C19")
         // A plain colour, because a material is drawn inside the widget, cannot see the desktop and so comes out solid.
-        case .transparent: tone("F8F6FB", "17101F").opacity(isOnGlass ? 1 - clear : 1)
+        case .transparent: tone("F8F6FB", "17101F").opacity(1 - clear)
         case .classic:
             LinearGradient(colors: [tone("22694B", "173B2D"), tone("185039", "0F271F")], startPoint: .top, endPoint: .bottom)
                 .overlay { ContainerRelativeShape().inset(by: 5).stroke(Theme.cream.opacity(0.2), lineWidth: 1) }
@@ -111,7 +115,7 @@ extension View {
     /// Puts a widget on its board.
     func skinned(_ entry: ScoresEntry) -> some View {
         let skin = Skin(style: entry.style, theme: entry.theme, clear: entry.clear)
-        return modifier(Skinned(look: skin)).containerBackground(for: .widget) { skin.ground }
+        return modifier(Skinned(look: skin)).containerBackground(for: .widget) { skin.base }
     }
 }
 
@@ -120,7 +124,10 @@ struct Skinned: ViewModifier {
     @Environment(\.widgetContentMargins) private var margins
     let look: Skin
     func body(content: Content) -> some View {
-        if mode == .accented { Painted(look: look, content: content.padding(margins)) } else { content.modifier(Dressed(look: look)).padding(margins) }
+        if mode == .accented { Painted(look: look, content: content.padding(margins)) } else {
+            content.padding(margins).frame(maxWidth: .infinity, maxHeight: .infinity).modifier(Dressed(look: look))
+                .background { if mode == .fullColor { look.ground.clipShape(ContainerRelativeShape()) } }
+        }
     }
 }
 
@@ -154,7 +161,7 @@ struct Painted<Content: View>: View {
     }
     private func paint(_ size: CGSize) -> CGImage? {
         var skin = look
-        skin.isOnGlass = true
+        skin.isPicture = true
         let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
         let view = content.frame(width: size.width, height: size.height).modifier(Dressed(look: skin)).background { skin.ground }.containerShape(shape)
             .environment(\.widgetRenderingMode, .fullColor).environment(\.self, values)
