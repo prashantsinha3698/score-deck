@@ -29,7 +29,7 @@ struct RankingsWidget: Widget {
         AppIntentConfiguration(kind: "rankings", intent: ChooseRankings.self, provider: Rankings()) { entry in RankingsBoard(entry: entry).skinned(entry) }
             .configurationDisplayName("ICC rankings")
             .description("The best Test, ODI or T20 sides, with the countries you follow picked out. Right-click it and choose Edit to pick one and a style.")
-            .supportedFamilies([.systemMedium, .systemLarge])
+            .supportedFamilies([.systemMedium, .systemLarge]).contentMarginsDisabled()
     }
 }
 

@@ -17,7 +17,7 @@ struct ScoresWidget: Widget {
         }
         .configurationDisplayName("Scores")
         .description("The teams and leagues you follow. Right-click it and choose Edit to pick a sport, teams, a table and a style.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge]).contentMarginsDisabled()
     }
 }
 

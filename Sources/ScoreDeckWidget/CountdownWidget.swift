@@ -29,7 +29,7 @@ struct CountdownWidget: Widget {
         AppIntentConfiguration(kind: "countdown", intent: ChooseCountdown.self, provider: Countdowns()) { entry in CountdownView(entry: entry).skinned(entry) }
             .configurationDisplayName("Countdown")
             .description("How long until the next match, race or tournament. Right-click it and choose Edit to pick which one and a style.")
-            .supportedFamilies([.systemSmall])
+            .supportedFamilies([.systemSmall]).contentMarginsDisabled()
     }
 }
 
@@ -73,21 +73,22 @@ struct CountdownView: View {
     }
 }
 
-/// Days and hours. In the last day, a clock that macOS keeps running by itself.
+/// Days and hours. In the last day, a clock that macOS keeps running by itself, or hours and then minutes where the widget is a picture and cannot run.
 private struct Left: View {
     @Environment(\.skin) private var skin
     let board: CountdownBoard
     let target: Date
     var body: some View {
         if board.isOn { Text("On now").font(.title2.weight(.bold)).foregroundStyle(skin.accent).widgetAccentable() }
-        else if board.item != nil, board.days == 0 {
+        else if board.item != nil, board.days == 0, !skin.isOnGlass {
             let clock = Text(timerInterval: board.now...target, countsDown: true).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             if isTiled { clock.font(.system(size: 23, weight: .bold, design: numbers)).foregroundStyle(PlateLook(skin).ink).padding(.horizontal, 9).padding(.vertical, 6).modifier(PlateBack(size: 20)).widgetAccentable() }
             else { clock.font(.system(size: 34, weight: skin.style == .minimal ? .thin : .bold)).widgetAccentable() }
         } else {
             HStack(alignment: isTiled ? .top : .firstTextBaseline, spacing: isTiled ? 8 : 5) {
-                number(board.days, board.days == 1 ? "day" : "days")
-                if board.item != nil { number(board.hours, isTiled ? "hrs" : "h", isSecond: true) }
+                if board.item == nil || board.days > 0 { number(board.days, board.days == 1 ? "day" : "days") }
+                if board.item != nil, board.days == 0, board.hours == 0 { number(board.minutes, "min") }
+                else if board.item != nil { number(board.hours, isTiled ? "hrs" : "h", isSecond: board.days > 0) }
             }
             .accessibilityElement(children: .combine)
         }

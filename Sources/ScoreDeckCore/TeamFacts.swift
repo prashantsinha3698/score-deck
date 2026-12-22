@@ -67,14 +67,17 @@ public struct CountdownBoard: Sendable {
     public var days: Int { tournament?.days(now) ?? target.map { max(0, Int($0.timeIntervalSince(now)) / 86400) } ?? 0 }
     public var hours: Int { target.map { max(0, Int($0.timeIntervalSince(now)) / 3600 % 24) } ?? 0 }
 
-    /// Every full hour before the start, the start itself and midnight. In the last day macOS counts the seconds by itself.
+    /// Minutes left in the last hour, counted up so that it never says 0 before the start.
+    public var minutes: Int { target.map { max(1, Int(($0.timeIntervalSince(now) / 60).rounded(.up))) } ?? 0 }
+
+    /// Every full hour before the start, every ten minutes of the last hour, the start itself and midnight.
     public static func moments(_ board: CountdownBoard) -> [Date] {
         let now = board.now, day = now.addingTimeInterval(86400)
         var dates = [Calendar.ist.startOfDay(for: day)]
         if board.item != nil, let target = board.target, target > now {
             let first = target.timeIntervalSince(now).truncatingRemainder(dividingBy: 3600)
             // A second late, so that only whole hours are counted.
-            dates += (0..<24).map { now.addingTimeInterval(first + Double($0) * 3600 + 1) } + [target]
+            dates += (0..<24).map { now.addingTimeInterval(first + Double($0) * 3600 + 1) } + (1...5).map { target.addingTimeInterval(Double($0) * -600) } + [target]
         }
         return [now] + Set(dates).filter { $0 > now && $0 <= day }.sorted()
     }

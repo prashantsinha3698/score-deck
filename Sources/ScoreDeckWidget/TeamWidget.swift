@@ -22,7 +22,7 @@ struct TeamWidget: Widget {
         AppIntentConfiguration(kind: "team", intent: ChooseTeam.self, provider: TeamScores()) { entry in TeamView(entry: entry).skinned(entry) }
             .configurationDisplayName("My team")
             .description("One team's score, next match, form, stars and ranking. Right-click it and choose Edit to pick the team and a style.")
-            .supportedFamilies([.systemSmall, .systemMedium])
+            .supportedFamilies([.systemSmall, .systemMedium]).contentMarginsDisabled()
     }
 }
 

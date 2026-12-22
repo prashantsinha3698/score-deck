@@ -28,6 +28,8 @@ struct Skin: Equatable {
     var clear = 0.6
     /// macOS is drawing the widget in one colour, over its own glass, so ours would only get in the way.
     var isPlain = false
+    /// The widget is a picture on the desktop's own glass. Anywhere else macOS puts black behind it, so Transparent has to be solid.
+    var isOnGlass = false
 
     fileprivate func tone(_ day: String, _ night: String) -> Color {
         switch theme { case .auto: Color(day: day, night: night); case .day: Color(hex: day); case .night: Color(hex: night) }
@@ -42,7 +44,7 @@ struct Skin: Equatable {
     }
     var soft: Color {
         if isPlain { return .secondary }
-        return switch style { case .classic: Theme.cream.opacity(0.74); case .retro: ink.opacity(0.7); case .transparent: .primary.opacity(0.7 + 0.25 * clear); default: .secondary }
+        return switch style { case .classic: Theme.cream.opacity(0.74); case .retro: ink.opacity(0.7); case .transparent: isOnGlass ? .primary.opacity(0.7 + 0.25 * clear) : .secondary; default: .secondary }
     }
     var line: Color {
         if isPlain { return .primary.opacity(0.2) }
@@ -53,7 +55,7 @@ struct Skin: Equatable {
         return switch style { case .classic: Theme.marigold; case .retro: tone("B51F4B", "FFB73B"); case .minimal: ink; default: tone("6A3FC8", "B99BFF") }
     }
     /// Keeps words readable over a busy wallpaper. It grows as the background fades.
-    var halo: Color { isPlain || style != .transparent ? .clear : tone("FFFFFF", "120C19").opacity(min(0.9, clear)) }
+    var halo: Color { !isOnGlass || style != .transparent ? .clear : tone("FFFFFF", "120C19").opacity(min(0.9, clear)) }
     var live: Color { isPlain ? .primary : tone("DB2158", style == .retro ? "FF6A8E" : "E8316A") }
     var waiting: Color {
         if isPlain { return .primary }
@@ -80,7 +82,7 @@ struct Skin: Equatable {
         case .standard: tone("F8F6FB", "17101F")
         case .minimal: tone("FFFFFF", "120C19")
         // A plain colour, because a material is drawn inside the widget, cannot see the desktop and so comes out solid.
-        case .transparent: tone("F8F6FB", "17101F").opacity(1 - clear)
+        case .transparent: tone("F8F6FB", "17101F").opacity(isOnGlass ? 1 - clear : 1)
         case .classic:
             LinearGradient(colors: [tone("22694B", "173B2D"), tone("185039", "0F271F")], startPoint: .top, endPoint: .bottom)
                 .overlay { ContainerRelativeShape().inset(by: 5).stroke(Theme.cream.opacity(0.2), lineWidth: 1) }
@@ -115,6 +117,15 @@ extension View {
 
 struct Skinned: ViewModifier {
     @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.widgetContentMargins) private var margins
+    let look: Skin
+    func body(content: Content) -> some View {
+        if mode == .accented { Painted(look: look, content: content.padding(margins)) } else { content.modifier(Dressed(look: look)).padding(margins) }
+    }
+}
+
+struct Dressed: ViewModifier {
+    @Environment(\.widgetRenderingMode) private var mode
     @Environment(\.colorScheme) private var scheme
     let look: Skin
     func body(content: Content) -> some View {
@@ -124,6 +135,32 @@ struct Skinned: ViewModifier {
             .shadow(color: skin.halo, radius: 0.8).shadow(color: skin.halo, radius: 3)
             // In one colour macOS picks light or dark to suit the glass behind.
             .environment(\.colorScheme, skin.isPlain ? scheme : skin.scheme ?? scheme)
+    }
+}
+
+/// At rest on the desktop macOS takes away a widget's background, puts glass there and turns every word white. A picture may keep its colours,
+/// so the whole widget becomes one, with its own background in it. Transparent leaves that background thin, and the desktop shows through.
+struct Painted<Content: View>: View {
+    @Environment(\.self) private var values
+    let look: Skin
+    let content: Content
+    var body: some View {
+        GeometryReader { box in
+            if let picture = paint(box.size) {
+                Image(decorative: picture, scale: values.displayScale).resizable().widgetAccentedRenderingMode(.fullColor)
+                    .clipShape(ContainerRelativeShape()).accessibilityRepresentation { content }
+            }
+        }
+    }
+    private func paint(_ size: CGSize) -> CGImage? {
+        var skin = look
+        skin.isOnGlass = true
+        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+        let view = content.frame(width: size.width, height: size.height).modifier(Dressed(look: skin)).background { skin.ground }.containerShape(shape)
+            .environment(\.widgetRenderingMode, .fullColor).environment(\.self, values)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = max(2, values.displayScale)
+        return renderer.cgImage
     }
 }
 

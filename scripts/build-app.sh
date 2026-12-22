@@ -24,7 +24,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$WIDGET/Contents/MacOS
 cp Resources/AppIcon.icns Resources/Assets.car "$APP/Contents/Resources/"
 cp NOTICE.md "$APP/Contents/Resources/Notices.txt"
 cp "$BIN/ScoreDeck" "$APP/Contents/MacOS/"
-cp "$BIN/ScoreDeckWidget" "$WIDGET/Contents/MacOS/"
+# swift build marks the widget as made for macOS 15, whatever it was really built with, and macOS then draws it the old way.
+vtool -set-build-version macos 15.0 "$(xcrun --show-sdk-version)" -replace -output "$WIDGET/Contents/MacOS/ScoreDeckWidget" "$BIN/ScoreDeckWidget" 2>/dev/null || { echo "The widget could not be marked with the version of macOS it was built with." >&2; exit 1; }
 # Xcode normally does this: it reads the settings out of the compiled widget, so that Edit can list them.
 ARCH=$(uname -m)
 LISTS=$(mktemp -d)
