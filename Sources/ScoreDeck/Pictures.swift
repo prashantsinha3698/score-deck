@@ -27,15 +27,26 @@ import UniformTypeIdentifiers
             window.save(folder.appending(path: name))
         }
         // A country's page has only flags and our own trophies.
-        if let country = store.data.following.map(\.entry).first(where: { $0.sport == .cricket && $0.isCountry }) {
+        let following = store.data.following.map(\.entry), nation = following.first(where: \.isFootballNation)
+        @MainActor func entry(_ name: String, _ entry: CatalogueEntry?, _ tab: PageTab, height: Double) async {
+            guard let entry else { return }
+            let other = OffScreenWindow(EntryScreen(entry: entry, tab: tab).environment(store), size: CGSize(width: 850, height: height))
+            try? await Task.sleep(for: .seconds(2))
+            other.save(folder.appending(path: name))
+            other.close()
+        }
+        if let country = following.first(where: { $0.sport == .cricket && $0.isCountry }) {
             for (look, name) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
                 NSApp.appearance = NSAppearance(named: name)
-                for tab in [PageTab.honours, .rankings] {
-                    let other = OffScreenWindow(EntryScreen(entry: country, tab: tab).environment(store), size: CGSize(width: 850, height: 1000))
-                    try? await Task.sleep(for: .seconds(2))
-                    other.save(folder.appending(path: "\(tab)-\(look).png"))
-                }
+                await entry("honours-\(look).png", country, .honours, height: 900)
+                await entry("rankings-\(look).png", country, .rankings, height: 1030)
+                await entry("nation-\(look).png", nation, .fixtures, height: 710)
             }
+            // One team from each sport.
+            NSApp.appearance = NSAppearance(named: .aqua)
+            let teams = [country, nation, Catalogue.entry("basketball/nba/los-angeles-lakers"), following.first { $0.sport == .formula1 && $0.kind == .team }].compactMap { $0 }
+            for (index, team) in teams.enumerated() { await entry("film-\(index).png", team, .honours, height: 960) }
+            tourFilm(folder.appending(path: "honours.gif"), teams.indices.map { folder.appending(path: "film-\($0).png") }, size: 1000)
         }
         for dark in [false, true] {
             let look = dark ? "dark" : "light"
@@ -105,7 +116,19 @@ private func argument(after flag: String) -> String? {
     return arguments[index + 1]
 }
 
+/// A window that was not painted yet, or a locked screen, gives a picture of one colour.
+private func isBlank(_ image: CGImage) -> Bool {
+    let side = 24
+    guard let small = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+    small.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+    // Not the edge, where the window's round corners are.
+    guard let pixels = small.data?.assumingMemoryBound(to: UInt32.self) else { return false }
+    let middle = (3..<side - 3).flatMap { y in (3..<side - 3).map { x in pixels[y * side + x] } }
+    return Set(middle).count == 1
+}
+
 private func write(_ image: CGImage, _ file: URL) {
+    guard !isBlank(image) else { print("\(file.lastPathComponent) is blank, so it was not saved. Unlock the screen and draw it again."); return }
     guard let target = CGImageDestinationCreateWithURL(file as CFURL, UTType.png.identifier as CFString, 1, nil) else { return }
     CGImageDestinationAddImage(target, image, nil)
     CGImageDestinationFinalize(target)
@@ -142,10 +165,10 @@ private func write(_ image: CGImage, _ file: URL) {
 }
 
 /// One page after another, at half the size.
-private func tourFilm(_ file: URL, _ pages: [URL]) {
+private func tourFilm(_ file: URL, _ pages: [URL], size: Int = 1300) {
     guard let film = CGImageDestinationCreateWithURL(file as CFURL, UTType.gif.identifier as CFString, pages.count, nil) else { return }
     CGImageDestinationSetProperties(film, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
-    let small = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 1300] as CFDictionary
+    let small = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: size] as CFDictionary
     for page in pages {
         guard let source = CGImageSourceCreateWithURL(page as CFURL, nil), let image = CGImageSourceCreateThumbnailAtIndex(source, 0, small) else { continue }
         CGImageDestinationAddImage(film, image, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFDelayTime: 2.2]] as CFDictionary)

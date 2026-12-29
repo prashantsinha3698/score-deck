@@ -113,6 +113,8 @@ A national side also has the **ICC rankings** for Tests, ODIs and T20s, with you
 
 Live scores, statistics, tables, recent form and a countdown to the next match, for 176 clubs, 10 competitions and the **national teams of 217 countries**. A country's page counts down to its next match and names its next tournament, from the World Cup to the Copa América.
 
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nation-dark.png"><img src="docs/images/nation-light.png" alt="Germany's page, with four stars, the next match and the days until the next Euro"></picture></p>
+
 **Line-ups** show each player's photo, shirt number and position, the goals and substitutions, the bench, and who was in charge. Click a player for their figures. Anyone without a free photo gets a shirt in their club's colour.
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/lineups-dark.png"><img src="docs/images/lineups-light.png" alt="Both line-ups with shirt numbers, positions, goals and managers. The app also shows photos"></picture></p>
@@ -123,7 +125,9 @@ Live scores, statistics, tables, recent form and a countdown to the next match, 
 
 ### Honours and stars
 
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/honours-dark.png"><img src="docs/images/honours-light.png" alt="India's honours: World Cups, Champions Trophies and Asia Cups with their years"></picture></p>
+| | |
+|---|---|
+| <img src="docs/images/honours.gif" alt="The honours of India, Germany, the Los Angeles Lakers and Mercedes, one after another"> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/honours-dark.png"><img src="docs/images/honours-light.png" alt="India's honours: World Cups, Champions Trophies and Asia Cups with their years"></picture> |
 
 Every team's page has an **Honours** tab with a drawn trophy for each major competition and the years it was won. Stars beside a name are only for the greatest prize:
 
@@ -197,7 +201,15 @@ Settings, **Notch** lets you choose which appear, and preview each animation.
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widgets-dark.png"><img src="docs/images/widgets-light.png" alt="Small, medium and large widgets with a live cricket match, the next fixtures and the latest result"></picture></p>
 
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widget-styles-dark.png"><img src="docs/images/widget-styles-light.png" alt="The four widget styles: Default, Classic, Retro and Minimal, on the My team, Countdown and ICC rankings widgets"></picture></p>
+<p align="center"><img src="docs/images/widgets.gif" width="560" alt="My team, Countdown and ICC rankings widgets changing between the Default, Classic, Retro and Minimal styles, by day and by night"></p>
+
+<details>
+<summary><b>The four styles side by side</b></summary>
+<br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/widget-styles-dark.png"><img src="docs/images/widget-styles-light.png" alt="The four widget styles: Default, Classic, Retro and Minimal, on the My team, Countdown and ICC rankings widgets"></picture>
+
+</details>
 
 | Widget | Sizes | Shows |
 |---|---|---|
@@ -300,7 +312,7 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 | <img src="https://img.shields.io/badge/2.3.1-fix-1F7A52?style=flat-square" alt="2.3.1"> | The racing Formula 1 cars take less work to draw |
 | <img src="https://img.shields.io/badge/2.1.4-fix-1F7A52?style=flat-square" alt="2.1.4"> | Widgets keep updating after the app is updated, and follow live matches once a minute instead of every ten. Formula 1 widgets show the top three and the lap |
 
-The reasons behind each one are in [docs/DESIGN.md](docs/DESIGN.md).
+Each version's own notes and pictures are under [Releases](../../releases). The reasons behind each one are in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Data sources
 

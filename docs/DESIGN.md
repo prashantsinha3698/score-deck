@@ -318,3 +318,5 @@ A test copy now never reads the saved keys when its key file is missing. One did
 - **Widgets still use no internet** and read only the app's saved scores.
 
 **How it was checked.** 244 tests, with saved answers from ESPN and Wikipedia. Pages for nine teams in four sports, and every widget in all four styles, were drawn with real scores and looked at by day, by night and in one colour. My team and Scores were also seen in macOS's own widget previewer in the Default style, which showed that long names shrank when a widget was short of height, and that is fixed. The other three styles have only been seen in our drawings.
+
+**Pictures.** Four of the README's new pictures were blank when they were first saved, most likely because the windows had not been painted yet. A picture of one colour is now refused, with a message.

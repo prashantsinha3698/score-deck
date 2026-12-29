@@ -9,7 +9,7 @@ Check these as well, because they are easy to forget:
 
 - A new service: its key in `.env.example`, and a row in **Free keys**, **Data sources** and [NOTICE.md](../NOTICE.md).
 - A new sport: the first line and banner of the README, and the description and topics of the GitHub repository.
-- A changed page: its pictures in `docs/images`. `--render-readme folder` draws most of them.
+- A changed page: its pictures in `docs/images`. `swift build`, then `.build/debug/ScoreDeck --render-readme folder`, draws most of them. `./scripts/widget-film.sh` draws the film of the widgets. Keep the screen unlocked, and **look at every picture before you commit it**: in 2.5 four came out blank. No club badges or player photos.
 - The reasons, in [DESIGN.md](DESIGN.md).
 
 Commit, with the message starting `v2.01.0:`.
@@ -44,7 +44,7 @@ git push origin main v2.01.0
 ## 5. Publish it on GitHub
 1. On the repository page, open **Releases**, then **Draft a new release**.
 2. Choose the tag `v2.01.0` and use the title `ScoreDeck 2.1.0`.
-3. Say in a few lines what changed, under **New features** and **Bug fixes**. Mention **Open Anyway** for new people.
+3. Say what changed, under **New features** and **Bug fixes**, with a picture for each new feature. Link pictures by the tag, such as `https://raw.githubusercontent.com/prashantsinha3698/score-deck/v2.01.0/docs/images/tour.gif`, so that they stay the same later. Mention **Open Anyway** for new people.
 4. Drag in the three files from `build/release`.
 5. Choose **Publish release**. The README's download link always leads to the newest one.
 
