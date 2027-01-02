@@ -10,6 +10,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         super.init()
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willPowerOffNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.powerOffAskedAt = .now } }
     }
+    /// How an automatic update opens the new version: in the menu bar only, as it was before.
+    static let inBackground = "--in-background"
+    static var startsInBackground: Bool { CommandLine.arguments.contains(inBackground) }
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        if Self.startsInBackground { NSApp.setActivationPolicy(.accessory) }
+        LoginItem.afterLaunch()
+    }
     static func quitCompletely() { isLeaving = true; NSApp.terminate(nil) }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

@@ -320,3 +320,15 @@ A test copy now never reads the saved keys when its key file is missing. One did
 **How it was checked.** 244 tests, with saved answers from ESPN and Wikipedia. Pages for nine teams in four sports, and every widget in all four styles, were drawn with real scores and looked at by day, by night and in one colour. My team and Scores were also seen in macOS's own widget previewer in the Default style, which showed that long names shrank when a widget was short of height, and that is fixed. The other three styles have only been seen in our drawings.
 
 **Pictures.** Four of the README's new pictures were blank when they were first saved, most likely because the windows had not been painted yet. A picture of one colour is now refused, with a message.
+
+# Version 2.6 (2 January 2027): updates
+- **Our own small updater, not Sparkle.** Sparkle would be the first thing in the app written by others, and needs a feed and a signing key kept safe for years. GitHub already gives the version, the file and its checksum.
+- **What is checked before anything is replaced.** The address is this repository's, over HTTPS. The size and SHA-256 match what GitHub says. The app inside has our identifier, the version the release claims, a higher one than now, a whole signature, and runs on this macOS. Anything else is thrown away.
+- **What that does not cover.** The signature is anonymous, so it shows that the app is whole, not who made it. Someone who took over the GitHub account could publish a version. A signing key kept elsewhere would close that, and can be added later.
+- **Automatic installing is off at first.** macOS asks about each saved key after an update, and that should not come as a surprise.
+- **A quiet moment** is when no match is on and no window is open. ScoreDeck then comes back in the menu bar only. macOS brought the last window back anyway, until saved windows were ignored for that start.
+- **The swap** is a rename on the same disk, and the old app stays if it fails. A short script waits for the old copy to close before opening the new one, because a second copy hands over to the first and quits.
+- **A copy built on this Mac is left alone.** It is signed with a certificate, so its keys need no asking. The public one would bring the questions back.
+- **Open at login.** macOS keeps the real setting. ScoreDeck also remembers the wish, and asks again once after an update if macOS lost it. If someone turned it off in System Settings, it stays off and Settings says why.
+
+**How it was checked.** 254 tests. Copies with their own identifier, home folder and a pretend GitHub on this Mac were updated from 2.5.9 to 2.6.0, by button and by themselves. A package changed after signing, and a folder that could not be written to, left the old app as it was. **Not tried:** a copy that came through a browser and **Open Anyway**, because the first version that can update itself is this one.

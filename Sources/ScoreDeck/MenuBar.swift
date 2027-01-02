@@ -30,6 +30,7 @@ struct MenuBarPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            UpdateNotice()
             let missing = store.neededKeys.filter { store.keys[$0] == nil }
             if store.isNew { Label("Open ScoreDeck to set it up.", systemImage: "star").font(.callout) }
             else if store.keysLoaded, store.keys.isEmpty, !missing.isEmpty {

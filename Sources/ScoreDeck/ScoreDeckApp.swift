@@ -5,10 +5,16 @@ import SwiftUI
 @main
 struct ScoreDeckApp: App {
     @State private var store: Store
+    @State private var updater: Updater
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     init() {
+        // Or macOS brings back the window that was open last time. It is not saved, so it holds for this start only.
+        if AppDelegate.startsInBackground { UserDefaults.standard.register(defaults: ["ApplePersistenceIgnoreState": true]) }
         let store = Store()
         _store = State(initialValue: store)
+        let updater = Updater()
+        updater.isQuiet = { store.onNow.isEmpty && !store.isWindowOpen && !NSApp.windows.contains { $0.isVisible && $0.styleMask.contains(.titled) } }
+        _updater = State(initialValue: updater)
         delegate.store = store
         Appearance.saved.apply()
         #if DEBUG
@@ -24,10 +30,11 @@ struct ScoreDeckApp: App {
     var body: some Scene {
         Window("ScoreDeck", id: "main") { MainWindow().environment(store) }
             .defaultSize(width: 1040, height: 760)
-            .commands { ScreenCommands(store: store) }
-        MenuBarExtra { MenuBarPanel().environment(store) } label: { MenuBarLabel(store: store) }
+            .defaultLaunchBehavior(AppDelegate.startsInBackground ? .suppressed : .automatic)
+            .commands { ScreenCommands(store: store, updater: updater) }
+        MenuBarExtra { MenuBarPanel().environment(store).environment(updater) } label: { MenuBarLabel(store: store) }
             .menuBarExtraStyle(.window)
-        Settings { SettingsView().environment(store) }
+        Settings { SettingsView().environment(store).environment(updater) }
     }
 }
 
@@ -229,6 +236,13 @@ private struct Officials: View {
         }
         UserDefaults.standard.removeObject(forKey: "screen")
         for key in ["cricketTab", "footballTab", "basketballTab", "f1Tab", "newsTab"] { UserDefaults.standard.removeObject(forKey: key) }
+        // With SCOREDECK_UPDATES set to a folder served on this Mac, this shows an update on offer, or one that failed.
+        if ["general", "failed"].contains(where: { $0.hasPrefix(only) }) {
+            let updater = Updater()
+            await updater.check()
+            await draw("general.png", height: 900, GeneralSettings().environment(updater))
+            if only == "failed" { await updater.install(); await draw("failed.png", height: 900, GeneralSettings().environment(updater)) }
+        }
         await draw("sources.png", height: 1000, SourceSettings())
         await draw("keys.png", height: 1080, KeySettings())
         await draw("notch.png", height: 1500, NotchSettings())
@@ -250,13 +264,13 @@ private struct AllBadges: View {
     guard let index = arguments.firstIndex(of: "--render-panel"), index + 1 < arguments.count else { return }
     let path = arguments[index + 1]
     Task {
+        let updater = Updater()
+        await updater.check()
         for _ in 0..<2 {
-            let view = MenuBarPanel().environment(store).background(Color(nsColor: .windowBackgroundColor))
-            let renderer = ImageRenderer(content: view)
-            renderer.scale = 2
-            if let image = renderer.nsImage, let tiff = image.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
-                try? png.write(to: URL(filePath: path))
-            }
+            // In a real window, because ImageRenderer cannot draw buttons.
+            let panel = OffScreenWindow(MenuBarPanel().environment(store).environment(updater).fixedSize().background(Color(nsColor: .windowBackgroundColor)), size: nil)
+            try? await Task.sleep(for: .seconds(1))
+            panel.save(URL(filePath: path))
             try? await Task.sleep(for: .seconds(8)) // badges load after the first pass
         }
         print("MENU BAR TEXT:", store.menuBarText ?? "(icon)")

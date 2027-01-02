@@ -56,12 +56,12 @@ public final class ESPNSwitch: Sendable {
 public struct HTTPClient: HTTPFetching {
     private let session: URLSession
     private let espn: ESPNSwitch
-    public init(espn: ESPNSwitch = .shared) {
+    public init(espn: ESPNSwitch = .shared, patience: TimeInterval = 60) {
         self.espn = espn
         // Ephemeral, so URLs containing a key are never written to a disk cache.
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
-        config.timeoutIntervalForResource = 60
+        config.timeoutIntervalForResource = patience
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         session = URLSession(configuration: config)
     }

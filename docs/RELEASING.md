@@ -48,6 +48,17 @@ git push origin main v2.01.0
 4. Drag in the three files from `build/release`.
 5. Choose **Publish release**. The README's download link always leads to the newest one.
 
+**From 2.6, publishing also sends the version to people's Macs.** Within a day ScoreDeck offers it, and installs it by itself where that is turned on. So try the files first, and keep to these, or nobody is offered it:
+
+- The tag is the version, such as `v2.01.0`, and it is not marked as a pre-release.
+- The `.zip` keeps its name, `ScoreDeck-2.1.0.zip`. That is the file the app installs, after comparing it with the checksum GitHub works out.
+- The version inside the app is the one in the tag.
+
+To take a bad version back, delete the release or mark it as a pre-release. Then publish a fixed one with a **higher** number: the app never goes back to an older one.
+
+### Trying an update without publishing one
+In a debug build, `SCOREDECK_UPDATES=http://localhost:8765/` makes the app look at a folder served on this Mac. Put a `latest.json` there in the shape of GitHub's answer, and a `.zip`. Give the test copies their own bundle identifier, and sign them with `codesign --sign -`.
+
 The files belong in Releases, not in the repository. `build/` is ignored by git.
 
 ## What people see

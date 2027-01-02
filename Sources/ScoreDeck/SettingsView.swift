@@ -4,14 +4,16 @@ import ServiceManagement
 import SwiftUI
 
 struct SettingsView: View {
+    /// "Check for Updates" in the app menu opens the first page.
+    @AppStorage("settingsPage") private var page = "general"
     var body: some View {
-        TabView {
-            Tab("General", systemImage: "gearshape") { GeneralSettings() }
-            Tab("Following", systemImage: "star") { FollowingSettings() }
-            Tab("Notch", systemImage: "macbook") { NotchSettings() }
-            Tab("Reminders", systemImage: "bell") { ReminderSettings() }
-            Tab("Keys", systemImage: "key") { KeySettings() }
-            Tab("Sources", systemImage: "antenna.radiowaves.left.and.right") { SourceSettings() }
+        TabView(selection: $page) {
+            Tab("General", systemImage: "gearshape", value: "general") { GeneralSettings() }
+            Tab("Following", systemImage: "star", value: "following") { FollowingSettings() }
+            Tab("Notch", systemImage: "macbook", value: "notch") { NotchSettings() }
+            Tab("Reminders", systemImage: "bell", value: "reminders") { ReminderSettings() }
+            Tab("Keys", systemImage: "key", value: "keys") { KeySettings() }
+            Tab("Sources", systemImage: "antenna.radiowaves.left.and.right", value: "sources") { SourceSettings() }
         }
         .frame(width: 540, height: 480)
     }
@@ -24,6 +26,7 @@ struct GeneralSettings: View {
         @Bindable var store = store
         Form {
             SwiftUI.Section { LoginToggle() } footer: { Text("Scores update only while ScoreDeck is running.") }
+            UpdateSettings()
             SwiftUI.Section {
                 Toggle("Keep running in the background after Quit", isOn: $store.staysOn)
             } footer: { Text("Quit closes the window and the Dock icon, but ScoreDeck stays in the menu bar and keeps following matches for the notch and widgets. To stop it fully, click the menu bar item, then the power button.") }
@@ -47,16 +50,18 @@ struct GeneralSettings: View {
 }
 
 struct LoginToggle: View {
-    @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var problem: String?
+    @State private var status = SMAppService.mainApp.status
+    @State private var failed = false
     var body: some View {
-        Toggle("Open at login", isOn: $opensAtLogin)
-            .onChange(of: opensAtLogin) { _, wanted in
-                guard wanted != (SMAppService.mainApp.status == .enabled) else { return }
-                do { try wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister(); problem = nil }
-                catch { problem = "macOS did not allow this change."; opensAtLogin = SMAppService.mainApp.status == .enabled }
-            }
-        if let problem { Text(problem).foregroundStyle(.red) }
+        Toggle("Open at login", isOn: Binding { status == .enabled } set: { wanted in
+            do { try LoginItem.set(wanted); failed = false } catch { failed = true }
+            status = SMAppService.mainApp.status
+        })
+        // It can also be changed in System Settings while this page is open.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in status = SMAppService.mainApp.status; if status == .enabled { failed = false } }
+        if status == .requiresApproval {
+            LabeledContent("Turned off in System Settings. Turn on ScoreDeck there.") { Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() } }
+        } else if failed { Text("macOS did not allow this change.").foregroundStyle(.red) }
     }
 }
 

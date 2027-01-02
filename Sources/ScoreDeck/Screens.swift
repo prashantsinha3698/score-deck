@@ -566,7 +566,7 @@ struct StandingsTable: View {
 }
 
 struct ScreenCommands: Commands {
-    let store: Store
+    let store: Store, updater: Updater
     @AppStorage("screen") private var place = Place.screen(.overview)
     @Environment(\.openWindow) private var openWindow
     var body: some Commands {
@@ -576,6 +576,9 @@ struct ScreenCommands: Commands {
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")))
             }
             Divider()
+        }
+        CommandGroup(after: .appInfo) {
+            CheckForUpdates(updater: updater)
         }
         CommandGroup(replacing: .help) {
             Button("Take the Tour") { store.startTour() }

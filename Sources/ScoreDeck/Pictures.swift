@@ -60,7 +60,7 @@ import UniformTypeIdentifiers
             if let team = store.data.following.first(where: { $0.entry.sport == .formula1 && $0.entry.kind == .team }) { await page("racing-\(look).png", team.id, dark: dark, wait: 3) }
             await page("race-\(look).png", "Formula 1", dark: dark, keys: ["f1Tab": "Race weekend"], wait: 9)
             await page("news-\(look).png", "News", dark: dark, keys: ["newsTab": "Your teams"])
-            let panel = OffScreenWindow(MenuBarPanel().environment(store).fixedSize().background(Color(nsColor: .windowBackgroundColor)).clipShape(.rect(cornerRadius: 14)), size: nil)
+            let panel = OffScreenWindow(MenuBarPanel().environment(store).environment(Updater()).fixedSize().background(Color(nsColor: .windowBackgroundColor)).clipShape(.rect(cornerRadius: 14)), size: nil)
             try? await Task.sleep(for: .seconds(1))
             panel.save(folder.appending(path: "menubar-\(look).png"))
             if let (id, card) = store.data.footballCards?.first(where: { $0.value.value.home.id == "86" && !$0.value.value.home.players.isEmpty }), let match = store.data.footballMatch(id) {
@@ -135,7 +135,7 @@ private func write(_ image: CGImage, _ file: URL) {
 }
 
 /// A real window, placed where no screen can show it, so that it looks exactly as it does in use.
-@MainActor private final class OffScreenWindow: NSWindow {
+@MainActor final class OffScreenWindow: NSWindow {
     /// Without a size it is only as big as its contents, and has no title bar.
     init(_ view: some View, size: CGSize?) {
         super.init(contentRect: NSRect(origin: .zero, size: size ?? CGSize(width: 100, height: 100)), styleMask: size == nil ? .borderless : [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)

@@ -9,7 +9,7 @@ The live score in your menu bar, big moments at the notch, and widgets on your d
 <p><sub>For macOS 15 Sequoia or later.</sub></p>
 
 <p>
-<img src="https://img.shields.io/badge/version-2.5.0-6A3FC8?style=for-the-badge" alt="Version 2.5.0">
+<img src="https://img.shields.io/badge/version-2.6.0-6A3FC8?style=for-the-badge" alt="Version 2.6.0">
 <img src="https://img.shields.io/badge/macOS-15%2B-2A1745?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 15 or later">
 <img src="https://img.shields.io/badge/Swift-6.2-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6.2">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-1F7A52?style=for-the-badge&logo=gnu&logoColor=white" alt="Licence: GPL-3.0"></a>
@@ -46,7 +46,7 @@ You need **macOS 15 Sequoia or later** on a Mac with **Apple silicon**. Notch mo
 1. Download the `.dmg` from the [latest release](../../releases/latest).
 2. Open it and drag **ScoreDeck** to **Applications**.
 3. Open ScoreDeck. The first time, macOS says it cannot check the app. Click **Done**.
-4. Open **System Settings**, **Privacy & Security**, scroll down and click **Open Anyway**. You need to do this once for each version.
+4. Open **System Settings**, **Privacy & Security**, scroll down and click **Open Anyway**. You need to do this once for each version you download yourself.
 
 <details>
 <summary><b>Why macOS asks, and how to check your download</b></summary>
@@ -59,6 +59,18 @@ shasum -a 256 ~/Downloads/ScoreDeck-*.dmg
 ```
 
 </details>
+
+### Updates
+
+<img src="docs/images/updates.png" width="440" align="right" hspace="20" alt="The Updates part of Settings: a newer version with a button to update and restart, two switches, and a link to GitHub">
+
+ScoreDeck looks for a new version on GitHub once a day and tells you in the menu bar panel. Click **Update**, and it downloads the new version, checks it, and restarts.
+
+It is all in Settings, **General**: check now, turn the daily check off, or turn on **Install updates automatically**, which waits until no match is on and the window is closed. A link to the [latest release](../../releases/latest) is always there.
+
+Versions before 2.6 cannot update themselves, so download this one by hand.
+
+<br clear="right">
 
 ### Set up
 
@@ -170,7 +182,7 @@ Follow all of Formula 1, or one team. A team has a page of its own with its driv
 
 <table><tr>
 <td width="46%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/menubar-dark.png"><img src="docs/images/menubar-light.png" alt="The panel under the menu bar item, with a live cricket match and what comes next"></picture></td>
-<td valign="top"><b>One click shows everything that is on.</b><br><br>The panel has each live match with its batters or scorers, then what is next in every sport.<br><br>Quit closes the window and the Dock icon, but ScoreDeck stays here and keeps following matches. To stop it fully, click the power button in the panel.<br><br>To change that, turn off <b>Keep running in the background after Quit</b> in Settings, <b>General</b>. <b>Open at login</b> is there too.</td>
+<td valign="top"><b>One click shows everything that is on.</b><br><br>The panel has each live match with its batters or scorers, then what is next in every sport.<br><br>Quit closes the window and the Dock icon, but ScoreDeck stays here and keeps following matches. To stop it fully, click the power button in the panel.<br><br>To change that, turn off <b>Keep running in the background after Quit</b> in Settings, <b>General</b>. <b>Open at login</b> is there too, to start ScoreDeck whenever your Mac does.</td>
 </tr></table>
 
 ### <img src="docs/images/icons/notch.svg" width="26" alt=""> Notch moments
@@ -292,7 +304,8 @@ Open Settings, **Following**, and click **Add**. Click a league to see its teams
 
 | Version | New features |
 |---|---|
-| <img src="https://img.shields.io/badge/2.5.0-latest-6A3FC8?style=flat-square" alt="2.5.0, latest"> | **Honours:** a tab with every major title, and stars for World Cups, NBA championships and Formula 1 titles.<br>**ICC rankings** on every cricket country's page.<br>**Football national teams:** 217 countries, with their next tournament.<br>**Widgets:** My team, Countdown and ICC rankings, in four styles, with a day or night theme |
+| <img src="https://img.shields.io/badge/2.6.0-latest-6A3FC8?style=flat-square" alt="2.6.0, latest"> | **Updates:** ScoreDeck finds new versions by itself and installs them with one click, or on its own if you like.<br>**Open at login** is kept after an update, and says so if it was turned off in System Settings |
+| <img src="https://img.shields.io/badge/2.5.0-honours-DB2158?style=flat-square" alt="2.5.0"> | **Honours:** a tab with every major title, and stars for World Cups, NBA championships and Formula 1 titles.<br>**ICC rankings** on every cricket country's page.<br>**Football national teams:** 217 countries, with their next tournament.<br>**Widgets:** My team, Countdown and ICC rankings, in four styles, with a day or night theme |
 | <img src="https://img.shields.io/badge/2.4.1-new-2D6BD0?style=flat-square" alt="2.4.1"> | **Two new notch drawings:** hit wicket, and an umpire's raised finger for rare ways of being out, such as obstructing the field |
 | <img src="https://img.shields.io/badge/2.4.0-Formula_1_teams-DB2158?style=flat-square" alt="2.4.0"> | **Follow a Formula 1 team:** its own page with its drivers, points, calendar and last race. Both drivers' places at the notch, its news, and its row marked in the standings and widgets |
 | <img src="https://img.shields.io/badge/2.3.0-basketball-DB2158?style=flat-square" alt="2.3.0"> | **Basketball:** every NBA team, with live scores, box scores, tables, notch moments and widgets.<br>**Formula 1:** cars race around the real circuit, the last race has a podium, and the standings are a race.<br>**Football:** photos, shirt numbers and managers in line-ups.<br>**Cricket:** the umpire moves |
@@ -371,6 +384,7 @@ If you represent one of these services and want something changed, please open a
 - Scores are saved in `~/Library/Application Support/ScoreDeck`, and pictures in `~/Library/Caches/ScoreDeck`.
 - Photos of players are asked for only when you open a match. Your Mac finds the face in each one by itself.
 - The services you use, and the host of the flags (jsDelivr) and the list of winners (GitHub), can see your Mac's internet address, as with any website.
+- Once a day ScoreDeck asks GitHub for the newest version number. It sends nothing about you or your teams, and you can turn it off in Settings, **General**.
 - Widgets never use the internet.
 
 To remove everything, delete the app and those two folders, then delete the items named `app.scoredeck.keys` in Keychain Access.
@@ -401,7 +415,17 @@ Choose **Always Allow**, once for each key. A downloaded release asks again afte
 <summary><b>The old version still runs after an update</b></summary>
 <br>
 
-Quit leaves ScoreDeck in the menu bar. Click it, then the power button, and open ScoreDeck again.
+Quit leaves ScoreDeck in the menu bar. Click it, then the power button, and open ScoreDeck again. An update from Settings does this for you.
+
+</details>
+
+<details>
+<summary><b>ScoreDeck says it cannot replace itself</b></summary>
+<br>
+
+- Quit it, drag it to Applications, and open it from there. It cannot update from the `.dmg` or from Downloads.
+- If macOS did not allow it, use the link in Settings, **General**, and replace the app by hand. Your teams, keys and settings stay.
+- A copy you [built yourself](#build-it-yourself) is never replaced with a download. Build it again instead.
 
 </details>
 
